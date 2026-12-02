@@ -1,5 +1,5 @@
 """
-Ejecución de un Caso Concreto desde Archivo JSON (p. ej. el caso docente)
+Ejecución de un Caso Concreto desde Archivo JSON (p. ej. el caso entrada_G2)
 Proyecto Semestral 2026-B - Subproyecto 2
 Reparto de Presupuesto y Selección de Participantes (Proyecto Red)
 

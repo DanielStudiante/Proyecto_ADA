@@ -1,0 +1,900 @@
+{
+  "caso": "entrada_G2",
+  "descripcion": "Caso G2 de 15 nodos construido por el equipo (Grupo 2). Universo de m = 30 características de datos; nodos 0-9 cubren bloques consecutivos que se solapan y nodos 10-14 cubren características transversales. k = 5, B = 30 y topes en los nodos 3, 7 y 12.",
+  "archivo_entrada": "C:\\Users\\Daniel\\OneDrive\\Desktop\\ING.SISTEMAS\\2026-2\\Analisis y diseño de algoritmos\\Proyecto_ADA\\data\\casos\\entrada_G2.json",
+  "fecha_ejecucion": "2026-12-01T23:49:13",
+  "parametros": {
+    "N": 15,
+    "k": 5,
+    "B": 30,
+    "m_universo": 30,
+    "topes_declarados": {
+      "3": 4,
+      "7": 3,
+      "12": 5
+    }
+  },
+  "seleccion": {
+    "nodos_seleccionados": [
+      0,
+      3,
+      5,
+      8,
+      6
+    ],
+    "utilidad_conjunta_fA": 28,
+    "ganancias_marginales_elegidas": [
+      8,
+      6,
+      6,
+      6,
+      2
+    ],
+    "pasos": [
+      {
+        "paso": 1,
+        "f_antes": 0,
+        "ganancias_candidatos": {
+          "0": 8,
+          "1": 6,
+          "2": 6,
+          "3": 6,
+          "4": 5,
+          "5": 6,
+          "6": 5,
+          "7": 5,
+          "8": 6,
+          "9": 5,
+          "10": 6,
+          "11": 6,
+          "12": 6,
+          "13": 6,
+          "14": 6
+        },
+        "nodo_elegido": 0,
+        "ganancia_elegida": 8,
+        "f_despues": 8,
+        "seleccion_acumulada": [
+          0
+        ]
+      },
+      {
+        "paso": 2,
+        "f_antes": 8,
+        "ganancias_candidatos": {
+          "1": 2,
+          "2": 2,
+          "3": 6,
+          "4": 5,
+          "5": 6,
+          "6": 5,
+          "7": 5,
+          "8": 6,
+          "9": 5,
+          "10": 4,
+          "11": 4,
+          "12": 4,
+          "13": 5,
+          "14": 5
+        },
+        "nodo_elegido": 3,
+        "ganancia_elegida": 6,
+        "f_despues": 14,
+        "seleccion_acumulada": [
+          0,
+          3
+        ]
+      },
+      {
+        "paso": 3,
+        "f_antes": 14,
+        "ganancias_candidatos": {
+          "1": 0,
+          "2": 0,
+          "4": 3,
+          "5": 6,
+          "6": 5,
+          "7": 5,
+          "8": 6,
+          "9": 5,
+          "10": 3,
+          "11": 3,
+          "12": 3,
+          "13": 3,
+          "14": 4
+        },
+        "nodo_elegido": 5,
+        "ganancia_elegida": 6,
+        "f_despues": 20,
+        "seleccion_acumulada": [
+          0,
+          3,
+          5
+        ]
+      },
+      {
+        "paso": 4,
+        "f_antes": 20,
+        "ganancias_candidatos": {
+          "1": 0,
+          "2": 0,
+          "4": 0,
+          "6": 2,
+          "7": 5,
+          "8": 6,
+          "9": 5,
+          "10": 2,
+          "11": 2,
+          "12": 2,
+          "13": 2,
+          "14": 2
+        },
+        "nodo_elegido": 8,
+        "ganancia_elegida": 6,
+        "f_despues": 26,
+        "seleccion_acumulada": [
+          0,
+          3,
+          5,
+          8
+        ]
+      },
+      {
+        "paso": 5,
+        "f_antes": 26,
+        "ganancias_candidatos": {
+          "1": 0,
+          "2": 0,
+          "4": 0,
+          "6": 2,
+          "7": 2,
+          "9": 2,
+          "10": 1,
+          "11": 1,
+          "12": 0,
+          "13": 1,
+          "14": 1
+        },
+        "nodo_elegido": 6,
+        "ganancia_elegida": 2,
+        "f_despues": 28,
+        "seleccion_acumulada": [
+          0,
+          3,
+          5,
+          8,
+          6
+        ]
+      }
+    ]
+  },
+  "reparto": {
+    "asignaciones": {
+      "0": 5,
+      "3": 4,
+      "5": 12,
+      "6": 3,
+      "8": 6
+    },
+    "presupuesto_usado": 30,
+    "utilidad_total": 124.74121112329104,
+    "pasos": [
+      {
+        "unidad": 1,
+        "ganancias_disponibles": {
+          "0": 8.317766166719343,
+          "3": 6.1495341569977295,
+          "5": 6.765355763867857,
+          "6": 5.170039921703092,
+          "8": 13.385052423355056
+        },
+        "nodo_elegido": 8,
+        "ganancia_elegida": 13.385052423355056,
+        "nueva_prioridad_nodo": 6.453679522080584,
+        "asignaciones_despues": {
+          "0": 0,
+          "3": 0,
+          "5": 0,
+          "6": 0,
+          "8": 1
+        },
+        "utilidad_acumulada": 13.385052423355056
+      },
+      {
+        "unidad": 2,
+        "ganancias_disponibles": {
+          "0": 8.317766166719343,
+          "3": 6.1495341569977295,
+          "5": 6.765355763867857,
+          "6": 5.170039921703092,
+          "8": 6.453679522080584
+        },
+        "nodo_elegido": 0,
+        "ganancia_elegida": 8.317766166719343,
+        "nueva_prioridad_nodo": 4.8655812972979735,
+        "asignaciones_despues": {
+          "0": 1,
+          "3": 0,
+          "5": 0,
+          "6": 0,
+          "8": 1
+        },
+        "utilidad_acumulada": 21.7028185900744
+      },
+      {
+        "unidad": 3,
+        "ganancias_disponibles": {
+          "0": 4.8655812972979735,
+          "3": 6.1495341569977295,
+          "5": 6.765355763867857,
+          "6": 5.170039921703092,
+          "8": 6.453679522080584
+        },
+        "nodo_elegido": 5,
+        "ganancia_elegida": 6.765355763867857,
+        "nueva_prioridad_nodo": 5.0493687165522285,
+        "asignaciones_despues": {
+          "0": 1,
+          "3": 0,
+          "5": 1,
+          "6": 0,
+          "8": 1
+        },
+        "utilidad_acumulada": 28.46817435394226
+      },
+      {
+        "unidad": 4,
+        "ganancias_disponibles": {
+          "0": 4.8655812972979735,
+          "3": 6.1495341569977295,
+          "5": 5.0493687165522285,
+          "6": 5.170039921703092,
+          "8": 6.453679522080584
+        },
+        "nodo_elegido": 8,
+        "ganancia_elegida": 6.453679522080584,
+        "nueva_prioridad_nodo": 4.2931419293175,
+        "asignaciones_despues": {
+          "0": 1,
+          "3": 0,
+          "5": 1,
+          "6": 0,
+          "8": 2
+        },
+        "utilidad_acumulada": 34.921853876022844
+      },
+      {
+        "unidad": 5,
+        "ganancias_disponibles": {
+          "0": 4.8655812972979735,
+          "3": 6.1495341569977295,
+          "5": 5.0493687165522285,
+          "6": 5.170039921703092,
+          "8": 4.2931419293175
+        },
+        "nodo_elegido": 3,
+        "ganancia_elegida": 6.1495341569977295,
+        "nueva_prioridad_nodo": 4.874593736877051,
+        "asignaciones_despues": {
+          "0": 1,
+          "3": 1,
+          "5": 1,
+          "6": 0,
+          "8": 2
+        },
+        "utilidad_acumulada": 41.071388033020575
+      },
+      {
+        "unidad": 6,
+        "ganancias_disponibles": {
+          "0": 4.8655812972979735,
+          "3": 4.874593736877051,
+          "5": 5.0493687165522285,
+          "6": 5.170039921703092,
+          "8": 4.2931419293175
+        },
+        "nodo_elegido": 6,
+        "ganancia_elegida": 5.170039921703092,
+        "nueva_prioridad_nodo": 3.502991042303881,
+        "asignaciones_despues": {
+          "0": 1,
+          "3": 1,
+          "5": 1,
+          "6": 1,
+          "8": 2
+        },
+        "utilidad_acumulada": 46.24142795472367
+      },
+      {
+        "unidad": 7,
+        "ganancias_disponibles": {
+          "0": 4.8655812972979735,
+          "3": 4.874593736877051,
+          "5": 5.0493687165522285,
+          "6": 3.502991042303881,
+          "8": 4.2931419293175
+        },
+        "nodo_elegido": 5,
+        "ganancia_elegida": 5.0493687165522285,
+        "nueva_prioridad_nodo": 4.21193034491802,
+        "asignaciones_despues": {
+          "0": 1,
+          "3": 1,
+          "5": 2,
+          "6": 1,
+          "8": 2
+        },
+        "utilidad_acumulada": 51.2907966712759
+      },
+      {
+        "unidad": 8,
+        "ganancias_disponibles": {
+          "0": 4.8655812972979735,
+          "3": 4.874593736877051,
+          "5": 4.21193034491802,
+          "6": 3.502991042303881,
+          "8": 4.2931419293175
+        },
+        "nodo_elegido": 3,
+        "ganancia_elegida": 4.874593736877051,
+        "nueva_prioridad_nodo": 4.166232152379614,
+        "asignaciones_despues": {
+          "0": 1,
+          "3": 2,
+          "5": 2,
+          "6": 1,
+          "8": 2
+        },
+        "utilidad_acumulada": 56.16539040815295
+      },
+      {
+        "unidad": 9,
+        "ganancias_disponibles": {
+          "0": 4.8655812972979735,
+          "3": 4.166232152379614,
+          "5": 4.21193034491802,
+          "6": 3.502991042303881,
+          "8": 4.2931419293175
+        },
+        "nodo_elegido": 0,
+        "ganancia_elegida": 4.8655812972979735,
+        "nueva_prioridad_nodo": 3.4521848694213695,
+        "asignaciones_despues": {
+          "0": 2,
+          "3": 2,
+          "5": 2,
+          "6": 1,
+          "8": 2
+        },
+        "utilidad_acumulada": 61.03097170545092
+      },
+      {
+        "unidad": 10,
+        "ganancias_disponibles": {
+          "0": 3.4521848694213695,
+          "3": 4.166232152379614,
+          "5": 4.21193034491802,
+          "6": 3.502991042303881,
+          "8": 4.2931419293175
+        },
+        "nodo_elegido": 8,
+        "ganancia_elegida": 4.2931419293175,
+        "nueva_prioridad_nodo": 3.221870130759555,
+        "asignaciones_despues": {
+          "0": 2,
+          "3": 2,
+          "5": 2,
+          "6": 1,
+          "8": 3
+        },
+        "utilidad_acumulada": 65.32411363476842
+      },
+      {
+        "unidad": 11,
+        "ganancias_disponibles": {
+          "0": 3.4521848694213695,
+          "3": 4.166232152379614,
+          "5": 4.21193034491802,
+          "6": 3.502991042303881,
+          "8": 3.221870130759555
+        },
+        "nodo_elegido": 5,
+        "ganancia_elegida": 4.21193034491802,
+        "nueva_prioridad_nodo": 3.6898099952803243,
+        "asignaciones_despues": {
+          "0": 2,
+          "3": 2,
+          "5": 3,
+          "6": 1,
+          "8": 3
+        },
+        "utilidad_acumulada": 69.53604397968644
+      },
+      {
+        "unidad": 12,
+        "ganancias_disponibles": {
+          "0": 3.4521848694213695,
+          "3": 4.166232152379614,
+          "5": 3.6898099952803243,
+          "6": 3.502991042303881,
+          "8": 3.221870130759555
+        },
+        "nodo_elegido": 3,
+        "ganancia_elegida": 4.166232152379614,
+        "nueva_prioridad_nodo": 3.698662711200164,
+        "asignaciones_despues": {
+          "0": 2,
+          "3": 3,
+          "5": 3,
+          "6": 1,
+          "8": 3
+        },
+        "utilidad_acumulada": 73.70227613206606
+      },
+      {
+        "unidad": 13,
+        "ganancias_disponibles": {
+          "0": 3.4521848694213695,
+          "3": 3.698662711200164,
+          "5": 3.6898099952803243,
+          "6": 3.502991042303881,
+          "8": 3.221870130759555
+        },
+        "nodo_elegido": 3,
+        "ganancia_elegida": 3.698662711200164,
+        "nueva_prioridad_nodo": null,
+        "asignaciones_despues": {
+          "0": 2,
+          "3": 4,
+          "5": 3,
+          "6": 1,
+          "8": 3
+        },
+        "utilidad_acumulada": 77.40093884326623
+      },
+      {
+        "unidad": 14,
+        "ganancias_disponibles": {
+          "0": 3.4521848694213695,
+          "5": 3.6898099952803243,
+          "6": 3.502991042303881,
+          "8": 3.221870130759555
+        },
+        "nodo_elegido": 5,
+        "ganancia_elegida": 3.6898099952803243,
+        "nueva_prioridad_nodo": 3.3240535342858415,
+        "asignaciones_despues": {
+          "0": 2,
+          "3": 4,
+          "5": 4,
+          "6": 1,
+          "8": 3
+        },
+        "utilidad_acumulada": 81.09074883854656
+      },
+      {
+        "unidad": 15,
+        "ganancias_disponibles": {
+          "0": 3.4521848694213695,
+          "5": 3.3240535342858415,
+          "6": 3.502991042303881,
+          "8": 3.221870130759555
+        },
+        "nodo_elegido": 6,
+        "ganancia_elegida": 3.502991042303881,
+        "nueva_prioridad_nodo": 2.6527826249857664,
+        "asignaciones_despues": {
+          "0": 2,
+          "3": 4,
+          "5": 4,
+          "6": 2,
+          "8": 3
+        },
+        "utilidad_acumulada": 84.59373988085044
+      },
+      {
+        "unidad": 16,
+        "ganancias_disponibles": {
+          "0": 3.4521848694213695,
+          "5": 3.3240535342858415,
+          "6": 2.6527826249857664,
+          "8": 3.221870130759555
+        },
+        "nodo_elegido": 0,
+        "ganancia_elegida": 3.4521848694213695,
+        "nueva_prioridad_nodo": 2.6777226157705165,
+        "asignaciones_despues": {
+          "0": 3,
+          "3": 4,
+          "5": 4,
+          "6": 2,
+          "8": 3
+        },
+        "utilidad_acumulada": 88.04592475027181
+      },
+      {
+        "unidad": 17,
+        "ganancias_disponibles": {
+          "0": 2.6777226157705165,
+          "5": 3.3240535342858415,
+          "6": 2.6527826249857664,
+          "8": 3.221870130759555
+        },
+        "nodo_elegido": 5,
+        "ganancia_elegida": 3.3240535342858415,
+        "nueva_prioridad_nodo": 3.049380622269517,
+        "asignaciones_despues": {
+          "0": 3,
+          "3": 4,
+          "5": 5,
+          "6": 2,
+          "8": 3
+        },
+        "utilidad_acumulada": 91.36997828455765
+      },
+      {
+        "unidad": 18,
+        "ganancias_disponibles": {
+          "0": 2.6777226157705165,
+          "5": 3.049380622269517,
+          "6": 2.6527826249857664,
+          "8": 3.221870130759555
+        },
+        "nodo_elegido": 8,
+        "ganancia_elegida": 3.221870130759555,
+        "nueva_prioridad_nodo": 2.5798622034099026,
+        "asignaciones_despues": {
+          "0": 3,
+          "3": 4,
+          "5": 5,
+          "6": 2,
+          "8": 4
+        },
+        "utilidad_acumulada": 94.5918484153172
+      },
+      {
+        "unidad": 19,
+        "ganancias_disponibles": {
+          "0": 2.6777226157705165,
+          "5": 3.049380622269517,
+          "6": 2.6527826249857664,
+          "8": 2.5798622034099026
+        },
+        "nodo_elegido": 5,
+        "ganancia_elegida": 3.049380622269517,
+        "nueva_prioridad_nodo": 2.8332882297427098,
+        "asignaciones_despues": {
+          "0": 3,
+          "3": 4,
+          "5": 6,
+          "6": 2,
+          "8": 4
+        },
+        "utilidad_acumulada": 97.64122903758673
+      },
+      {
+        "unidad": 20,
+        "ganancias_disponibles": {
+          "0": 2.6777226157705165,
+          "5": 2.8332882297427098,
+          "6": 2.6527826249857664,
+          "8": 2.5798622034099026
+        },
+        "nodo_elegido": 5,
+        "ganancia_elegida": 2.8332882297427098,
+        "nueva_prioridad_nodo": 2.6575104621626764,
+        "asignaciones_despues": {
+          "0": 3,
+          "3": 4,
+          "5": 7,
+          "6": 2,
+          "8": 4
+        },
+        "utilidad_acumulada": 100.47451726732943
+      },
+      {
+        "unidad": 21,
+        "ganancias_disponibles": {
+          "0": 2.6777226157705165,
+          "5": 2.6575104621626764,
+          "6": 2.6527826249857664,
+          "8": 2.5798622034099026
+        },
+        "nodo_elegido": 0,
+        "ganancia_elegida": 2.6777226157705165,
+        "nueva_prioridad_nodo": 2.1878586815274588,
+        "asignaciones_despues": {
+          "0": 4,
+          "3": 4,
+          "5": 7,
+          "6": 2,
+          "8": 4
+        },
+        "utilidad_acumulada": 103.15223988309995
+      },
+      {
+        "unidad": 22,
+        "ganancias_disponibles": {
+          "0": 2.1878586815274588,
+          "5": 2.6575104621626764,
+          "6": 2.6527826249857664,
+          "8": 2.5798622034099026
+        },
+        "nodo_elegido": 5,
+        "ganancia_elegida": 2.6575104621626764,
+        "nueva_prioridad_nodo": 2.5108816354102963,
+        "asignaciones_despues": {
+          "0": 4,
+          "3": 4,
+          "5": 8,
+          "6": 2,
+          "8": 4
+        },
+        "utilidad_acumulada": 105.80975034526263
+      },
+      {
+        "unidad": 23,
+        "ganancias_disponibles": {
+          "0": 2.1878586815274588,
+          "5": 2.5108816354102963,
+          "6": 2.6527826249857664,
+          "8": 2.5798622034099026
+        },
+        "nodo_elegido": 6,
+        "ganancia_elegida": 2.6527826249857664,
+        "nueva_prioridad_nodo": 2.135716158850533,
+        "asignaciones_despues": {
+          "0": 4,
+          "3": 4,
+          "5": 8,
+          "6": 3,
+          "8": 4
+        },
+        "utilidad_acumulada": 108.46253297024839
+      },
+      {
+        "unidad": 24,
+        "ganancias_disponibles": {
+          "0": 2.1878586815274588,
+          "5": 2.5108816354102963,
+          "6": 2.135716158850533,
+          "8": 2.5798622034099026
+        },
+        "nodo_elegido": 8,
+        "ganancia_elegida": 2.5798622034099026,
+        "nueva_prioridad_nodo": 2.1516877002084556,
+        "asignaciones_despues": {
+          "0": 4,
+          "3": 4,
+          "5": 8,
+          "6": 3,
+          "8": 5
+        },
+        "utilidad_acumulada": 111.04239517365829
+      },
+      {
+        "unidad": 25,
+        "ganancias_disponibles": {
+          "0": 2.1878586815274588,
+          "5": 2.5108816354102963,
+          "6": 2.135716158850533,
+          "8": 2.1516877002084556
+        },
+        "nodo_elegido": 5,
+        "ganancia_elegida": 2.5108816354102963,
+        "nueva_prioridad_nodo": 2.386138552006379,
+        "asignaciones_despues": {
+          "0": 4,
+          "3": 4,
+          "5": 9,
+          "6": 3,
+          "8": 5
+        },
+        "utilidad_acumulada": 113.55327680906859
+      },
+      {
+        "unidad": 26,
+        "ganancias_disponibles": {
+          "0": 2.1878586815274588,
+          "5": 2.386138552006379,
+          "6": 2.135716158850533,
+          "8": 2.1516877002084556
+        },
+        "nodo_elegido": 5,
+        "ganancia_elegida": 2.386138552006379,
+        "nueva_prioridad_nodo": 2.2783244514711143,
+        "asignaciones_despues": {
+          "0": 4,
+          "3": 4,
+          "5": 10,
+          "6": 3,
+          "8": 5
+        },
+        "utilidad_acumulada": 115.93941536107496
+      },
+      {
+        "unidad": 27,
+        "ganancias_disponibles": {
+          "0": 2.1878586815274588,
+          "5": 2.2783244514711143,
+          "6": 2.135716158850533,
+          "8": 2.1516877002084556
+        },
+        "nodo_elegido": 5,
+        "ganancia_elegida": 2.2783244514711143,
+        "nueva_prioridad_nodo": 2.1839249290090663,
+        "asignaciones_despues": {
+          "0": 4,
+          "3": 4,
+          "5": 11,
+          "6": 3,
+          "8": 5
+        },
+        "utilidad_acumulada": 118.21773981254609
+      },
+      {
+        "unidad": 28,
+        "ganancias_disponibles": {
+          "0": 2.1878586815274588,
+          "5": 2.1839249290090663,
+          "6": 2.135716158850533,
+          "8": 2.1516877002084556
+        },
+        "nodo_elegido": 0,
+        "ganancia_elegida": 2.1878586815274588,
+        "nueva_prioridad_nodo": 1.8498081579270966,
+        "asignaciones_despues": {
+          "0": 5,
+          "3": 4,
+          "5": 11,
+          "6": 3,
+          "8": 5
+        },
+        "utilidad_acumulada": 120.40559849407354
+      },
+      {
+        "unidad": 29,
+        "ganancias_disponibles": {
+          "0": 1.8498081579270966,
+          "5": 2.1839249290090663,
+          "6": 2.135716158850533,
+          "8": 2.1516877002084556
+        },
+        "nodo_elegido": 5,
+        "ganancia_elegida": 2.1839249290090663,
+        "nueva_prioridad_nodo": 2.100369367921388,
+        "asignaciones_despues": {
+          "0": 5,
+          "3": 4,
+          "5": 12,
+          "6": 3,
+          "8": 5
+        },
+        "utilidad_acumulada": 122.58952342308261
+      },
+      {
+        "unidad": 30,
+        "ganancias_disponibles": {
+          "0": 1.8498081579270966,
+          "5": 2.100369367921388,
+          "6": 2.135716158850533,
+          "8": 2.1516877002084556
+        },
+        "nodo_elegido": 8,
+        "ganancia_elegida": 2.1516877002084556,
+        "nueva_prioridad_nodo": 1.8456133965150343,
+        "asignaciones_despues": {
+          "0": 5,
+          "3": 4,
+          "5": 12,
+          "6": 3,
+          "8": 6
+        },
+        "utilidad_acumulada": 124.74121112329107
+      }
+    ]
+  },
+  "conteo_operaciones": {
+    "evaluaciones_f_medidas": 65,
+    "evaluaciones_f_teoricas": 65,
+    "formula_evaluaciones": "sum_{j=1}^{k} (N - j + 1) = N*k - k(k-1)/2",
+    "operaciones_heap_medidas": 64,
+    "operaciones_heap_teoricas": 64,
+    "formula_heap": "nodos con tope > 0 (heapify) + 2*Σx - nodos que alcanzan su tope"
+  },
+  "tiempos_ms": {
+    "repeticiones": 5,
+    "seleccion_mediana": 0.01309999788645655,
+    "reparto_mediana": 0.22049999824957922,
+    "total_mediana": 0.29689999792026356,
+    "seleccion_mediciones": [
+      0.02099999983329326,
+      0.016099998902063817,
+      0.01309999788645655,
+      0.012299999070819467,
+      0.012099997547920793
+    ],
+    "reparto_mediciones": [
+      0.2744000012171455,
+      0.2590000003692694,
+      0.22049999824957922,
+      0.15339999663410708,
+      0.15409999468829483
+    ],
+    "total_mediciones": [
+      0.2345000029890798,
+      0.27350000164005905,
+      0.29689999792026356,
+      0.3150999982608482,
+      0.31989999843062833
+    ]
+  },
+  "verificacion": {
+    "todas_cumplen": true,
+    "comprobaciones": [
+      {
+        "nombre": "P2_subconjunto",
+        "descripcion": "A ⊆ V (todo nodo elegido es candidato)",
+        "observado": "ninguno fuera de V",
+        "esperado": "ninguno fuera de V",
+        "cumple": true
+      },
+      {
+        "nombre": "P2_sin_repetidos",
+        "descripcion": "Cada nodo se elige a lo sumo una vez",
+        "observado": "0",
+        "esperado": "0 repetidos",
+        "cumple": true
+      },
+      {
+        "nombre": "P2_cardinalidad",
+        "descripcion": "|A| <= k",
+        "observado": "|A| = 5",
+        "esperado": "<= 5",
+        "cumple": true
+      },
+      {
+        "nombre": "P2_utilidad",
+        "descripcion": "f(A) reportada = |∪_{i∈A} S_i| recalculada",
+        "observado": "28",
+        "esperado": "28",
+        "cumple": true
+      },
+      {
+        "nombre": "P1_dominio",
+        "descripcion": "x_i ∈ N_0 (enteros no negativos)",
+        "observado": "todos válidos",
+        "esperado": "todos válidos",
+        "cumple": true
+      },
+      {
+        "nombre": "P1_presupuesto",
+        "descripcion": "Σ x_i <= B",
+        "observado": "Σ x_i = 30",
+        "esperado": "<= 30",
+        "cumple": true
+      },
+      {
+        "nombre": "P1_solo_seleccionados",
+        "descripcion": "Solo reciben presupuesto los nodos seleccionados",
+        "observado": "ninguno fuera de A",
+        "esperado": "ninguno fuera de A",
+        "cumple": true
+      },
+      {
+        "nombre": "P1_topes",
+        "descripcion": "x_i <= tope_i para cada nodo con tope declarado",
+        "observado": "ninguno excedido",
+        "esperado": "ninguno excedido",
+        "cumple": true
+      },
+      {
+        "nombre": "P1_utilidad",
+        "descripcion": "Utilidad reportada = Σ u_i(x_i) recalculada",
+        "observado": "124.741211",
+        "esperado": "124.741211",
+        "cumple": true
+      }
+    ]
+  }
+}

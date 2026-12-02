@@ -130,7 +130,7 @@ Decisiones de diseño:
 - **El tiempo se mide sin traza.** Registrar la ganancia de todos los candidatos cuesta $O(N)$ extra por paso; si se midiera con traza, el tiempo no correspondería al $T(n)$ deducido.
 - **El reparto se hace solo sobre $A$.** La verificación lo comprueba (`P1_solo_seleccionados`).
 - **Conteo de operaciones.** La salida compara las evaluaciones de $f$ medidas con $\sum_{j=1}^{k}(N - j + 1) = Nk - \frac{k(k-1)}{2}$ y las operaciones de heap medidas con $k + 2B$ (o su versión con topes). Así la ejecución concreta se conecta con la deducción de $T(n)$.
-- **Independencia del formato.** Toda la dependencia del formato JSON está en `lector_caso.py`; si el formato oficial cambia, solo se adapta ese archivo.
+- **Independencia del formato.** Toda la dependencia del formato JSON está en `lector_caso.py`; si hubiera que leer otro formato, solo se adapta ese archivo.
 
 ---
 

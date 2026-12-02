@@ -2,11 +2,11 @@
 Módulo Lector de Casos Externos (archivo JSON)
 Proyecto Semestral 2026-B - Subproyecto 2
 
-Lee y valida un caso concreto (por ejemplo, el caso docente) desde un archivo JSON
+Lee y valida un caso concreto (por ejemplo, entrada_G2) desde un archivo JSON
 y lo convierte en los objetos de dominio que usan los algoritmos (FederatedNode).
 
-FORMATO PROVISIONAL: el formato oficial del caso docente aún no se conoce. Toda la
-dependencia del formato está concentrada en este módulo; el resto del flujo
+El formato lo define el equipo (el caso data/casos/entrada_G2.json está escrito en él).
+Toda la dependencia del formato está concentrada en este módulo; el resto del flujo
 (selección, reparto, trazas, verificación) trabaja sobre FederatedNode y no cambia.
 
 Esquema aceptado:

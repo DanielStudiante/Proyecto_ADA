@@ -10,8 +10,9 @@ Este repositorio contiene la inicialización completa, formalización matemátic
 ```
 ADA/
 ├── data/
-│   └── casos/                       # Casos de entrada en JSON (aquí va el caso docente)
-│       └── ejemplo_15_nodos.json    # Ejemplo sintético del equipo (NO es el caso docente)
+│   └── casos/                       # Casos de entrada en JSON
+│       ├── entrada_G2.json          # Caso G2 de 15 nodos (k = 5, B = 30, con topes)
+│       └── ejemplo_15_nodos.json    # Ejemplo sintético adicional para probar el flujo
 ├── docs/
 │   ├── MANUAL_TECNICO.md            # Manual técnico: arquitectura, módulos, flujo, trazas, verificación y pruebas
 │   ├── MANUAL_USUARIO.md            # Manual de usuario: formato JSON, salida, errores y límites
@@ -53,7 +54,7 @@ ADA/
 │       ├── variant2_multi_round_policies.png
 │       └── variant3_counterexample.png
 ├── scripts/
-│   ├── run_caso.py                  # Ejecuta UN caso JSON (p. ej. el caso docente) con traza y verificación
+│   ├── run_caso.py                  # Ejecuta UN caso JSON (p. ej. entrada_G2) con traza y verificación
 │   └── run_all.py                   # Experimentos sintéticos: validaciones, benchmarks, variantes y gráficas
 ├── requirements.txt                 # Dependencias de las gráficas (numpy, matplotlib)
 └── README.md                        # Esta guía
@@ -73,16 +74,15 @@ ADA/
 pip install -r requirements.txt
 ```
 
-### Ejecutar un Caso Concreto (Caso Docente)
-Copie el archivo del caso en `data/casos/` y ejecute:
+### Ejecutar el Caso G2 (`entrada_G2`, 15 nodos)
 ```bash
-python scripts/run_caso.py data/casos/<archivo_del_caso>.json
+python scripts/run_caso.py data/casos/entrada_G2.json
 ```
 El programa selecciona los nodos (Parte 2), reparte el presupuesto entre ellos (Parte 1), mide el tiempo, verifica las restricciones y escribe:
-- `results/<caso>/salida.json`: resultado, traza por paso, conteo de operaciones, tiempos y verificación.
-- `results/<caso>/traza.txt`: la misma información en texto legible.
+- `results/entrada_G2/salida.json`: resultado, traza por paso, conteo de operaciones, tiempos y verificación.
+- `results/entrada_G2/traza.txt`: la misma información en texto legible.
 
-Para probar el flujo con el ejemplo del equipo (sintético, **no es el caso docente**):
+Cualquier otro caso se ejecuta igual (`python scripts/run_caso.py data/casos/<archivo>.json`) y su salida queda en `results/<caso>/`. Hay también un ejemplo sintético adicional:
 ```bash
 python scripts/run_caso.py data/casos/ejemplo_15_nodos.json
 ```
@@ -127,6 +127,6 @@ python scripts/run_all.py
    - Estructuras de datos, trazas, verificación de restricciones y lista de pruebas realizadas.
 
 7. **Manual de Usuario (`docs/MANUAL_USUARIO.md`):**
-   - Pasos para ejecutar un caso JSON externo (caso docente) y ubicación de su salida y traza.
+   - Pasos para ejecutar el caso G2 u otro JSON externo y ubicación de su salida y traza.
    - Esquema de entrada, campos de salida, códigos de salida, errores detectados y límites de la solución.
 

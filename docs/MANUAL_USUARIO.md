@@ -2,9 +2,9 @@
 ## Proyecto Semestral 2026-B — Análisis y Diseño de Algoritmos
 ### Subproyecto 2: Reparto de Presupuesto y Selección de Participantes (Proyecto Red)
 
-Este manual explica cómo **ejecutar un caso concreto** (por ejemplo, el caso docente) a partir de un archivo JSON: qué formato se acepta, qué salida se produce y dónde queda, qué errores se detectan y cuáles son los límites de la solución entregada. La implementación interna se describe en [`MANUAL_TECNICO.md`](MANUAL_TECNICO.md).
+Este manual explica cómo **ejecutar un caso concreto** (por ejemplo, el caso G2) a partir de un archivo JSON: qué formato se acepta, qué salida se produce y dónde queda, qué errores se detectan y cuáles son los límites de la solución entregada. La implementación interna se describe en [`MANUAL_TECNICO.md`](MANUAL_TECNICO.md).
 
-> **Formato provisional.** El esquema de la sección 3 es el que define el equipo mientras se recibe el archivo oficial del caso docente (`entrada_G2`). Si el formato oficial es distinto, solo se adapta `src/core/lector_caso.py`; el resto del flujo y la salida no cambian.
+> **Formato definido por el equipo.** El esquema de la sección 3 lo define el equipo, y el caso `entrada_G2` de 15 nodos está escrito en ese formato. Si se necesitara leer otro formato, solo se adapta `src/core/lector_caso.py`; el resto del flujo y la salida no cambian.
 
 ---
 
@@ -37,16 +37,37 @@ Caso 'ejemplo_15_nodos': N = 15, k = 5, B = 20
   Traza:  ...\results\ejemplo_15_nodos\traza.txt
 ```
 
-> `data/casos/ejemplo_15_nodos.json` es un **ejemplo sintético del equipo** para probar el flujo. **No es el caso docente.** El tiempo varía según el equipo.
+> `data/casos/ejemplo_15_nodos.json` es un **ejemplo sintético del equipo** para probar el flujo. **No es el caso G2.** El tiempo varía según el equipo.
 
-### Ejecutar el caso docente
+### Ejecutar el caso G2 (`entrada_G2`)
 
-1. Copiar el archivo entregado por la docente a `data/casos/` (por ejemplo `data/casos/entrada_G2.json`).
-2. Ejecutar:
+El caso G2 está en `data/casos/entrada_G2.json` y lo construyó el equipo (Grupo 2):
+
+| Parámetro | Valor |
+|---|---|
+| Nodos | $N = 15$ |
+| Universo | $m = 30$ características de datos |
+| Coberturas | Nodos 0–9: bloques consecutivos que se solapan. Nodos 10–14: características transversales |
+| Cupo | $k = 5$ |
+| Presupuesto | $B = 30$ |
+| Topes | Nodo 3: 4 · nodo 7: 3 · nodo 12: 5 |
+
+1. Ejecutar:
    ```bash
    python scripts/run_caso.py data/casos/entrada_G2.json
    ```
-3. Revisar `results/<caso>/salida.json` y `results/<caso>/traza.txt`, donde `<caso>` es el valor del campo `"caso"` del JSON.
+2. Revisar `results/entrada_G2/salida.json` y `results/entrada_G2/traza.txt`.
+
+Salida en consola (el tiempo varía según el equipo):
+
+```
+Caso 'entrada_G2': N = 15, k = 5, B = 30
+  Selección A = [0, 3, 5, 8, 6], f(A) = 28
+  Reparto x = {0: 5, 3: 4, 5: 12, 6: 3, 8: 6}, U = 124.741211
+  Restricciones: TODAS SE CUMPLEN
+```
+
+En la traza se ve que el nodo 3 llega a su tope (4 unidades) y sale del heap. Para cualquier otro caso, el archivo se coloca en `data/casos/` y la salida queda en `results/<caso>/`, donde `<caso>` es el valor del campo `"caso"` del JSON.
 
 ### Opciones
 
@@ -174,7 +195,7 @@ Ante un error de entrada **no se genera salida**; se imprime `ERROR EN EL CASO: 
 | **Calidad de la selección** | El voraz garantiza $f(A) \ge (1 - 1/e) \cdot f(A^*) \approx 0.632 \cdot f(A^*)$, **no** el óptimo. El reparto sí es óptimo **para la selección obtenida**. |
 | **Empates** | Si dos nodos tienen la misma ganancia, la selección elige el primero en el orden del archivo y el reparto el de menor `id`. Otra solución con el mismo valor también sería válida. |
 | **Topes** | Si $\sum_i c_i < B$, el reparto termina con $\sum x_i < B$ (no puede gastar más sin violar los topes). |
-| **Tamaño de la traza** | El algoritmo es rápido, pero la traza registra todos los candidatos en cada paso y crece como $O(N \cdot k + B \cdot k)$. Medido: con $N = 200$, $k = 20$, $B = 1000$ la salida ocupa ≈ 1.6 MB; con $N = 1000$, $k = 100$, $B = 10\,000$ el algoritmo tarda ≈ 28 ms pero `salida.json` ocupa ≈ 64 MB y `traza.txt` ≈ 24 MB. El flujo de casos está pensado para instancias del tamaño del caso docente; para medir escalabilidad se usa `scripts/run_all.py`. |
+| **Tamaño de la traza** | El algoritmo es rápido, pero la traza registra todos los candidatos en cada paso y crece como $O(N \cdot k + B \cdot k)$. Medido: con $N = 200$, $k = 20$, $B = 1000$ la salida ocupa ≈ 1.6 MB; con $N = 1000$, $k = 100$, $B = 10\,000$ el algoritmo tarda ≈ 28 ms pero `salida.json` ocupa ≈ 64 MB y `traza.txt` ≈ 24 MB. El flujo de casos está pensado para instancias del tamaño del caso G2; para medir escalabilidad se usa `scripts/run_all.py`. |
 | **Tiempos** | Son de la máquina donde se ejecuta, se miden sin traza y se reporta la mediana de `R` repeticiones; para casos pequeños (~15 nodos) son del orden de centésimas de milisegundo y varían entre ejecuciones. |
 | **Alcance** | `run_caso.py` ejecuta la solución base (Parte 2 seguida de Parte 1) para **una ronda**. Las variantes (costos, varias rondas con fallas, nodos relacionados) se ejecutan desde `scripts/run_all.py`. |
 
@@ -187,4 +208,4 @@ pip install -r requirements.txt
 python scripts/run_all.py
 ```
 
-Ejecuta las verificaciones de optimalidad y de la cota, los benchmarks en 6 tamaños crecientes, las tres variantes, y guarda las gráficas en `results/figures/`. Estas instancias son **sintéticas**, generadas con semilla fija; no corresponden al caso docente.
+Ejecuta las verificaciones de optimalidad y de la cota, los benchmarks en 6 tamaños crecientes, las tres variantes, y guarda las gráficas en `results/figures/`. Estas instancias son **sintéticas**, generadas con semilla fija; no corresponden al caso G2.
