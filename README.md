@@ -9,7 +9,12 @@ Este repositorio contiene la inicialización completa, formalización matemátic
 
 ```
 ADA/
+├── data/
+│   └── casos/                       # Casos de entrada en JSON (aquí va el caso docente)
+│       └── ejemplo_15_nodos.json    # Ejemplo sintético del equipo (NO es el caso docente)
 ├── docs/
+│   ├── MANUAL_TECNICO.md            # Manual técnico: arquitectura, módulos, flujo, trazas, verificación y pruebas
+│   ├── MANUAL_USUARIO.md            # Manual de usuario: formato JSON, salida, errores y límites
 │   ├── DESGLOSE_ENTREGABLES.md      # Desglose exhaustivo de qué entregar, rúbrica (Tabla 5.2) y cronograma
 │   ├── DOCUMENTACION_TEORICA.md     # Base teórica completa: definiciones, deducciones T(n), demostraciones formales
 │   ├── arquitectura_problema.xml    # Gráfico y diagrama de flujo en XML estándar (abrible en draw.io)
@@ -17,7 +22,9 @@ ADA/
 ├── src/
 │   ├── core/                        # Capa de dominio y generación de datos sintéticos
 │   │   ├── models.py                # Clases: FederatedNode, ConcaveUtilityFunction, NetworkGraph, RoundState
-│   │   └── data_generator.py        # Generador determinista con semillas de instancias sintéticas reproducibles
+│   │   ├── data_generator.py        # Generador determinista con semillas de instancias sintéticas reproducibles
+│   │   ├── lector_caso.py           # Lectura y validación del caso JSON
+│   │   └── verificacion.py          # Verificación de restricciones sobre una ejecución
 │   ├── parte1_reparto/              # Capa Parte 1: Reparto óptimo exacto
 │   │   ├── greedy_budget.py         # Voraz con Max-Heap O(N + B log N)
 │   │   └── brute_force_budget.py    # Verificación exacta por Programación Dinámica
@@ -38,6 +45,7 @@ ADA/
 │       ├── benchmark_runner.py      # Medición de tiempos reales en >= 5 tamaños crecientes
 │       └── plot_generator.py        # Generación de curvas empíricas vs curvas teóricas T(n)
 ├── results/
+│   ├── <caso>/                      # Salida de run_caso.py: salida.json y traza.txt
 │   └── figures/                     # Gráficas generadas automáticamente en alta resolución
 │       ├── part1_time_vs_theory.png
 │       ├── part2_time_vs_theory.png
@@ -45,8 +53,9 @@ ADA/
 │       ├── variant2_multi_round_policies.png
 │       └── variant3_counterexample.png
 ├── scripts/
-│   └── run_all.py                   # Script maestro que ejecuta todo el flujo de inicio a fin
-├── requirements.txt                 # Dependencias (numpy, matplotlib)
+│   ├── run_caso.py                  # Ejecuta UN caso JSON (p. ej. el caso docente) con traza y verificación
+│   └── run_all.py                   # Experimentos sintéticos: validaciones, benchmarks, variantes y gráficas
+├── requirements.txt                 # Dependencias de las gráficas (numpy, matplotlib)
 └── README.md                        # Esta guía
 ```
 
@@ -55,14 +64,31 @@ ADA/
 ## 2. Requisitos y Ejecución Rápida
 
 ### Requisitos Previos
-- Python 3.10+ con `numpy` y `matplotlib`.
+- Python 3.10+.
+- `scripts/run_caso.py` usa **solo la biblioteca estándar** (no requiere instalar nada).
+- `scripts/run_all.py` requiere además `numpy` y `matplotlib` para las gráficas.
 
-### Instalación de Dependencias
+### Instalación de Dependencias (solo para `run_all.py`)
 ```bash
 pip install -r requirements.txt
 ```
 
-### Ejecutar Suite Completa (Validación, Benchmarks y Gráficas)
+### Ejecutar un Caso Concreto (Caso Docente)
+Copie el archivo del caso en `data/casos/` y ejecute:
+```bash
+python scripts/run_caso.py data/casos/<archivo_del_caso>.json
+```
+El programa selecciona los nodos (Parte 2), reparte el presupuesto entre ellos (Parte 1), mide el tiempo, verifica las restricciones y escribe:
+- `results/<caso>/salida.json`: resultado, traza por paso, conteo de operaciones, tiempos y verificación.
+- `results/<caso>/traza.txt`: la misma información en texto legible.
+
+Para probar el flujo con el ejemplo del equipo (sintético, **no es el caso docente**):
+```bash
+python scripts/run_caso.py data/casos/ejemplo_15_nodos.json
+```
+El formato de entrada, los campos de salida, los errores y los límites están en el [Manual de Usuario](docs/MANUAL_USUARIO.md); la implementación y el flujo interno, en el [Manual Técnico](docs/MANUAL_TECNICO.md).
+
+### Ejecutar Suite Completa de Experimentos Sintéticos (Validación, Benchmarks y Gráficas)
 Para ejecutar la verificación de optimalidad, la prueba de la cota $(1 - 1/e)$, los benchmarks de tiempo en 6 tamaños de entrada, las 3 variantes y generar las gráficas:
 ```bash
 python scripts/run_all.py
@@ -95,4 +121,12 @@ python scripts/run_all.py
 5. **Código Fuente Modular y en Capas (`src/`):**
    - Arquitectura limpia con POO, tipado estático y docstrings explicativos.
    - Módulos independientes para cada parte y cada variante con su respectivo `README.md`.
+
+6. **Manual Técnico (`docs/MANUAL_TECNICO.md`):**
+   - Arquitectura por capas, responsabilidad de cada módulo y flujo integrado Parte 2 → Parte 1.
+   - Estructuras de datos, trazas, verificación de restricciones y lista de pruebas realizadas.
+
+7. **Manual de Usuario (`docs/MANUAL_USUARIO.md`):**
+   - Pasos para ejecutar un caso JSON externo (caso docente) y ubicación de su salida y traza.
+   - Esquema de entrada, campos de salida, códigos de salida, errores detectados y límites de la solución.
 

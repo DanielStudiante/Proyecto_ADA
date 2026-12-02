@@ -1,0 +1,93 @@
+==============================================================================
+ TRAZA DE EJECUCIÓN — CASO: ejemplo_15_nodos
+==============================================================================
+ Descripción: EJEMPLO SINTÉTICO del equipo para probar el flujo. NO es el caso docente entrada_G2.
+ Archivo de entrada: C:\Users\Daniel\OneDrive\Desktop\ING.SISTEMAS\2026-2\Analisis y diseño de algoritmos\Proyecto_ADA\data\casos\ejemplo_15_nodos.json
+ Fecha: 2026-12-01T23:31:46
+ Parámetros: N = 15, k = 5, B = 20, m = 30
+
+------------------------------------------------------------------------------
+ PARTE 2 — SELECCIÓN VORAZ SUBMODULAR  (ganancia = f(A ∪ {v}) - f(A))
+------------------------------------------------------------------------------
+ Paso 1: f(A) = 0
+   Ganancias de candidatos: n0:3  n1:4  n2:8  n3:5  n4:4  n5:8  n6:8  n7:7  n8:7  n9:4  n10:7  n11:8  n12:6  n13:4  n14:5
+   -> Elegido nodo 2 (ganancia 8), f(A) = 8, A = [2]
+ Paso 2: f(A) = 8
+   Ganancias de candidatos: n0:3  n1:3  n3:2  n4:3  n5:7  n6:5  n7:6  n8:4  n9:3  n10:4  n11:5  n12:5  n13:2  n14:3
+   -> Elegido nodo 5 (ganancia 7), f(A) = 15, A = [2, 5]
+ Paso 3: f(A) = 15
+   Ganancias de candidatos: n0:0  n1:2  n3:2  n4:3  n6:4  n7:3  n8:2  n9:2  n10:3  n11:4  n12:5  n13:1  n14:3
+   -> Elegido nodo 12 (ganancia 5), f(A) = 20, A = [2, 5, 12]
+ Paso 4: f(A) = 20
+   Ganancias de candidatos: n0:0  n1:1  n3:2  n4:2  n6:3  n7:2  n8:1  n9:2  n10:2  n11:2  n13:1  n14:2
+   -> Elegido nodo 6 (ganancia 3), f(A) = 23, A = [2, 5, 12, 6]
+ Paso 5: f(A) = 23
+   Ganancias de candidatos: n0:0  n1:1  n3:1  n4:1  n7:2  n8:1  n9:1  n10:2  n11:2  n13:1  n14:1
+   -> Elegido nodo 7 (ganancia 2), f(A) = 25, A = [2, 5, 12, 6, 7]
+ Resultado: A = [2, 5, 12, 6, 7], f(A) = 25
+
+------------------------------------------------------------------------------
+ PARTE 1 — REPARTO VORAZ DEL PRESUPUESTO  (ganancia = u_i(x_i + 1) - u_i(x_i))
+------------------------------------------------------------------------------
+ Unidad 1: disponibles n2:4.0697  n5:6.3583  n6:7.0193  n7:9.5618  n12:7.5284
+   -> Nodo 7 (ganancia 9.5618, nueva prioridad 7.0485), x = {'2': 0, '5': 0, '6': 0, '7': 1, '12': 0}, U = 9.5618
+ Unidad 2: disponibles n2:4.0697  n5:6.3583  n6:7.0193  n7:7.0485  n12:7.5284
+   -> Nodo 12 (ganancia 7.5284, nueva prioridad 5.2904), x = {'2': 0, '5': 0, '6': 0, '7': 1, '12': 1}, U = 17.0902
+ Unidad 3: disponibles n2:4.0697  n5:6.3583  n6:7.0193  n7:7.0485  n12:5.2904
+   -> Nodo 7 (ganancia 7.0485, nueva prioridad 5.8534), x = {'2': 0, '5': 0, '6': 0, '7': 2, '12': 1}, U = 24.1387
+ Unidad 4: disponibles n2:4.0697  n5:6.3583  n6:7.0193  n7:5.8534  n12:5.2904
+   -> Nodo 6 (ganancia 7.0193, nueva prioridad 4.5984), x = {'2': 0, '5': 0, '6': 1, '7': 2, '12': 1}, U = 31.1579
+ Unidad 5: disponibles n2:4.0697  n5:6.3583  n6:4.5984  n7:5.8534  n12:5.2904
+   -> Nodo 5 (ganancia 6.3583, nueva prioridad 4.6278), x = {'2': 0, '5': 1, '6': 1, '7': 2, '12': 1}, U = 37.5163
+ Unidad 6: disponibles n2:4.0697  n5:4.6278  n6:4.5984  n7:5.8534  n12:5.2904
+   -> Nodo 7 (ganancia 5.8534, nueva prioridad 5.1159), x = {'2': 0, '5': 1, '6': 1, '7': 3, '12': 1}, U = 43.3696
+ Unidad 7: disponibles n2:4.0697  n5:4.6278  n6:4.5984  n7:5.1159  n12:5.2904
+   -> Nodo 12 (ganancia 5.2904, nueva prioridad 4.0825), x = {'2': 0, '5': 1, '6': 1, '7': 3, '12': 2}, U = 48.6601
+ Unidad 8: disponibles n2:4.0697  n5:4.6278  n6:4.5984  n7:5.1159  n12:4.0825
+   -> Nodo 7 (ganancia 5.1159, nueva prioridad 4.6022), x = {'2': 0, '5': 1, '6': 1, '7': 4, '12': 2}, U = 53.7760
+ Unidad 9: disponibles n2:4.0697  n5:4.6278  n6:4.5984  n7:4.6022  n12:4.0825
+   -> Nodo 5 (ganancia 4.6278, nueva prioridad 3.8264), x = {'2': 0, '5': 2, '6': 1, '7': 4, '12': 2}, U = 58.4037
+ Unidad 10: disponibles n2:4.0697  n5:3.8264  n6:4.5984  n7:4.6022  n12:4.0825
+   -> Nodo 7 (ganancia 4.6022, nueva prioridad 4.2178), x = {'2': 0, '5': 2, '6': 1, '7': 5, '12': 2}, U = 63.0059
+ Unidad 11: disponibles n2:4.0697  n5:3.8264  n6:4.5984  n7:4.2178  n12:4.0825
+   -> Nodo 6 (ganancia 4.5984, nueva prioridad 3.4257), x = {'2': 0, '5': 2, '6': 2, '7': 5, '12': 2}, U = 67.6043
+ Unidad 12: disponibles n2:4.0697  n5:3.8264  n6:3.4257  n7:4.2178  n12:4.0825
+   -> Nodo 7 (ganancia 4.2178, nueva prioridad 3.9162), x = {'2': 0, '5': 2, '6': 2, '7': 6, '12': 2}, U = 71.8222
+ Unidad 13: disponibles n2:4.0697  n5:3.8264  n6:3.4257  n7:3.9162  n12:4.0825
+   -> Nodo 12 (ganancia 4.0825, nueva prioridad 3.3249), x = {'2': 0, '5': 2, '6': 2, '7': 6, '12': 3}, U = 75.9046
+ Unidad 14: disponibles n2:4.0697  n5:3.8264  n6:3.4257  n7:3.9162  n12:3.3249
+   -> Nodo 2 (ganancia 4.0697, nueva prioridad 2.6880), x = {'2': 1, '5': 2, '6': 2, '7': 6, '12': 3}, U = 79.9744
+ Unidad 15: disponibles n2:2.6880  n5:3.8264  n6:3.4257  n7:3.9162  n12:3.3249
+   -> Nodo 7 (ganancia 3.9162, nueva prioridad 3.6713), x = {'2': 1, '5': 2, '6': 2, '7': 7, '12': 3}, U = 83.8906
+ Unidad 16: disponibles n2:2.6880  n5:3.8264  n6:3.4257  n7:3.6713  n12:3.3249
+   -> Nodo 5 (ganancia 3.8264, nueva prioridad 3.3368), x = {'2': 1, '5': 3, '6': 2, '7': 7, '12': 3}, U = 87.7169
+ Unidad 17: disponibles n2:2.6880  n5:3.3368  n6:3.4257  n7:3.6713  n12:3.3249
+   -> Nodo 7 (ganancia 3.6713, nueva prioridad 3.4672), x = {'2': 1, '5': 3, '6': 2, '7': 8, '12': 3}, U = 91.3882
+ Unidad 18: disponibles n2:2.6880  n5:3.3368  n6:3.4257  n7:3.4672  n12:3.3249
+   -> Nodo 7 (ganancia 3.4672, nueva prioridad 3.2939), x = {'2': 1, '5': 3, '6': 2, '7': 9, '12': 3}, U = 94.8554
+ Unidad 19: disponibles n2:2.6880  n5:3.3368  n6:3.4257  n7:3.2939  n12:3.3249
+   -> Nodo 6 (ganancia 3.4257, nueva prioridad 2.7312), x = {'2': 1, '5': 3, '6': 3, '7': 9, '12': 3}, U = 98.2811
+ Unidad 20: disponibles n2:2.6880  n5:3.3368  n6:2.7312  n7:3.2939  n12:3.3249
+   -> Nodo 5 (ganancia 3.3368, nueva prioridad 2.9976), x = {'2': 1, '5': 4, '6': 3, '7': 9, '12': 3}, U = 101.6179
+ Resultado: x = {'2': 1, '5': 4, '6': 3, '7': 9, '12': 3}, Σx = 20, U = 101.617900
+
+------------------------------------------------------------------------------
+ CONTEO DE OPERACIONES Y TIEMPO
+------------------------------------------------------------------------------
+ Evaluaciones de f: medidas = 65, teóricas = 65  [sum_{j=1}^{k} (N - j + 1) = N*k - k(k-1)/2]
+ Operaciones de heap: medidas = 45, teóricas = 45  [k (heapify) + 2B (extraer + reinsertar por unidad)]
+ Tiempo (mediana de 5 repeticiones, sin traza): selección = 0.1015 ms, reparto = 0.1952 ms, total = 0.0442 ms
+
+------------------------------------------------------------------------------
+ VERIFICACIÓN DE RESTRICCIONES
+------------------------------------------------------------------------------
+ [ CUMPLE  ] A ⊆ V (todo nodo elegido es candidato): observado ninguno fuera de V | esperado ninguno fuera de V
+ [ CUMPLE  ] Cada nodo se elige a lo sumo una vez: observado 0 | esperado 0 repetidos
+ [ CUMPLE  ] |A| <= k: observado |A| = 5 | esperado <= 5
+ [ CUMPLE  ] f(A) reportada = |∪_{i∈A} S_i| recalculada: observado 25 | esperado 25
+ [ CUMPLE  ] x_i ∈ N_0 (enteros no negativos): observado todos válidos | esperado todos válidos
+ [ CUMPLE  ] Σ x_i <= B: observado Σ x_i = 20 | esperado <= 20
+ [ CUMPLE  ] Solo reciben presupuesto los nodos seleccionados: observado ninguno fuera de A | esperado ninguno fuera de A
+ [ CUMPLE  ] Utilidad reportada = Σ u_i(x_i) recalculada: observado 101.617900 | esperado 101.617900
+ Resultado global: TODAS LAS RESTRICCIONES SE CUMPLEN
+==============================================================================

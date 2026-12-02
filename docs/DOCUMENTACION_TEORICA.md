@@ -160,6 +160,17 @@ $$\implies \Delta U \ge 0 \implies U(\mathbf{x}') \ge U(\mathbf{x}^*)$$
 Como $\mathbf{x}^*$ es óptima, no puede ser estrictamente menor, por lo que $U(\mathbf{x}') = U(\mathbf{x}^*)$, lo que demuestra que $\mathbf{x}'$ es también óptima.
 Además, la distancia de Hamming discreta $\sum_{i=1}^N |x_i - x_i'| = \sum_{i=1}^N |x_i - x_i^*| - 2$ ha disminuido estrictamente. Aplicando este intercambio un número finito de veces (a lo sumo $\frac{1}{2} \sum_i |x_i - x_i^*|$ pasos), transformamos $\mathbf{x}^*$ en $\mathbf{x}$ preservando la optimalidad en cada paso. Por ende, la solución voraz $\mathbf{x}$ es estrictamente óptima. $\blacksquare$
 
+#### 2.3.1 Extensión con Topes por Nodo ($x_i \le c_i$)
+Si la instancia declara un tope $c_i \in \mathbb{N}_0$ para cada nodo (restricción adicional $0 \le x_i \le c_i$), el algoritmo se modifica en un solo punto: cuando un nodo alcanza $x_i = c_i$ **no se reinserta en el heap** (y los nodos con $c_i = 0$ no se insertan). Si el heap queda vacío antes de gastar $B$, el algoritmo termina con $\sum_i x_i = \sum_i c_i < B$.
+
+*Optimalidad.* Sea $B' = \min(B, \sum_i c_i)$; por monotonía, toda solución óptima gasta exactamente $B'$ unidades, igual que el voraz. El argumento de intercambio del Teorema 1 se mantiene sin cambios, porque los dos movimientos que usa son factibles con topes:
+- El voraz eligió $j$ frente a $k$ cuando $k$ tenía a lo sumo $x_k < x_k^* \le c_k$ unidades, es decir, $k$ **aún estaba en el heap** y competía por esa unidad; por eso sigue valiendo $\Delta_{\text{voraz}} \ge u_k(x_k + 1) - u_k(x_k)$.
+- La transferencia construye $x_j' = x_j^* + 1 \le x_j \le c_j$, que **respeta el tope** de $j$; y $x_k' = x_k^* - 1 \ge 0$.
+
+*Eficiencia.* Cada unidad sigue costando una extracción $O(\log N)$ y a lo sumo una inserción $O(\log N)$ (que se omite cuando el nodo llega a su tope), luego $T(N, B) = O(N + B \log N)$ se conserva; de hecho el bucle hace $B' \le B$ iteraciones.
+
+*Implementación:* parámetro `caps` de `GreedyBudgetAllocator.allocate` en `src/parte1_reparto/greedy_budget.py`. La restricción $x_i \le c_i$ se comprueba además sobre cada ejecución en `src/core/verificacion.py`.
+
 ---
 
 ### 2.4 Comparación con el Caso Continuo (*Water-Filling*)
