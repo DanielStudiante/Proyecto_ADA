@@ -14,7 +14,7 @@ En una topología distribuida de nodos interconectados $G = (V, E)$, la asignaci
 ### Formulación
 La utilidad de cada nodo $i$ se incrementa con la actividad de sus vecinos:
 $$\tilde{u}_i(x_i, \mathbf{x}_{N(i)}) = u_i(x_i) + \gamma \sum_{j \in N(i)} h(x_j)$$
-donde $\gamma \ge 0$ es la tasa de sinergia y $h(x)$ es una función cóncava y monótona creciente.
+donde $\gamma \ge 0$ es la tasa de sinergia y $h(x)$ es una función cóncava y monótona creciente. En la implementación se usa $h(x) = \sqrt{x}$ (`h_sinergia`), y la utilidad reportada se calcula con la doble suma original como comprobación de la reducción.
 
 ### Demostración Formal de Optimalidad del Voraz
 Calculamos la función objetivo global sumando sobre todos los nodos $i \in V$:
@@ -29,7 +29,7 @@ $$U_{\text{total}}(\mathbf{x}) = \sum_{i=1}^N \left[ u_i(x_i) + \gamma \cdot \de
 Definiendo la función de utilidad efectiva del nodo $i$:
 $$w_i(x_i) \equiv u_i(x_i) + \gamma \cdot \deg(i) \cdot h(x_i)$$
 
-Dado que la suma ponderada de funciones cóncavas y monótonas crecientes con pesos no negativos ($\gamma \deg(i) \ge 0$) es **estrictamente cóncava y monótona creciente**, la utilidad total es:
+Dado que la suma ponderada de funciones cóncavas y monótonas crecientes con pesos no negativos ($\gamma \deg(i) \ge 0$) es **cóncava y monótona creciente**, la utilidad total es:
 $$U_{\text{total}}(\mathbf{x}) = \sum_{i=1}^N w_i(x_i)$$
 la cual es **perfectamente separable nodo por nodo**.
 
@@ -52,14 +52,17 @@ Consideremos un grafo estrella de 3 nodos:
 - Parámetro de interferencia $\gamma = 0.9$.
 - $u_0(x) = 15 \ln(1 + x)$, mientras que $u_1(x) = u_2(x) = 14 \ln(1 + x)$.
 
-1. **Voraz Miope:** En el paso 1, evalúa solo $\Delta u_i(0)$: el nodo 0 tiene mayor ganancia (10.4 vs 9.7). Le asigna al nodo 0. Al final produce asignación $(1, 1, 0)$ o $(2, 0, 0)$. Debido a la congestión destructiva generada por el hub sobre ambas hojas, su utilidad neta es significativamente inferior.
-2. **Asignación Óptima:** Asignar $x = (0, 1, 1)$ a las dos hojas independientes. Como no están conectadas entre sí, no generan congestión mutua ($\sum x_j = 0$), alcanzando una utilidad total de $19.4$, estrictamente superior a la solución voraz.
+1. **Voraz Miope (el de la Parte 1):** En el paso 1 compara solo $\Delta u_i(0)$: el nodo 0 tiene mayor ganancia (10.40 frente a 9.70) y recibe la unidad. En el paso 2, $\Delta u_0(1) = 6.08 < 9.70$, así que la unidad va a una hoja. Resultado: $(1, 1, 0)$, con factores de congestión $0.55$ en el centro y en esa hoja, y utilidad total $\approx 11.06$.
+2. **Asignación Óptima:** Asignar $x = (0, 1, 1)$ a las dos hojas independientes. Como no están conectadas entre sí, no generan congestión mutua ($\sum x_j = 0$), alcanzando una utilidad total de $19.41$, estrictamente superior a la solución voraz (que obtiene solo el 57% del óptimo).
+3. **Heurística de impacto neto (siguiente sección):** obtiene $(2, 0, 0)$ con $15\ln 3 \approx 16.48$. Mejora al voraz miope, pero tampoco es óptima: es una heurística sin garantía de aproximación.
 
 ### Heurística Voraz Penalizada por Impacto Marginal Neto
 En lugar de mirar únicamente la ganancia individual $\Delta u_i$, nuestra heurística calcula en cada paso el impacto marginal neto sobre el sistema completo:
 $$\Delta_{\text{neto}}(i) = U_{\text{sistema}}(\mathbf{x} + \mathbf{e}_i) - U_{\text{sistema}}(\mathbf{x})$$
 y asigna la siguiente unidad al nodo con mayor $\Delta_{\text{neto}}(i)$.
 
-**Complejidad:** En cada paso $b = 1 \dots B$, evaluar los $N$ nodos toma tiempo $O(N + |E|)$. Complejidad total:
+$\Delta_{\text{neto}}(i)$ se calcula de forma incremental en $O(1 + \deg(i))$, porque sumar una unidad a $i$ solo cambia $u_i(x_i)$ y el factor de congestión de sus vecinos (fórmula en `docs/DOCUMENTACION_TEORICA.md`, §4.3). Si ningún nodo tiene $\Delta_{\text{neto}} > 0$, el algoritmo se detiene ($\sum x_i \le B$).
+
+**Complejidad:** En cada paso $b = 1 \dots B$, evaluar los $N$ nodos toma tiempo $\sum_i O(1 + \deg(i)) = O(N + |E|)$. Complejidad total:
 $$T(N, B, |E|) = O(B \cdot (N + |E|))$$
 

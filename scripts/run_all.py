@@ -58,7 +58,7 @@ def main() -> None:
     # -----------------------------------------------------------------
     print_header("FASE 2: PARTE 2 — VERIFICACIÓN DE LA COTA SUBMODULAR (1 - 1/e)")
     submod_records = BenchmarkRunner.verify_submodular_ratio_parte2(
-        num_instances=6,
+        num_instances=30,
         n=14,
         k=4,
         universe_size=25,
@@ -76,6 +76,9 @@ def main() -> None:
         status = "SI (OK)" if passed else "NO (FALLA)"
         print(f" #{rec['instance_id']:<9} | {rec['f_greedy']:<10} | {rec['f_optimal']:<10} | {rec['empirical_ratio']:<10.4f} | {status:<15}")
 
+    ratios = [rec["empirical_ratio"] for rec in submod_records]
+    print(f" • Resumen: {len(ratios)} instancias, {sum(r < 1 - 1e-12 for r in ratios)} con voraz < óptimo, "
+          f"razón mínima {min(ratios):.4f}, razón media {sum(ratios) / len(ratios):.4f}")
     if all_passed:
         print(" [RESULTADO]: ¡TODAS las instancias respetan estrictamente la cota teorica (1 - 1/e)!")
     PlotGenerator.plot_submodular_ratio_validation(submod_records)
@@ -133,7 +136,6 @@ def main() -> None:
         total_rounds=total_rounds,
         k=k_cupo,
         total_budget=b_total,
-        failure_prob=0.1,
         policy="uniform",
         seed=101
     )
@@ -142,11 +144,11 @@ def main() -> None:
         total_rounds=total_rounds,
         k=k_cupo,
         total_budget=b_total,
-        failure_prob=0.1,
         policy="front_loaded",
         seed=101
     )
     print(f" • Rondas evaluadas: T = {total_rounds}, Cupo k = {k_cupo}, Presupuesto Global = {b_total}")
+    print(" • Fallas: cada nodo con su propia probabilidad q_i; presupuesto por nodo B_i = 200 (tope en cada ronda)")
     print(f" • Utilidad Acumulada Final (Politica Uniforme):     {sim_uniform.cumulative_utility_per_round[-1]:.2f}")
     print(f" • Utilidad Acumulada Final (Politica Front-Loaded): {sim_front.cumulative_utility_per_round[-1]:.2f}")
     PlotGenerator.plot_variant2_simulation(sim_uniform, sim_front)

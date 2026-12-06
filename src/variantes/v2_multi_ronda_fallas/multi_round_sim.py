@@ -3,8 +3,11 @@ Variante 2: Repetición en T Rondas con Nodos que Fallan entre Rondas
 Proyecto Semestral 2026-B - Subproyecto 2
 
 Modela la dinámica temporal del sistema de Aprendizaje Federado a lo largo de T rondas:
-1. Fallas estocásticas independientes: cada nodo falla con probabilidad q.
-2. Presupuesto acumulativo de ruido por nodo.
+1. Fallas estocásticas independientes: cada nodo i falla con su propia probabilidad q_i
+   (atributo failure_probability), o con una q global si se indica explícitamente.
+2. Presupuesto acumulativo de ruido por nodo: en cada ronda el nodo i no puede recibir
+   más que su presupuesto restante (se pasa como tope al reparto voraz), de modo que
+   a lo largo de las T rondas nunca gasta más que B_i^total.
 3. Comparación experimental de dos políticas de gasto de presupuesto:
    - Política Uniforme: B_t = B_total / T en cada ronda.
    - Política Front-Loaded (Decaimiento Geométrico): asigna más presupuesto al inicio.
@@ -14,7 +17,7 @@ T_total = O(T * (N * k * tau + N + B * log N))
 """
 
 import random
-from typing import List, Dict, Tuple, Set
+from typing import List, Dict, Tuple, Set, Optional
 from dataclasses import dataclass, field
 from src.core.models import FederatedNode, RoundState
 from src.parte2_seleccion.submodular_greedy import SubmodularGreedySelector
@@ -87,18 +90,20 @@ class MultiRoundSimulator:
         total_rounds: int,
         k: int,
         total_budget: int,
-        failure_prob: float = 0.1,
+        failure_prob: Optional[float] = None,
         policy: str = "uniform",
         seed: int = 42
     ) -> MultiRoundSimulationResult:
         """
         Ejecuta la simulación de T rondas bajo la política de gasto especificada.
-        
+
         :param nodes: Lista de N nodos participantes.
         :param total_rounds: Número de rondas T.
         :param k: Cupo de selección por ronda.
         :param total_budget: Presupuesto total de ruido global B_total.
-        :param failure_prob: Probabilidad q de que un nodo falle de forma independiente en una ronda.
+        :param failure_prob: Si es None (por defecto), cada nodo falla con su propia
+                             probabilidad q_i = node.failure_probability. Si se da un valor q,
+                             se usa esa misma probabilidad para todos los nodos.
         :param policy: 'uniform' o 'front_loaded'.
         :param seed: Semilla aleatoria para reproducibilidad.
         :return: MultiRoundSimulationResult.
@@ -122,12 +127,13 @@ class MultiRoundSimulator:
             round_budget = round_budgets[r]
             failed_in_round: Set[int] = set()
 
-            # 1. Simulación del modelo de fallas independientes Bernoulli(q)
+            # 1. Simulación del modelo de fallas independientes Bernoulli(q_i)
             available_nodes: List[FederatedNode] = []
             for node in nodes:
-                # El nodo falla si un sorteo uniforme es menor que failure_prob
+                q_i = node.failure_probability if failure_prob is None else failure_prob
+                # El nodo falla si un sorteo uniforme es menor que q_i
                 # o si ya no le queda presupuesto de ruido acumulado
-                if rng.random() < failure_prob or node.remaining_noise_budget <= 0:
+                if rng.random() < q_i or node.remaining_noise_budget <= 0:
                     failed_in_round.add(node.node_id)
                 else:
                     available_nodes.append(node)
@@ -145,8 +151,11 @@ class MultiRoundSimulator:
             selected_ids = selection_res.selected_node_ids
             selected_node_objs = [n for n in available_nodes if n.node_id in selected_ids]
 
-            # 3. Reparto óptimo del presupuesto de la ronda entre los seleccionados: O(k + B_t log k)
-            allocation_res = GreedyBudgetAllocator.allocate(selected_node_objs, round_budget)
+            # 3. Reparto óptimo del presupuesto de la ronda entre los seleccionados: O(k + B_t log k).
+            #    Tope de cada nodo = su presupuesto restante, para que nunca supere B_i^total.
+            #    Si los topes suman menos que B_t, la ronda gasta solo lo que cabe (Σx <= B_t).
+            remaining_caps = {n.node_id: n.remaining_noise_budget for n in selected_node_objs}
+            allocation_res = GreedyBudgetAllocator.allocate(selected_node_objs, round_budget, caps=remaining_caps)
 
             # 4. Actualización de consumos de presupuesto y métricas
             for node in selected_node_objs:

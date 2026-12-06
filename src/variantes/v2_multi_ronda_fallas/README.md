@@ -6,8 +6,8 @@
 ## 1. Descripción del Escenario Multi-Ronda
 
 En el entrenamiento colaborativo real, el aprendizaje no ocurre en un solo instante, sino a lo largo de un horizonte temporal finito de $T$ rondas. Durante este proceso:
-1. **Fallas Estocásticas:** En cada ronda $t \in \{1, \dots, T\}$, cada nodo $i \in V$ sufre desconexión o falla de comunicación de forma independiente con probabilidad $q \in [0, 1)$ (modelo Bernoulli $X_{i,t} \sim \text{Bernoulli}(1-q)$).
-2. **Presupuesto Finito Acumulado:** Cada nodo tiene un presupuesto de ruido total $B_i^{\text{total}}$ para todo el proyecto. Si agota su presupuesto en rondas tempranas, queda inhabilitado para aportar en rondas futuras.
+1. **Fallas Estocásticas:** En cada ronda $t \in \{1, \dots, T\}$, cada nodo $i \in V$ sufre desconexión o falla de comunicación de forma independiente con su propia probabilidad $q_i \in [0, 1)$ (modelo Bernoulli $X_{i,t} \sim \text{Bernoulli}(1-q_i)$, con $q_i$ = `failure_probability` del nodo). Si se pasa `failure_prob=q`, se usa la misma $q$ para todos.
+2. **Presupuesto Finito Acumulado:** Cada nodo tiene un presupuesto de ruido total $B_i^{\text{total}}$ para todo el proyecto. En cada ronda su asignación tiene como tope lo que le queda ($x_i^{(t)} \le B_i^{\text{total}} - \text{gastado}_i$), por lo que nunca lo supera. Si lo agota, queda inhabilitado para aportar en rondas futuras.
 
 ---
 
@@ -37,6 +37,8 @@ El módulo compara experimentalmente dos políticas fundamentales de distribuci�
 | **Uniforme** | $B_t = \lfloor B_{\text{total}} / T \rfloor$ | Gasto predecible y balanceado en todo el horizonte. | Si un nodo clave falla en rondas intermedias, se desaprovechan sus datos iniciales. |
 | **Front-Loaded (Decaimiento)** | $B_t \propto \alpha^t$ ($\alpha < 1$) | Maximiza las ganancias iniciales cuando el modelo aprende más rápido y los nodos aún no han fallado. | Menor presupuesto disponible para refinamiento en rondas tardías. |
 
+**Resultado esperado:** en la simulación la política uniforme rinde más (4239.57 frente a 4101.92 en `run_all.py`). La utilidad óptima del reparto $V_A(b)$ es cóncava en el presupuesto $b$, y por la desigualdad de Jensen repartir el presupuesto de forma balanceada entre rondas iguales maximiza $\sum_t V_A(B_t)$. El beneficio del front-loaded solo aparecería si el modelo diera más peso a las primeras rondas, lo cual no se modela (ver `docs/DOCUMENTACION_TEORICA.md`, §4.2).
+
 ---
 
 ## 4. Modo de Uso
@@ -53,7 +55,6 @@ res_uniform = MultiRoundSimulator.run_simulation(
     total_rounds=15,
     k=10,
     total_budget=600,
-    failure_prob=0.1,
     policy="uniform",
     seed=101
 )
@@ -64,7 +65,6 @@ res_front = MultiRoundSimulator.run_simulation(
     total_rounds=15,
     k=10,
     total_budget=600,
-    failure_prob=0.1,
     policy="front_loaded",
     seed=101
 )

@@ -168,9 +168,13 @@ class PlotGenerator:
         ratios = [r["empirical_ratio"] for r in verification_records]
         nemhauser_bound = verification_records[0]["nemhauser_bound"]
 
-        plt.figure(figsize=(8.5, 5), dpi=200)
+        # El ancho de la figura y el tamaño de las etiquetas se ajustan al número de instancias
+        many = len(instances) > 12
+        plt.figure(figsize=(max(8.5, 0.35 * len(instances)), 5), dpi=200)
 
         bars = plt.bar(instances, ratios, color='#4A90E2', width=0.55, edgecolor='#1C538C', label='Ratio Empírico $f(A_{\\mathrm{voraz}}) / f(A^*)$')
+        if many:
+            plt.xticks(instances, fontsize=7)
         
         # Línea de la cota teórica de Nemhauser (1 - 1/e)
         plt.axhline(
@@ -184,14 +188,19 @@ class PlotGenerator:
         # Anotación en cada barra
         for bar, ratio in zip(bars, ratios):
             yval = bar.get_height()
-            plt.text(bar.get_x() + bar.get_width() / 2.0, yval + 0.015, f'{ratio:.2f}', ha='center', va='bottom', fontsize=9, fontweight='bold')
+            plt.text(bar.get_x() + bar.get_width() / 2.0, yval + 0.015, f'{ratio:.2f}', ha='center', va='bottom',
+                     fontsize=6 if many else 9, fontweight='bold', rotation=90 if many else 0)
 
-        plt.ylim(0.4, 1.08)
+        plt.ylim(0.4, 1.15 if many else 1.08)
         plt.title('Parte 2: Verificación Experimental de la Razón de Aproximación Submodular', fontsize=11, fontweight='bold', pad=12)
         plt.xlabel('Instancia Sintética Evaluada (Fuerza Bruta vs Voraz)', fontsize=10)
         plt.ylabel('Razón de Aproximación', fontsize=10)
         plt.grid(axis='y', linestyle=':', alpha=0.6)
-        plt.legend(loc='lower right', frameon=True, facecolor='white', framealpha=0.9)
+        if many:
+            # Con muchas barras la leyenda va debajo del gráfico para no tapar ninguna
+            plt.legend(loc='upper center', bbox_to_anchor=(0.5, -0.14), ncol=2, frameon=True, facecolor='white')
+        else:
+            plt.legend(loc='lower right', frameon=True, facecolor='white', framealpha=0.9)
         plt.tight_layout()
 
         plt.savefig(output_path)

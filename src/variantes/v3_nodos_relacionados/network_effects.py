@@ -15,10 +15,38 @@ Modela la interdependencia entre nodos conectados por un grafo de red G = (V, E)
 """
 
 import itertools
+import math
 from typing import List, Dict, Tuple, Set
 from dataclasses import dataclass
 from src.core.models import FederatedNode, NetworkGraph, ConcaveUtilityFunction
 from src.parte1_reparto.greedy_budget import GreedyBudgetAllocator
+
+
+def h_sinergia(x: int) -> float:
+    """
+    Función de sinergia del caso aditivo: h(x) = sqrt(x).
+    Cumple h(0) = 0, es creciente y cóncava en los enteros (sus incrementos
+    sqrt(x+1) - sqrt(x) son decrecientes).
+    """
+    return math.sqrt(x)
+
+
+class AdditiveEffectiveUtility:
+    """
+    Utilidad efectiva del caso aditivo: w_i(x) = u_i(x) + gamma * deg(i) * h(x).
+    Tiene la misma interfaz (evaluate / marginal_gain) que ConcaveUtilityFunction,
+    por lo que el reparto voraz de la Parte 1 la usa sin cambios.
+    """
+
+    def __init__(self, base: ConcaveUtilityFunction, gamma: float, degree: int):
+        self.base = base
+        self.weight = gamma * degree  # gamma * deg(i) >= 0
+
+    def evaluate(self, x: int) -> float:
+        return self.base.evaluate(x) + self.weight * h_sinergia(x)
+
+    def marginal_gain(self, current_x: int) -> float:
+        return self.evaluate(current_x + 1) - self.evaluate(current_x)
 
 
 @dataclass
@@ -58,40 +86,59 @@ class NetworkEffectsModeler:
         :param gamma: Coeficiente de sinergia cooperativa (>= 0).
         :return: NetworkEffectResult.
         """
-        # Definimos una función h(x) cóncava compartida (e.g., h(x) = sqrt(x))
-        # Creamos nodos virtuales con funciones de utilidad efectivas w_i(x_i)
-        virtual_nodes: List[FederatedNode] = []
+        if gamma < 0:
+            raise ValueError("El coeficiente de sinergia gamma debe ser >= 0.")
 
+        # Nodos virtuales con la utilidad efectiva w_i(x) = u_i(x) + gamma * deg(i) * h(x),
+        # con h(x) = sqrt(x) (ver h_sinergia)
+        virtual_nodes: List[FederatedNode] = []
         for node in nodes:
-            deg = graph.degree(node.node_id)
-            # Función cóncava combinada w_i(x)
-            # Para evaluar w_i(x), sumamos u_i(x) + gamma * deg * h(x)
-            # Modelamos una función personalizada que preserva concavidad
-            combined_alpha = node.utility_func.alpha + gamma * deg * 5.0
-            combined_beta = node.utility_func.beta
-            effective_func = ConcaveUtilityFunction(
-                alpha=combined_alpha,
-                beta=combined_beta,
-                func_type=node.utility_func.func_type
+            effective_func = AdditiveEffectiveUtility(
+                base=node.utility_func,
+                gamma=gamma,
+                degree=graph.degree(node.node_id)
             )
-            v_node = FederatedNode(
+            virtual_nodes.append(FederatedNode(
                 node_id=node.node_id,
                 utility_func=effective_func,
                 coverage_mask=node.coverage_mask
-            )
-            virtual_nodes.append(v_node)
+            ))
 
-        # Como w_i(x) es estrictamente cóncava y separable, el algoritmo voraz
-        # de la Parte 1 es MATEMÁTICAMENTE ÓPTIMO.
+        # Como cada w_i es cóncava y creciente y U_total = sum_i w_i(x_i) es separable,
+        # el algoritmo voraz de la Parte 1 es óptimo.
         alloc_res = GreedyBudgetAllocator.allocate(virtual_nodes, total_budget)
+
+        # La utilidad reportada se calcula con la fórmula original (doble suma sobre vecinos),
+        # no con w_i, para que sirva también como comprobación de la reducción.
+        system_utility = NetworkEffectsModeler.evaluate_additive_utility(
+            nodes, graph, alloc_res.allocations, gamma
+        )
 
         return NetworkEffectResult(
             mode="additive",
             allocations=alloc_res.allocations,
-            total_system_utility=alloc_res.total_utility,
+            total_system_utility=system_utility,
             is_exact_optimal=True,
-            optimal_utility=alloc_res.total_utility
+            optimal_utility=system_utility
         )
+
+    @staticmethod
+    def evaluate_additive_utility(
+        nodes: List[FederatedNode],
+        graph: NetworkGraph,
+        allocations: Dict[int, int],
+        gamma: float
+    ) -> float:
+        """
+        Evalúa la utilidad total del caso aditivo con su definición original:
+        U_total = sum_i [ u_i(x_i) + gamma * sum_{j in N(i)} h(x_j) ].
+        """
+        total = 0.0
+        for node in nodes:
+            i = node.node_id
+            total += node.utility_func.evaluate(allocations.get(i, 0))
+            total += gamma * sum(h_sinergia(allocations.get(j, 0)) for j in graph.neighbors(i))
+        return total
 
     # -----------------------------------------------------------------
     # 2. CASO COMPETITIVO (Interferencia y Congestión de Canal)
@@ -133,39 +180,59 @@ class NetworkEffectsModeler:
     ) -> NetworkEffectResult:
         """
         Aplica una heurística voraz adaptativa con penalización de impacto marginal neto:
-        En cada paso b = 1..B, evalúa para cada nodo candidato el incremento real sobre
-        la utilidad del sistema completo al asignarle la unidad:
+        en cada paso b = 1..B asigna la unidad al nodo con mayor
         Delta_neto(i) = U_sistema(x + e_i) - U_sistema(x).
-        
+
+        Cálculo incremental de Delta_neto(i) en O(1 + deg(i)):
+        sea S_j = sum_{l in N(j)} x_l y F_j = max(0, 1 - gamma * S_j / B). Sumar una unidad a i
+        solo cambia u_i(x_i) (su factor F_i no cambia) y el factor F_j de cada vecino j de i
+        (S_j aumenta en 1). Por lo tanto:
+            Delta_neto(i) = [u_i(x_i + 1) - u_i(x_i)] * F_i
+                            + sum_{j in N(i)} u_j(x_j) * [F_j(S_j + 1) - F_j(S_j)]
+        Evaluarlo para los N nodos cuesta sum_i O(1 + deg(i)) = O(N + |E|) por unidad.
+
+        Parada: el modelo exige sum x_i <= B; si ningún nodo tiene Delta_neto > 0,
+        asignar otra unidad empeoraría (o no mejoraría) el sistema y el algoritmo se detiene.
+
         Complejidad: O(B * (N + |E|)).
         """
         allocations: Dict[int, int] = {node.node_id: 0 for node in nodes}
-        current_system_util = 0.0
+        if total_budget <= 0:
+            return NetworkEffectResult("competitive_heuristic", allocations, 0.0, is_exact_optimal=False)
+
+        by_id = {node.node_id: node for node in nodes}
+        # Estado incremental: S_j (presupuesto de los vecinos) y u_j(x_j) actual
+        neighbor_sum: Dict[int, int] = {node.node_id: 0 for node in nodes}
+        current_u: Dict[int, float] = {node.node_id: 0.0 for node in nodes}  # u_j(0) = 0
+
+        def factor(s: int) -> float:
+            return max(0.0, 1.0 - gamma * s / total_budget)
 
         for _ in range(total_budget):
             best_net_gain = -float("inf")
             best_node_id = -1
 
             for node in nodes:
-                cand_id = node.node_id
-                # Probar asignación tentativa
-                allocations[cand_id] += 1
-                tentative_util = cls.evaluate_competitive_utility(nodes, graph, allocations, total_budget, gamma)
-                net_gain = tentative_util - current_system_util
-                allocations[cand_id] -= 1
-
+                i = node.node_id
+                own = node.utility_func.marginal_gain(allocations[i]) * factor(neighbor_sum[i])
+                penalty = sum(
+                    current_u[j] * (factor(neighbor_sum[j] + 1) - factor(neighbor_sum[j]))
+                    for j in graph.neighbors(i) if j in by_id
+                )
+                net_gain = own + penalty
                 if net_gain > best_net_gain:
                     best_net_gain = net_gain
-                    best_node_id = cand_id
+                    best_node_id = i
 
-            if best_node_id != -1 and best_net_gain > 0:
-                allocations[best_node_id] += 1
-                current_system_util += best_net_gain
-            else:
-                # Si ningún nodo aporta ganancia positiva debido a saturación, se asigna al menos perjudicial
-                fallback_id = nodes[0].node_id
-                allocations[fallback_id] += 1
-                current_system_util = cls.evaluate_competitive_utility(nodes, graph, allocations, total_budget, gamma)
+            if best_node_id == -1 or best_net_gain <= 0:
+                break  # Ninguna unidad adicional mejora el sistema: se deja sin gastar (sum x <= B)
+
+            # Asignar la unidad y actualizar el estado en O(1 + deg(i))
+            allocations[best_node_id] += 1
+            current_u[best_node_id] = by_id[best_node_id].utility_func.evaluate(allocations[best_node_id])
+            for j in graph.neighbors(best_node_id):
+                if j in neighbor_sum:
+                    neighbor_sum[j] += 1
 
         final_util = cls.evaluate_competitive_utility(nodes, graph, allocations, total_budget, gamma)
 

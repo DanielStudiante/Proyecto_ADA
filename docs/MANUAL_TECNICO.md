@@ -84,8 +84,8 @@ Regla de dependencias: cada capa solo usa las capas inferiores. En particular `s
 | Carpeta | Implementación | Garantía / tipo |
 |---|---|---|
 | `v1_costos_distintos/` | `KhullerBudgetedSelector.select(candidatos, L)`: voraz por densidad ganancia/costo + mejor singleton | $\frac{1}{2}(1 - 1/e)$ (Khuller et al., 1999); la cota de cardinalidad **no** se aplica aquí |
-| `v2_multi_ronda_fallas/` | `MultiRoundSimulator.run_simulation(...)`: $T$ rondas, fallas Bernoulli, selección + reparto por ronda, políticas uniforme y front-loaded | Simulación |
-| `v3_nodos_relacionados/` | `NetworkEffectsModeler`: caso aditivo (reducible a la Parte 1), caso competitivo (heurística) y contraejemplo | Aditivo: exacto; competitivo: heurístico |
+| `v2_multi_ronda_fallas/` | `MultiRoundSimulator.run_simulation(...)`: $T$ rondas; cada nodo falla con su probabilidad $q_i$ (o una $q$ global); selección y luego reparto por ronda, con tope por nodo = presupuesto restante; políticas uniforme y front-loaded | Simulación; cada nodo nunca supera $B_i^{\text{total}}$ |
+| `v3_nodos_relacionados/` | `NetworkEffectsModeler`: caso aditivo con $w_i(x) = u_i(x) + \gamma \deg(i) \sqrt{x}$ resuelto con el voraz de la Parte 1; caso competitivo con heurística de impacto neto incremental y parada si $\Delta_{\text{neto}} \le 0$; contraejemplo en grafo estrella | Aditivo: exacto, $O(N + B\log N)$; competitivo: heurístico, $O(B(N + \|E\|))$ |
 
 Cada variante tiene su propio `README.md` con el detalle.
 
@@ -177,12 +177,17 @@ Las comprobaciones **recalculan** los valores desde la entrada; no confían en l
 |---|---|---|---|
 | 1 | Voraz de la Parte 1 contra programación dinámica | `run_all.py`, Fase 1 ($N = 8$, $B = 25$) | Diferencia $\approx 10^{-14}$ |
 | 2 | Voraz con topes contra programación dinámica con topes | 300 instancias aleatorias ($N \le 7$, $B \le 25$, topes en $[0, 6]$) | Igual al óptimo en todas; 61 terminan con $\sum x < B$ por topes |
-| 3 | Razón voraz / óptimo de la Parte 2 contra $(1 - 1/e)$ | `run_all.py`, Fase 2 (6 instancias, $N = 14$, $k = 4$) | Todas $\ge 0.632$ |
+| 3 | Razón voraz / óptimo de la Parte 2 contra $(1 - 1/e)$ | `run_all.py`, Fase 2 (30 instancias, $N = 14$, $k = 4$) y caso `entrada_G2` | Todas $\ge 0.632$; en 7 de 30 el voraz queda por debajo del óptimo (razón mínima 0.947); en `entrada_G2`, 28 / 30 = 0.933 |
 | 4 | Traza consistente con la decisión | 20 instancias de 15 nodos | En cada paso el elegido es el de mayor ganancia de la traza; con y sin traza el resultado es idéntico |
 | 5 | Verificación de restricciones con datos válidos e inválidos | 20 instancias + casos construidos con violaciones | Cumple con datos válidos; cada violación construida se detecta |
 | 6 | Validación de la entrada | JSON con $k > N$, $B < 0$, tipo de utilidad desconocido, id repetido, campo faltante, JSON mal formado, archivo inexistente | Mensaje claro y código 2 en todos |
 | 7 | Conteo de operaciones medido contra teórico | Caso de ejemplo de 15 nodos y caso con topes | Coinciden (65 / 65 evaluaciones de $f$; 45 / 45 y 10 / 10 operaciones de heap) |
 | 8 | Escalabilidad | `run_all.py`, Fase 3 (6 tamaños) | Curvas medidas contra $O(N + B\log N)$ y $O(N k)$ en `results/figures/` |
+| 9 | Variante 2: presupuesto por nodo y fallas por nodo | 200 configuraciones aleatorias con presupuestos pequeños; 4000 rondas para medir fallas | Ningún nodo supera $B_i^{\text{total}}$ y ninguna ronda supera $B_t$; frecuencia de falla $\approx q_i$ (error máximo 0.010) |
+| 10 | Variante 3 aditiva contra fuerza bruta | 120 instancias ($N \le 5$, $B \le 8$, $\gamma \le 3$) | Óptimo en todas; con $\gamma = 0$ coincide con la Parte 1 |
+| 11 | Variante 3 competitiva: cálculo incremental | 300 instancias contra la versión que recalcula $U_{\text{total}}$ completa | Mismas decisiones en todas (58 con factores truncados, 28 con parada antes de $B$) |
+| 12 | Variante 3 competitiva: conteo de operaciones | $N = 50 \dots 400$ | Operaciones medidas = $\text{pasos} \cdot (N + 2\|E\|) + \text{actualizaciones} + 2\|E\|$ exactamente, es decir $O(B(N + \|E\|))$ |
+| 13 | Variante 1 contra el óptimo | 200 instancias ($N = 12$, $L = 15$) | Razón mínima 0.842 (cota 0.316); nunca excede $L$ |
 
 ---
 
