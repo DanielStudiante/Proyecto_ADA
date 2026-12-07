@@ -158,18 +158,18 @@ Los nodos forman un grafo no dirigido $G = (V, E)$, con $N(i)$ el vecindario de 
 
 ### 3.1 Caso aditivo
 
-**Modelo.** $\tilde u_i(\mathbf{x}) = u_i(x_i) + \gamma \sum_{j \in N(i)} h(x_j)$, con $\gamma \ge 0$ y $h(x) = \sqrt{x}$, cóncava y creciente.
+**Modelo.** $\tilde u_i(\mathbf{x}) = u_i(x_i) + \gamma \sum_{j \in N(i)} h(x_j)$, con $\gamma \ge 0$ y $h$ cóncava y no decreciente. Por defecto $h(x) = \sqrt{x}$; en los datos de prueba de la profesora $h$ viene como tabla (§4), y el lector exige que sea no decreciente y cóncava. Esos datos traen además un tope por nodo, $x_i \le c_i$.
 
 **Tamaño de la entrada.** $n = (N, |E|, B, \gamma)$: $N$ utilidades y la lista de adyacencia ($\Theta(N + |E|)$).
 
 **Demostración de que el voraz de la Parte 1 sigue siendo óptimo.** Intercambiando el orden de la suma,
 $$U(\mathbf{x}) = \sum_{i} u_i(x_i) + \gamma \sum_i \sum_{j \in N(i)} h(x_j) = \sum_i u_i(x_i) + \gamma \sum_j \deg(j)\, h(x_j) = \sum_i w_i(x_i),$$
-con $w_i(x) = u_i(x) + \gamma \deg(i)\, h(x)$, porque cada $h(x_j)$ aparece una vez por cada vecino de $j$. Cada $w_i$ es suma de cóncavas crecientes con peso $\gamma\deg(i) \ge 0$, luego es cóncava y creciente, y $U$ es separable. El problema es exactamente el de la Parte 1 con $u_i$ reemplazada por $w_i$, y el argumento de intercambio de la Parte 1 (§2.3 de la documentación teórica) prueba que el voraz por ganancia marginal es óptimo. $\blacksquare$
+con $w_i(x) = u_i(x) + \gamma \deg(i)\, h(x)$, porque cada $h(x_j)$ aparece una vez por cada vecino de $j$. Cada $w_i$ es suma de cóncavas crecientes con peso $\gamma\deg(i) \ge 0$, luego es cóncava y creciente, y $U$ es separable. El problema es exactamente el de la Parte 1 con $u_i$ reemplazada por $w_i$, y el argumento de intercambio de la Parte 1 (§2.3 de la documentación teórica) prueba que el voraz por ganancia marginal es óptimo. Con topes $x_i \le c_i$ el argumento no cambia: es la Parte 1 con topes, que el voraz resuelve de forma óptima descartando un nodo cuando llega a su tope. Si $\sum_i c_i < B$, el voraz gasta $\min(B, \sum_i c_i)$. $\blacksquare$
 
 **Deducción de $T(n)$.** Construir las $w_i$ cuesta $O(N)$ ($\deg(i)$ es el tamaño de un conjunto, $O(1)$). El voraz con Max-Heap cuesta $O(N + B\log N)$ (Parte 1). La utilidad se reporta con la doble suma original como comprobación, $O(N + |E|)$:
 $$T(N, B, |E|) = O(N + |E| + B\log N).$$
 
-**Caso de control.** `data/casos/variantes/v3_aditivo_control.json`: camino $0-1-2-3$, $B = 6$, $\gamma = 0.5$. El voraz da $\mathbf{x} = (3, 1, 2, 0)$ con $U = 32.503967$, igual al óptimo exhaustivo sobre las 84 asignaciones con $\sum x_i = 6$, evaluadas con la fórmula original. La traza muestra en cada unidad las ganancias de $w_i$ y el nodo elegido. Tiempo: 0.0194 ms. Se cumplen 4 de 4 comprobaciones. Además, en `run_all.py` el voraz coincide con el óptimo exhaustivo en 10 de 10 grafos aleatorios ($N = 4$, $B = 6$).
+**Caso de control.** `data/casos/variantes/v3_aditivo_control.json`: camino $0-1-2-3$, $B = 6$, $\gamma = 0.5$. El voraz da $\mathbf{x} = (3, 1, 2, 0)$ con $U = 32.503967$, igual al óptimo exhaustivo sobre las 84 asignaciones con $\sum x_i = 6$, evaluadas con la fórmula original. También coincide con el óptimo por programación dinámica sobre las $w_i$, que no depende del voraz. La traza muestra en cada unidad las ganancias de $w_i$ y el nodo elegido. Tiempo: 0.0179 ms. Se cumplen 5 de 5 comprobaciones. Además, en `run_all.py` el voraz coincide con el óptimo exhaustivo en 10 de 10 grafos aleatorios ($N = 4$, $B = 6$).
 
 **Medición.** $B = 5N$, grafo $G(N, p)$ con grado medio 4.
 

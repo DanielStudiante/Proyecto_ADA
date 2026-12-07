@@ -371,7 +371,7 @@ Los nodos de la red no operan aislados, sino que forman una topología de grafo 
 #### Caso Aditivo (Sinergias y Cooperación Vecinal)
 La utilidad percibida por el nodo $i$ cuando se asigna el vector de presupuesto $\mathbf{x}$ es:
 $$\tilde{u}_i(x_i, \mathbf{x}_{N(i)}) = u_i(x_i) + \gamma \sum_{j \in N(i)} h(x_j)$$
-donde $\gamma \ge 0$ es el coeficiente de sinergia, y $h(x)$ es una función cóncava y monótona creciente. En la implementación se usa $h(x) = \sqrt{x}$ (`h_sinergia` en `network_effects.py`).
+donde $\gamma \ge 0$ es el coeficiente de sinergia, y $h(x)$ es una función cóncava y monótona creciente. En la implementación se usa por defecto $h(x) = \sqrt{x}$ (`h_sinergia` en `network_effects.py`). Los datos de prueba de la profesora dan $h$ como tabla, y el lector valida que sea no decreciente y cóncava. La demostración siguiente solo usa esas dos propiedades.
 
 **Demostración de que el Voraz de la Parte 1 sigue siendo Óptimo:**
 Calculamos la utilidad total del sistema sumando sobre todos los nodos $i \in V$:
@@ -382,9 +382,9 @@ Renombrando el índice mudo $j$ como $i$:
 $$U_{\text{total}}(\mathbf{x}) = \sum_{i=1}^N \left[ u_i(x_i) + \gamma \cdot \deg(i) \cdot h(x_i) \right]$$
 Definimos la función de utilidad efectiva del nodo $i$:
 $$w_i(x_i) \equiv u_i(x_i) + \gamma \cdot \deg(i) \cdot h(x_i)$$
-Como $u_i$ y $h$ son funciones cóncavas y monótonas crecientes, y $\gamma \cdot \deg(i) \ge 0$, la combinación lineal cónica $w_i(x_i)$ es **estrictamente monótona creciente y cóncava**.
+Como $u_i$ y $h$ son funciones cóncavas y monótonas crecientes, y $\gamma \cdot \deg(i) \ge 0$, la combinación lineal cónica $w_i(x_i)$ es **monótona no decreciente y cóncava**.
 Dado que $U_{\text{total}}(\mathbf{x}) = \sum_{i=1}^N w_i(x_i)$ es completamente **separable nodo por nodo**, el problema se reduce exactamente a la Parte 1 sustituyendo $u_i$ por $w_i$.
-*Conclusión:* El algoritmo voraz por ganancia marginal con Max-Heap sobre las ganancias marginales $\Delta w_i(x) = \Delta u_i(x) + \gamma \deg(i) \Delta h(x)$ **es matemáticamente óptimo**. $\blacksquare$
+*Conclusión:* El algoritmo voraz por ganancia marginal con Max-Heap sobre las ganancias marginales $\Delta w_i(x) = \Delta u_i(x) + \gamma \deg(i) \Delta h(x)$ **es matemáticamente óptimo**. Con topes por nodo $x_i \le c_i$ (como en los datos de prueba de la profesora) el problema sigue siendo el de la Parte 1 con topes, y el voraz es óptimo descartando cada nodo que llega a su tope. $\blacksquare$
 
 ---
 

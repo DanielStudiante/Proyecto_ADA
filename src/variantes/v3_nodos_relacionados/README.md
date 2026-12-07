@@ -14,7 +14,7 @@ En una topología distribuida de nodos interconectados $G = (V, E)$, la asignaci
 ### Formulación
 La utilidad de cada nodo $i$ se incrementa con la actividad de sus vecinos:
 $$\tilde{u}_i(x_i, \mathbf{x}_{N(i)}) = u_i(x_i) + \gamma \sum_{j \in N(i)} h(x_j)$$
-donde $\gamma \ge 0$ es la tasa de sinergia y $h(x)$ es una función cóncava y monótona creciente. En la implementación se usa $h(x) = \sqrt{x}$ (`h_sinergia`), y la utilidad reportada se calcula con la doble suma original como comprobación de la reducción.
+donde $\gamma \ge 0$ es la tasa de sinergia y $h(x)$ es una función cóncava y monótona creciente. En la implementación se usa por defecto $h(x) = \sqrt{x}$ (`h_sinergia`). También se puede pasar otra $h$ con el parámetro `h`; así se usa la tabla de los datos de prueba de la profesora. Con el parámetro `caps` se aplican topes por nodo $x_i \le c_i$, y la demostración siguiente se mantiene en ambos casos. La utilidad reportada se calcula con la doble suma original como comprobación de la reducción.
 
 ### Demostración Formal de Optimalidad del Voraz
 Calculamos la función objetivo global sumando sobre todos los nodos $i \in V$:
