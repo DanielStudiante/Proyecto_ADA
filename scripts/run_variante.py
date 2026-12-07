@@ -450,6 +450,38 @@ def ejecutar_v3_competencia(caso: CasoVariante, rep: int):
         traza.append(f"Óptimo exhaustivo omitido: {texto_cantidad(candidatas)} candidatas > {LIMITE_ENUMERACION}")
     traza.append(f"Referencia, voraz miope de la Parte 1 (ignora la interferencia): "
                  f"x = {x_traza(caso, miope, ids)}, U = {miope_util:.6f}")
+    regla = caso.parametros.get("regla")
+    if regla:   # reglas de la sustentación sobre la asignación de la siguiente unidad
+        M = NetworkEffectsModeler
+        extra = {}
+        if regla == 1:
+            alloc, u, cambios = M.rule_move_to_neighbor(nodos, grafo, res.greedy_allocations, B, gamma, topes)
+            repartos = [(alloc, u)]
+            extra["cambios"] = [f"{nombre(caso, i)} -> {nombre(caso, j)}" for i, j in cambios]
+            check(checks, "R1_no_peor", "U(regla 1) >= U(voraz)", round(u, 9), f">= {round(res.greedy_utility, 9)}",
+                  u >= res.greedy_utility - TOL)
+        elif regla == 2:
+            repartos = [(a, M.evaluate_competitive_utility(nodos, grafo, a, B, gamma))
+                        for a in M.rule_two_best(nodos, grafo, B, gamma, topes)]
+        else:
+            grupos, mitad = M.rule_split(nodos, grafo, B, gamma, topes)
+            repartos = [(r.allocations, r.total_system_utility) for r in grupos]
+            extra["grupos"] = [nombres(caso, ids[:mitad]), nombres(caso, ids[mitad:])]
+            for k, (a, _) in enumerate(repartos):
+                fuera = [i for i in ids if a[i] > 0 and nombre(caso, i) not in extra["grupos"][k]]
+                check(checks, f"R3_grupo{k + 1}_solo_suyos", f"el grupo {k + 1} solo da unidades a sus nodos",
+                      len(fuera), 0, not fuera)
+        elegido = max(range(len(repartos)), key=lambda k: (repartos[k][1], -k))
+        for k, (a, u) in enumerate(repartos, start=1):
+            rec = M.evaluate_competitive_utility(nodos, grafo, a, B, gamma)
+            ok = sum(a.values()) <= B and abs(rec - u) <= TOL and (not topes or all(a[i] <= topes.get(i, B) for i in ids))
+            check(checks, f"R{regla}_reparto{k}", f"reparto {k}: sum x <= B, topes y U recalculada", round(rec, 9),
+                  round(u, 9), ok)
+            traza.append(f"Regla {regla}, reparto {k}: x = {x_traza(caso, a, ids)}, U = {u:.6f}")
+        traza.append(f"Regla {regla}: se devuelve el reparto {elegido + 1}")
+        resultado["regla"] = {"numero": regla, "devuelto": elegido + 1, **extra,
+                              "repartos": [{"asignacion": asignacion_salida(caso, a, ids), "utilidad": u}
+                                           for a, u in repartos]}
     tam = {"N": len(nodos), "|E|": grafo.total_edges, "B": B, "gamma": gamma}
     tiempos = {"heuristica_mediana_ms": t_med, "heuristica_mediciones_ms": t_lista,
                "voraz_mediana_ms": t_vor, "voraz_mediciones_ms": t_vor_l}
@@ -530,6 +562,18 @@ def resumen_consola(caso: CasoVariante, r: dict) -> list:
     op = r["optimo_exhaustivo"]
     lineas.append(f"Óptimo exhaustivo: x = {texto_asignacion(op['asignacion'])}, U = {op['utilidad']:g}"
                   if "utilidad" in op else f"Óptimo exhaustivo: omitido ({op['omitido']})")
+    if "regla" in r:
+        g = r["regla"]
+        nombres_regla = {1: "pasar una unidad a un vecino", 2: "dos repartos con los dos nodos de mayor ganancia",
+                         3: "los nodos se parten en dos grupos"}
+        lineas.append(f"Regla {g['numero']} ({nombres_regla[g['numero']]}):")
+        if "cambios" in g:
+            lineas.append(f"   cambios aceptados desde el voraz: {g['cambios'] or 'ninguno'}")
+        for k, d in enumerate(g["repartos"], start=1):
+            nombre_rep = f"grupo {k} ({len(g['grupos'][k - 1])} nodos)" if "grupos" in g else f"reparto {k}"
+            lineas.append(f"   {nombre_rep}: x = {texto_asignacion(d['asignacion'])}, U = {d['utilidad']:g}")
+        d = g["repartos"][g["devuelto"] - 1]
+        lineas.append(f"   Se devuelve: x = {texto_asignacion(d['asignacion'])}, U = {d['utilidad']:g}")
     return lineas
 
 
@@ -569,6 +613,7 @@ def main() -> int:
     parser.add_argument("archivo", help="Ruta del archivo JSON del caso de control")
     parser.add_argument("--salida", help="Carpeta de salida (por defecto results/<caso>/)")
     parser.add_argument("--repeticiones", type=int, default=5, help="Repeticiones para medir el tiempo (defecto 5)")
+    parser.add_argument("--regla", type=int, choices=(1, 2, 3), help="Regla de la sustentación (grafo de competencia)")
     args = parser.parse_args()
     if args.repeticiones < 1:
         print("ERROR: --repeticiones debe ser >= 1")
@@ -579,6 +624,13 @@ def main() -> int:
     except ErrorCaso as e:
         print(f"ERROR EN EL CASO: {e}")
         return 2
+
+    if args.regla:
+        if not any(c.variante == "v3_competencia" for c in casos):
+            print("ERROR: --regla solo se aplica al grafo de competencia (variante 3).")
+            return 2
+        for c in casos:
+            c.parametros["regla"] = args.regla
 
     # Un archivo del formato docente puede traer varios casos (V3: aditivo y competencia).
     todas_global = True

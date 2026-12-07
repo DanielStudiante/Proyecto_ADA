@@ -539,6 +539,82 @@ class NetworkEffectsModeler:
             "allocations_evaluated": evaluated
         }
 
+    # Reglas de la sustentación (asignación de la siguiente unidad)
+    @classmethod
+    def _gain(cls, nodes, graph, alloc, i, B, gamma) -> float:
+        """Ganancia de darle una unidad más al nodo i: U(x + e_i) - U(x)."""
+        before = cls.evaluate_competitive_utility(nodes, graph, alloc, B, gamma)
+        alloc[i] += 1
+        after = cls.evaluate_competitive_utility(nodes, graph, alloc, B, gamma)
+        alloc[i] -= 1
+        return after - before
+
+    @classmethod
+    def rule_move_to_neighbor(cls, nodes, graph, alloc, B, gamma, caps=None):
+        """Regla 1: se prueba pasar una unidad de un nodo a un vecino; si la utilidad total sube, se acepta."""
+        alloc = dict(alloc)
+        value = cls.evaluate_competitive_utility(nodes, graph, alloc, B, gamma)
+        moves = []
+        improved = True
+        while improved:
+            improved = False
+            for i in [n.node_id for n in nodes if alloc[n.node_id] > 0]:
+                for j in sorted(graph.neighbors(i)):
+                    if j not in alloc or (caps and alloc[j] >= caps.get(j, B)):
+                        continue
+                    alloc[i] -= 1
+                    alloc[j] += 1
+                    v = cls.evaluate_competitive_utility(nodes, graph, alloc, B, gamma)
+                    if v > value + 1e-12:
+                        moves.append((i, j))
+                        value, improved = v, True
+                        break
+                    alloc[i] += 1
+                    alloc[j] -= 1
+                if improved:
+                    break
+        return alloc, value, moves
+
+    @classmethod
+    def rule_two_best(cls, nodes, graph, B, gamma, caps=None):
+        """
+        Regla 2: en cada paso se consideran los dos nodos de mayor ganancia y se arman dos repartos.
+        Cada reparto prueba sus dos mejores nodos y siguen los dos repartos de mayor utilidad.
+        """
+        util = lambda a: cls.evaluate_competitive_utility(nodes, graph, a, B, gamma)
+        repartos = [{n.node_id: 0 for n in nodes}]
+        for _ in range(B):
+            candidatos = []
+            for a in repartos:
+                gains = [(cls._gain(nodes, graph, a, n.node_id, B, gamma), -k, n.node_id)
+                         for k, n in enumerate(nodes) if not (caps and a[n.node_id] >= caps.get(n.node_id, B))]
+                best = [g for g in sorted(gains, reverse=True)[:2] if g[0] > 1e-12]
+                if not best and a not in candidatos:
+                    candidatos.append(a)
+                for _, _, i in best:
+                    nuevo = dict(a)
+                    nuevo[i] += 1
+                    if nuevo not in candidatos:
+                        candidatos.append(nuevo)
+            if candidatos == repartos:
+                break
+            repartos = sorted(candidatos, key=util, reverse=True)[:2]
+        if len(repartos) == 1:
+            repartos.append(dict(repartos[0]))
+        return repartos
+
+    @classmethod
+    def rule_split(cls, nodes, graph, B, gamma, caps=None):
+        """Regla 3: los nodos se parten en dos; el voraz corre en cada parte (los nodos de la otra quedan en 0)."""
+        half = (len(nodes) + 1) // 2
+        results = []
+        for group in (nodes[:half], nodes[half:]):
+            ids = {n.node_id for n in group}
+            group_caps = {n.node_id: ((caps.get(n.node_id, B) if caps else B) if n.node_id in ids else 0)
+                          for n in nodes}
+            results.append(cls.solve_competitive_greedy(nodes, graph, B, gamma, caps=group_caps))
+        return results, half
+
     # -----------------------------------------------------------------
     # 3. CASOS DE CONTROL DEL CASO DE COMPETENCIA
     # -----------------------------------------------------------------
