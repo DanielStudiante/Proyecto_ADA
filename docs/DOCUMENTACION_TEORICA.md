@@ -328,32 +328,39 @@ $$f(A_{\text{final}}) \ge \frac{1}{2} \left( 1 - \frac{1}{e} \right) f(A^*) \app
 ### 4.2 Variante 2 — Repetición en $T$ Rondas con Fallas Estocásticas Independientes
 
 #### Escenario y Modelado de Fallas
-En cada ronda $t \in \{1, \dots, T\}$, cada nodo $i \in V$ sufre fallas de comunicación o desconexión temporal de manera independiente con su propia probabilidad $q_i \in [0, 1)$ (modelo Bernoulli $X_{i,t} \sim \text{Bernoulli}(1-q_i)$). El caso homogéneo $q_i = q$ para todo $i$ se obtiene pasando una $q$ global.
+En cada ronda $t \in \{1, \dots, T\}$, cada nodo $i \in V$ sufre fallas de comunicación o desconexión temporal de manera independiente con probabilidad $q \in [0, 1]$, la misma para todos los nodos, como pide la guía de la segunda entrega (modelo Bernoulli: el nodo está disponible con probabilidad $1 - q$). El código admite además el caso heterogéneo, en el que cada nodo usa su propia $q_i$ (`failure_probability`), si no se pasa una $q$ global.
 Si un nodo falla en la ronda $t$, no puede participar ni aportar utilidad, pero su presupuesto de ruido no se desperdicia si la decisión se toma sobre los nodos disponibles.
 
-Adicionalmente, cada nodo $i$ tiene un presupuesto global de ruido acumulado $B_i^{\text{total}}$ para las $T$ rondas. Sea $g_i^{(t)}$ lo que el nodo $i$ ya gastó antes de la ronda $t$. En la ronda $t$ el reparto se resuelve con topes $x_i^{(t)} \le c_i^{(t)} = B_i^{\text{total}} - g_i^{(t)}$ (Parte 1 con topes, §2.3.1), con lo que se garantiza por inducción que $\sum_{t=1}^{T} x_i^{(t)} \le B_i^{\text{total}}$ para todo nodo. Si los topes de los seleccionados suman menos que $B_t$, la ronda gasta solo $\sum_i c_i^{(t)} < B_t$. Los nodos con presupuesto agotado ($c_i^{(t)} = 0$) se excluyen de la ronda.
+Adicionalmente, cada nodo $i$ tiene un presupuesto global de ruido acumulado $B_i^{\text{total}}$ para las $T$ rondas. Sea $g_i^{(t)}$ lo que el nodo $i$ ya gastó antes de la ronda $t$. En la ronda $t$ el reparto se resuelve con topes $x_i^{(t)} \le c_i^{(t)} = B_i^{\text{total}} - g_i^{(t)}$ (Parte 1 con topes, §2.3.1), con lo que se garantiza por inducción que $\sum_{t=1}^{T} x_i^{(t)} \le B_i^{\text{total}}$ para todo nodo. Los nodos con presupuesto agotado ($c_i^{(t)} = 0$) se excluyen de la ronda.
+
+#### Políticas de Gasto y Arrastre de lo No Gastado
+La política fija el presupuesto programado $B_t$ de cada ronda:
+1. **Uniforme:** $B_t = \lfloor B / T \rfloor$.
+2. **Concentrada al inicio:** $B_t$ proporcional a $T - t + 1$. Como $\sum_{t=1}^{T} (T - t + 1) = T(T+1)/2$,
+   $$B_t = \left\lfloor \frac{B \, (T - t + 1)}{T(T+1)/2} \right\rfloor .$$
+
+**Arrastre.** Lo no gastado en una ronda pasa a la siguiente. Sea $r_0 = 0$; en la ronda $t$ el presupuesto disponible es $D_t = B_t + r_{t-1}$, el voraz con topes gasta $g_t = \sum_i x_i^{(t)} \le D_t$ y queda $r_t = D_t - g_t$. Una ronda deja algo sin gastar cuando no hay nodos disponibles o cuando los topes de los seleccionados suman menos que $D_t$. Al final se cumple el cuadre
+$$\sum_{t=1}^{T} g_t + r_T + \Big( B - \sum_{t=1}^{T} B_t \Big) = B,$$
+donde el último término es el residuo del redondeo hacia abajo (no se programa en ninguna ronda y se reporta aparte como `unscheduled_budget`). En los experimentos se usa $B$ múltiplo de $T$ y de $T(T+1)/2$ para que ese residuo sea cero y las dos políticas gasten lo mismo.
 
 #### Derivación de la Complejidad Temporal del Flujo Completo
-En cada una de las $T$ rondas:
-1. Filtro de disponibilidad: $O(N)$.
-2. Selección voraz submodular de $k$ nodos entre los sobrevivientes: $O(N \cdot k \cdot \tau)$.
-3. Reparto óptimo del presupuesto de la ronda $B_t$ entre los $k$ nodos seleccionados usando Max-Heap: $O(k + B_t \log k) \subseteq O(N + B \log N)$.
-Multiplicando por las $T$ rondas:
-$$T_{\text{multi-ronda}} = O\left( T \cdot (N \cdot k \cdot \tau + N + B \log N) \right)$$
+Calcular la secuencia $B_1, \dots, B_T$ cuesta $O(T)$. En cada una de las $T$ rondas:
+1. Sorteo de fallas y filtro de disponibilidad: $O(N)$.
+2. Selección voraz submodular de $k$ nodos entre los disponibles: $O(N \cdot k \cdot \tau)$.
+3. Reparto del presupuesto disponible $D_t$ entre los $k$ seleccionados con Max-Heap y topes: el heap se construye en $O(k)$ y cada unidad gastada cuesta $O(\log k)$, así que la ronda cuesta $O(k + g_t \log k)$. Actualizar consumos y arrastre cuesta $O(k)$.
 
-#### Comparación de Políticas de Gasto de Presupuesto
-1. **Política Uniforme:** Repartir el presupuesto equitativamente en cada ronda $B_t = \lfloor B_{\text{total}} / T \rfloor$.
-2. **Política Concentrada al Inicio (Front-Loaded / Decay):** Asignar mayor presupuesto en las primeras rondas (cuando el modelo base está frío y los gradientes aportan mayores saltos de convergencia) mediante una regla de decaimiento geométrico o armónico:
-   $$B_t \propto \frac{1}{\sqrt{t}} \quad \text{o} \quad B_t = B_{\max} \cdot \alpha^t$$
+Sumando sobre las rondas y usando $\sum_t g_t \le B$ (el arrastre no crea presupuesto nuevo, solo lo mueve de ronda):
+$$T_{\text{multi-ronda}} = O\Big(T + T(N + N k \tau + k) + B \log k\Big) = O\big(T (N k \tau + N) + B \log N\big) \subseteq O\big(T (N k \tau + N + B \log N)\big),$$
+que es la cota que pide la guía.
 
 #### ¿Por qué la política uniforme rinde más en nuestra simulación? (Desigualdad de Jensen)
-En `scripts/run_all.py` (Fase 5) la política uniforme obtiene una utilidad acumulada de $4239.57$ y la front-loaded $4101.92$. No es un error: es lo que predice el modelo.
+En `scripts/run_all.py` (Fase 5, $N = 50$, $T = 12$, $k = 8$, $B = 624$, $q = 0.1$) la política uniforme obtiene una utilidad acumulada de $4256.58$ y la concentrada al inicio $4091.31$, con las mismas fallas (misma semilla) y el mismo gasto total ($624$ unidades en ambas). No es un error: es lo que predice el modelo.
 
 Para un conjunto seleccionado $A$, sea $V_A(b)$ la utilidad óptima del reparto de $b$ unidades entre los nodos de $A$ (Parte 1). **$V_A$ es cóncava en $b$:** $V_A(b+1) - V_A(b)$ es la ganancia de la unidad número $b+1$ del voraz, y esas ganancias son no crecientes. El heap siempre extrae el máximo, y el valor que se reinserta es menor o igual al extraído por la concavidad de $u_i$.
 
 Si todas las rondas tuvieran el mismo $A$ (sin fallas ni topes), la utilidad total sería $\sum_{t=1}^{T} \left[ f(A) + V_A(B_t) \right]$ con $\sum_t B_t = B_{\text{total}}$. Por la concavidad de $V_A$ (desigualdad de Jensen en su versión discreta), esta suma es máxima cuando los $B_t$ están balanceados ($|B_t - B_s| \le 1$). En efecto, pasar una unidad de una ronda con más presupuesto a otra con menos no disminuye el total, porque la ganancia que se pierde en la primera es menor o igual a la que se gana en la segunda. Esto es exactamente la política uniforme. El término de cobertura $f(A)$ no depende de $B_t$.
 
-En la simulación las rondas no son idénticas: las fallas cambian $A$ y los topes limitan el reparto. Por eso el argumento no es un teorema para cada ejecución, pero explica la tendencia observada. La motivación del front-loaded (el modelo "frío" aprende más al inicio) **no está modelada**: para que concentrar el gasto al inicio convenga, la utilidad de la ronda tendría que incluir un peso decreciente $\omega_1 \ge \omega_2 \ge \dots$, de la forma $\omega_t \, V_A(B_t)$. Con utilidades idénticas en todas las rondas, la política uniforme es la mejor.
+En la simulación las rondas no son idénticas: las fallas cambian $A$, los topes limitan el reparto y el arrastre mueve presupuesto entre rondas. Por eso el argumento no es un teorema para cada ejecución, pero explica la tendencia observada. La motivación del front-loaded (el modelo "frío" aprende más al inicio) **no está modelada**: para que concentrar el gasto al inicio convenga, la utilidad de la ronda tendría que incluir un peso decreciente $\omega_1 \ge \omega_2 \ge \dots$, de la forma $\omega_t \, V_A(B_t)$. Con utilidades idénticas en todas las rondas, la política uniforme es la mejor.
 
 ---
 
@@ -387,42 +394,45 @@ $$\tilde{u}_i(\mathbf{x}) = u_i(x_i) \left( 1 - \gamma \sum_{j \in N(i)} \frac{x
 con $\gamma \in (0, 1]$. La utilidad total es:
 $$U_{\text{total}}(\mathbf{x}) = \sum_{i=1}^N u_i(x_i) - \frac{\gamma}{B} \sum_{i=1}^N \sum_{j \in N(i)} u_i(x_i) x_j$$
 
-**Contraejemplo Formal: Por qué el Voraz de la Parte 1 Falla**
-Grafo estrella con 3 nodos: el centro $0$ está unido a las hojas $1$ y $2$ (las hojas no están unidas entre sí). Presupuesto $B = 2$, $\gamma = 0.9$, y utilidades cóncavas
-$$u_0(x) = 15 \ln(1 + x), \qquad u_1(x) = u_2(x) = 14 \ln(1 + x).$$
-Factores de congestión: $F_0 = 1 - \frac{0.9}{2}(x_1 + x_2)$ y $F_1 = F_2 = 1 - \frac{0.9}{2}x_0$.
+**Caso de Control de la Guía: Por qué el Voraz Falla**
+Dos nodos $A = 0$ y $B = 1$ unidos por una arista, $\gamma = 1$, $B = 2$ y utilidades dadas por tabla
+$$u_A = (0, 6, 7), \qquad u_B = (0, 5, 9).$$
+Las tablas son cóncavas (ganancias $6, 1$ y $5, 4$). Factores de congestión: $F_A = 1 - x_B/2$ y $F_B = 1 - x_A/2$.
 
-- **Voraz de la Parte 1** (ganancia marginal aislada $\Delta u_i$, sin mirar a los vecinos):
-  - Paso 1: $\Delta u_0(0) = 15\ln 2 \approx 10.40 > \Delta u_1(0) = \Delta u_2(0) = 14\ln 2 \approx 9.70$ ⟹ asigna al centro.
-  - Paso 2: $\Delta u_0(1) = 15\ln\frac{3}{2} \approx 6.08 < \Delta u_1(0) \approx 9.70$ ⟹ asigna a la hoja 1.
-  - Resultado $\mathbf{x}_{\text{voraz}} = (1, 1, 0)$: $F_0 = F_1 = 0.55$, luego
-    $$U_{\text{total}}(1, 1, 0) = 10.40 \cdot 0.55 + 9.70 \cdot 0.55 + 0 \approx 11.06.$$
-- **Las demás asignaciones con $\sum x_i = 2$** (por simetría de las hojas):
-
-| $\mathbf{x}$ | $U_{\text{total}}$ |
+| $\mathbf{x} = (x_A, x_B)$ | $U_{\text{total}} = u_A(x_A) F_A + u_B(x_B) F_B$ |
 |---|---|
-| $(2, 0, 0)$ | $15\ln 3 \approx 16.48$ (sin vecinos activos, $F_0 = 1$) |
-| $(0, 2, 0)$ | $14\ln 3 \approx 15.38$ |
-| $(1, 1, 0)$ o $(1, 0, 1)$ | $\approx 11.06$ (las dos unidades se penalizan mutuamente) |
-| $(0, 1, 1)$ | $14\ln 2 + 14\ln 2 \approx 19.41$ (las hojas no son vecinas: $F_1 = F_2 = 1$) |
+| $(1, 0)$ | $6$ |
+| $(0, 1)$ | $5$ |
+| $(2, 0)$ | $7$ |
+| $(1, 1)$ | $6 \cdot \tfrac12 + 5 \cdot \tfrac12 = 5.5$ |
+| $(0, 2)$ | $9$ |
 
-El óptimo es $(0, 1, 1)$ con $U \approx 19.41$, y el voraz de la Parte 1 obtiene $11.06$, solo el $57\%$ del óptimo. La causa es que la ganancia aislada $\Delta u_i$ no incluye la pérdida que la unidad provoca en los vecinos. Estos valores son los que calcula `NetworkEffectsModeler.run_counterexample()` y los que imprime `scripts/run_all.py` (Fase 6).
+- **Voraz por impacto neto** (el "voraz" del caso de competencia, ver la heurística más abajo): con $\mathbf{x} = (0,0)$, $\Delta_{\text{neto}}(A) = 6 > \Delta_{\text{neto}}(B) = 5$ y elige $A$. Con $(1, 0)$, $\Delta_{\text{neto}}(A) = 7 - 6 = 1$ y $\Delta_{\text{neto}}(B) = 5.5 - 6 = -0.5$, así que vuelve a elegir $A$. Resultado $(2, 0)$ con utilidad $7$.
+- **Óptimo** (enumeración de todas las asignaciones con $\sum x_i \le 2$): $(0, 2)$ con utilidad $9$.
+- **Voraz miope de la Parte 1** (como referencia; mira solo $\Delta u_i$ e ignora la interferencia): $(1, 1)$ con $5.5$.
 
-*Conclusión Matemática:* La función objetivo contiene términos bilineales cruzados $-x_i x_j$ que rompen la separabilidad y la concavidad del sistema conjunto. La ganancia marginal de asignar a un nodo depende negativamente de las asignaciones de sus vecinos, invalidando el argumento de intercambio.
+La causa del error es que la primera unidad va al nodo con mayor ganancia inicial ($A$), pero $A$ casi deja de crecer ($6 \to 7$), mientras que $B$ necesita dos unidades para rendir ($5 \to 9$). Una vez que $A$ está activo, dar una unidad a $B$ penaliza a $A$ y el voraz ya no puede deshacer la primera decisión. Estos valores son los que calcula `NetworkEffectsModeler.run_control_case()` y los que comprueba `python scripts/run_variante.py data/casos/variantes/v3_competencia_control.json`.
 
-#### Heurística Propuesta: Voraz Penalizado por Impacto de Congestión Marginal
-En lugar de evaluar la ganancia aislada $\Delta u_i(x_i)$, calculamos el impacto global neto sobre el sistema al incrementar $x_i$ en 1 unidad:
+*Conclusión Matemática:* La función objetivo contiene términos bilineales cruzados $-u_i(x_i)\, x_j$ que rompen la separabilidad y la concavidad del sistema conjunto. La ganancia marginal de asignar a un nodo depende negativamente de las asignaciones de sus vecinos, invalidando el argumento de intercambio.
+
+#### Heurística Propuesta: Mejor entre el Voraz por Impacto Neto y la Mejor Concentración en un Nodo
+**Componente 1: voraz por impacto marginal neto.** En lugar de evaluar la ganancia aislada $\Delta u_i(x_i)$, calcula el impacto global neto sobre el sistema al incrementar $x_i$ en 1 unidad:
 $$\Delta_{\text{neto}}(i) = U_{\text{total}}(\mathbf{x} + \mathbf{e}_i) - U_{\text{total}}(\mathbf{x})$$
 $$\Delta_{\text{neto}}(i) = [u_i(x_i + 1) - u_i(x_i)] \left(1 - \frac{\gamma}{B}\sum_{j \in N(i)} x_j\right) - \frac{\gamma}{B} \sum_{j \in N(i)} u_j(x_j)$$
 En la implementación el factor de congestión se trunca en cero, $F_j = \max\left(0, 1 - \frac{\gamma}{B} S_j\right)$ con $S_j = \sum_{l \in N(j)} x_l$, para que la utilidad de un nodo nunca sea negativa. Con $\gamma \in (0, 1]$ el truncamiento nunca se activa, porque $S_j \le \sum_l x_l \le B$; solo actúa si se usa $\gamma > 1$. La fórmula incremental queda:
 $$\Delta_{\text{neto}}(i) = [u_i(x_i + 1) - u_i(x_i)] \cdot F_i(S_i) + \sum_{j \in N(i)} u_j(x_j) \left[ F_j(S_j + 1) - F_j(S_j) \right]$$
-que coincide con la expresión anterior mientras ningún factor llegue a cero.
+que coincide con la expresión anterior mientras ningún factor llegue a cero. Se mantienen $S_j$ y $u_j(x_j)$ para todo $j$, así que $\Delta_{\text{neto}}(i)$ cuesta $O(1 + \deg(i))$ y, al asignar la unidad al nodo elegido $i^*$, solo se actualizan $u_{i^*}$ y $S_j$ de sus $\deg(i^*)$ vecinos. Como el modelo exige $\sum_i x_i \le B$, si ningún nodo tiene $\Delta_{\text{neto}}(i) > 0$ se detiene y deja el resto sin gastar. Desempate: el primer nodo en el orden de entrada (menor id).
 
-*Cálculo incremental.* Se mantienen $S_j$ y $u_j(x_j)$ para todo $j$. Así $\Delta_{\text{neto}}(i)$ se calcula en $O(1 + \deg(i))$ sin recalcular $U_{\text{total}}$, y al asignar la unidad al nodo elegido $i^*$ solo se actualizan $u_{i^*}$ y $S_j$ de sus $\deg(i^*)$ vecinos.
+**Componente 2: mejor concentración en un solo nodo.** Considera las asignaciones $\mathbf{x} = t\,\mathbf{e}_i$ con $1 \le t \le B$. Con un solo nodo activo su factor es $F(0) = 1$ y solo cambian los factores de sus vecinos, de $1$ a $F(t)$:
+$$U(t\,\mathbf{e}_i) = U(\mathbf{0}) + [u_i(t) - u_i(0)] + (F(t) - 1) \sum_{j \in N(i)} u_j(0).$$
+Para cada $i$ se calcula la suma de vecinos en $O(\deg(i))$ y se recorren los $B$ valores de $t$: $O(NB + |E|)$ en total. Desempate: menor id y, para un mismo nodo, menor $t$.
 
-*Regla de parada.* Como el modelo exige $\sum_i x_i \le B$, si ningún nodo tiene $\Delta_{\text{neto}}(i) > 0$ el algoritmo se detiene y deja el resto del presupuesto sin gastar.
+**Salida:** la mejor de las dos soluciones (si empatan, la del voraz). La idea es la misma que en la Variante 1 (Khuller et al.), donde el voraz por densidad se compara con el mejor nodo individual: el componente 2 cubre justo el caso en que el voraz se compromete con un nodo que deja de crecer. En el control de la guía el componente 1 da $(2, 0)$ con $7$, el componente 2 da $(0, 2)$ con $9$ y la heurística devuelve $9$, que es el óptimo.
 
-*Complejidad de la Heurística:* En cada uno de los $B$ pasos se evalúa $\Delta_{\text{neto}}$ para los $N$ nodos: $\sum_{i=1}^{N} O(1 + \deg(i)) = O(N + 2|E|)$; la actualización cuesta $O(\deg(i^*)) \subseteq O(N)$. Complejidad total: $T(N, B, |E|) = O(B \cdot (N + |E|))$. La heurística no tiene garantía de aproximación: en el contraejemplo anterior obtiene $(2, 0, 0)$ con $U \approx 16.48$, mejor que el voraz miope ($11.06$) pero por debajo del óptimo ($19.41$).
+*Complejidad de la Heurística:* el componente 1 hace a lo sumo $B$ pasos y en cada uno evalúa $\Delta_{\text{neto}}$ para los $N$ nodos: $\sum_{i=1}^{N} O(1 + \deg(i)) = O(N + 2|E|)$, más una actualización $O(\deg(i^*))$. El componente 2 cuesta $O(NB + |E|)$ y comparar las dos soluciones $O(N + |E|)$. Total:
+$$T(N, B, |E|) = O\big(B (N + |E|)\big) + O(NB + |E|) = O\big(B \cdot (N + |E|)\big).$$
+
+*Sin garantía de aproximación:* la heurística no es exacta. Contraejemplo adicional en grafo estrella (centro $0$ unido a las hojas $1$ y $2$, $B = 2$, $\gamma = 0.9$, $u_0 = 15\ln(1+x)$, $u_1 = u_2 = 14\ln(1+x)$): el voraz por impacto neto y la mejor concentración dan $(2, 0, 0)$ con $15 \ln 3 \approx 16.48$, mientras que el óptimo es $(0, 1, 1)$ con $28 \ln 2 \approx 19.41$ (las hojas no son vecinas entre sí). El voraz miope de la Parte 1 obtiene $(1, 1, 0)$ con $\approx 11.06$. Estos valores los calcula `NetworkEffectsModeler.run_counterexample()`.
 
 ---
 

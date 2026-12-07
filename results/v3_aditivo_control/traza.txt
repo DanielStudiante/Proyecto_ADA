@@ -1,0 +1,28 @@
+==============================================================================
+ TRAZA DEL CASO DE CONTROL 'v3_aditivo_control' (v3_aditivo)
+==============================================================================
+ Archivo: data/casos/variantes/v3_aditivo_control.json
+ Fecha:   2026-12-06T23:33:35
+ Tamaño de la entrada: N = 4, |E| = 3, B = 6, gamma = 0.5
+ Descripción: Control del caso aditivo de la Variante 3 construido por el equipo: camino 0-1-2-3, B = 6, gamma = 0.5, h(x) = sqrt(x). El voraz de la Parte 1 sobre w_i(x) = u_i(x) + gamma deg(i) h(x) debe coincidir con el óptimo exhaustivo calculado con la fórmula original (doble suma).
+------------------------------------------------------------------------------
+Utilidad efectiva w_i(x) = u_i(x) + gamma * deg(i) * sqrt(x), gamma = 0.5
+grados: deg(0) = 1, deg(1) = 2, deg(2) = 2, deg(3) = 1
+Unidad 1: ganancias de w_i disponibles {0: 7.4315, 1: 3.4853, 2: 9.7889, 3: 2.5227} -> nodo 2 (+9.7889); x = [0, 0, 1, 0]
+Unidad 2: ganancias de w_i disponibles {0: 7.4315, 1: 3.4853, 2: 4.5008, 3: 2.5227} -> nodo 0 (+7.4315); x = [1, 0, 1, 0]
+Unidad 3: ganancias de w_i disponibles {0: 4.2618, 1: 3.4853, 2: 4.5008, 3: 2.5227} -> nodo 2 (+4.5008); x = [1, 0, 2, 0]
+Unidad 4: ganancias de w_i disponibles {0: 4.2618, 1: 3.4853, 2: 3.0096, 3: 2.5227} -> nodo 0 (+4.2618); x = [2, 0, 2, 0]
+Unidad 5: ganancias de w_i disponibles {0: 3.0357, 1: 3.4853, 2: 3.0096, 3: 2.5227} -> nodo 1 (+3.4853); x = [2, 1, 2, 0]
+Unidad 6: ganancias de w_i disponibles {0: 3.0357, 1: 2.3212, 2: 3.0096, 3: 2.5227} -> nodo 0 (+3.0357); x = [3, 1, 2, 0]
+Voraz: x = [3, 1, 2, 0], U = 32.503967
+Óptimo exhaustivo (84 asignaciones con sum x = B): x = [3, 1, 2, 0], U = 32.503967
+------------------------------------------------------------------------------
+ Tiempos (mediana, ms): repeticiones = 7, mediana_ms = 0.019400
+------------------------------------------------------------------------------
+ Comprobaciones:
+   [CUMPLE] V3A_presupuesto: sum x_i = B (observado 6, esperado 6)
+   [CUMPLE] V3A_dominio: x_i enteros >= 0 (observado True, esperado True)
+   [CUMPLE] V3A_optimo: U(voraz) = U(óptimo exhaustivo) con la fórmula original (observado 32.503967251, esperado 32.503967251)
+   [CUMPLE] CTRL_voraz_es_optimo: valor de control: el voraz es óptimo (observado True, esperado True)
+ Resultado global: TODAS LAS COMPROBACIONES SE CUMPLEN
+==============================================================================

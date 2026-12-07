@@ -63,6 +63,32 @@ class ConcaveUtilityFunction:
         return f"ConcaveUtilityFunction({self.func_type}, alpha={self.alpha:.2f}, beta={self.beta:.2f})"
 
 
+class TabularUtilityFunction:
+    """
+    Utilidad discreta dada por tabla: u(x) = valores[x] para x = 0..len(valores)-1.
+    Se usa en los casos de control de la segunda entrega (p. ej. u_A = (0, 6, 7)).
+
+    Tiene la misma interfaz que ConcaveUtilityFunction (evaluate / marginal_gain).
+    Para x mayor que el último índice la utilidad se mantiene constante (ganancia 0).
+    """
+
+    def __init__(self, valores: List[float]):
+        if not valores:
+            raise ValueError("La tabla de utilidad no puede estar vacía.")
+        self.valores = [float(v) for v in valores]
+
+    def evaluate(self, x: int) -> float:
+        if x < 0:
+            raise ValueError(f"La asignación de presupuesto debe ser no negativa, recibido: {x}")
+        return self.valores[min(x, len(self.valores) - 1)]
+
+    def marginal_gain(self, current_x: int) -> float:
+        return self.evaluate(current_x + 1) - self.evaluate(current_x)
+
+    def __repr__(self) -> str:
+        return f"TabularUtilityFunction({self.valores})"
+
+
 @dataclass
 class FederatedNode:
     """
@@ -134,4 +160,11 @@ class RoundState:
     round_coverage_utility: float = 0.0
     round_budget_utility: float = 0.0
     failed_nodes: Set[int] = field(default_factory=set)
+    # Contabilidad del presupuesto de la ronda (Variante 2, con arrastre de lo no gastado)
+    scheduled_budget: int = 0   # B_t según la política
+    carry_in: int = 0           # lo no gastado que llega de la ronda anterior
+    available_budget: int = 0   # B_t + carry_in
+    spent_budget: int = 0       # sum_i x_i en la ronda
+    carry_out: int = 0          # available_budget - spent_budget, pasa a la ronda siguiente
+    available_nodes: List[int] = field(default_factory=list)
 

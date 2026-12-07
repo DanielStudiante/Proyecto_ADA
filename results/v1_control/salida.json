@@ -1,0 +1,131 @@
+{
+  "caso": "v1_control",
+  "variante": "v1",
+  "descripcion": "Control de la Variante 1 construido por el equipo. El voraz por densidad toma primero el nodo 0 (densidad 2) y ya no le alcanza el presupuesto para el nodo 1, que cubre 10 elementos con costo L = 10; llega a f = 9. El mejor nodo individual (nodo 1) da f = 10, que es el óptimo. Muestra por qué el algoritmo de Khuller, Moss y Naor compara con el mejor nodo individual.",
+  "archivo": "data/casos/variantes/v1_control.json",
+  "fecha": "2026-12-06T23:33:35",
+  "tamano_entrada": {
+    "N": 5,
+    "m": 12,
+    "L": 10.0
+  },
+  "parametros": {
+    "L": 10.0
+  },
+  "resultado": {
+    "seleccion": [
+      1
+    ],
+    "utilidad": 10,
+    "costo": 10.0,
+    "estrategia": "best_singleton",
+    "voraz_densidad": {
+      "seleccion_en_orden": [
+        0,
+        2,
+        4,
+        3
+      ],
+      "utilidad": 9,
+      "costo": 10.0
+    },
+    "mejor_nodo_individual": {
+      "id": 1,
+      "utilidad": 10
+    },
+    "optimo_exacto": {
+      "seleccion": [
+        1
+      ],
+      "utilidad": 10,
+      "subconjuntos_factibles": 17
+    },
+    "razon_vs_optimo": 1.0,
+    "cota_garantizada": 0.31606027941427883,
+    "evaluaciones": 16,
+    "evaluaciones_cota_superior": 20
+  },
+  "tiempos_ms": {
+    "repeticiones": 7,
+    "mediana_ms": 0.006199989002197981,
+    "mediciones_ms": [
+      0.012199976481497288,
+      0.010400020983070135,
+      0.006399990525096655,
+      0.006199989002197981,
+      0.005999987479299307,
+      0.005700043402612209,
+      0.005399982910603285
+    ]
+  },
+  "comprobaciones": [
+    {
+      "nombre": "V1_factible",
+      "descripcion": "costo total de la selección <= L",
+      "observado": 10.0,
+      "esperado": "<= 10.0",
+      "cumple": true
+    },
+    {
+      "nombre": "V1_sin_repetidos",
+      "descripcion": "la selección no repite nodos",
+      "observado": 1,
+      "esperado": 1,
+      "cumple": true
+    },
+    {
+      "nombre": "V1_utilidad",
+      "descripcion": "f(A) recalculada desde la entrada = f(A) reportada",
+      "observado": 10,
+      "esperado": 10,
+      "cumple": true
+    },
+    {
+      "nombre": "V1_mejor_de_dos",
+      "descripcion": "f(A) = max(f(voraz por densidad), f(mejor nodo individual))",
+      "observado": 10,
+      "esperado": 10,
+      "cumple": true
+    },
+    {
+      "nombre": "V1_cota",
+      "descripcion": "f(A) >= 1/2 (1 - 1/e) * OPT (Khuller, Moss y Naor 1999)",
+      "observado": 1.0,
+      "esperado": ">= 0.316060",
+      "cumple": true
+    },
+    {
+      "nombre": "CTRL_seleccion",
+      "descripcion": "subconjunto del caso de control",
+      "observado": [
+        1
+      ],
+      "esperado": [
+        1
+      ],
+      "cumple": true
+    },
+    {
+      "nombre": "CTRL_utilidad",
+      "descripcion": "utilidad del caso de control",
+      "observado": 10,
+      "esperado": 10,
+      "cumple": true
+    },
+    {
+      "nombre": "CTRL_estrategia",
+      "descripcion": "estrategia ganadora del caso de control",
+      "observado": "best_singleton",
+      "esperado": "best_singleton",
+      "cumple": true
+    },
+    {
+      "nombre": "CTRL_optimo",
+      "descripcion": "óptimo exacto del caso de control",
+      "observado": 10,
+      "esperado": 10,
+      "cumple": true
+    }
+  ],
+  "todas_cumplen": true
+}

@@ -60,10 +60,11 @@ Regla de dependencias: cada capa solo usa las capas inferiores. En particular `s
 
 | Archivo | Contenido | Uso |
 |---|---|---|
-| `models.py` | `ConcaveUtilityFunction` ($u_i(x) = \alpha \ln(1 + \beta x)$ o $\alpha(\sqrt{1 + \beta x} - 1)$), `FederatedNode` (utilidad, cobertura como bitset, costo, prob. de falla, presupuesto de ruido), `NetworkGraph`, `RoundState` | Todas las capas |
+| `models.py` | `ConcaveUtilityFunction` ($u_i(x) = \alpha \ln(1 + \beta x)$ o $\alpha(\sqrt{1 + \beta x} - 1)$), `TabularUtilityFunction` ($u(x)$ dada por tabla, p. ej. $(0, 6, 7)$), `FederatedNode` (utilidad, cobertura como bitset, costo, prob. de falla, presupuesto de ruido), `NetworkGraph`, `RoundState` (incluye la contabilidad de presupuesto de la V2) | Todas las capas |
 | `data_generator.py` | `SyntheticInstanceGenerator`: nodos y grafos sintéticos con semilla fija | Experimentos y variantes |
 | `lector_caso.py` | `leer_caso(ruta)` → `CasoEntrada`; valida el JSON y lanza `ErrorCaso` con mensaje claro | `run_caso.py` |
 | `verificacion.py` | `verificar_seleccion(...)`, `verificar_reparto(...)` → `VerificationReport` con una `CheckResult` por restricción | `run_caso.py` |
+| `lector_variante.py` | `leer_caso_variante(ruta)` → `CasoVariante`; valida el JSON de un caso de control de una variante (§10.2) | `run_variante.py` |
 
 ### 3.2 Parte 2 — `src/parte2_seleccion/`
 
@@ -83,9 +84,9 @@ Regla de dependencias: cada capa solo usa las capas inferiores. En particular `s
 
 | Carpeta | Implementación | Garantía / tipo |
 |---|---|---|
-| `v1_costos_distintos/` | `KhullerBudgetedSelector.select(candidatos, L)`: voraz por densidad ganancia/costo + mejor singleton | $\frac{1}{2}(1 - 1/e)$ (Khuller et al., 1999); la cota de cardinalidad **no** se aplica aquí |
-| `v2_multi_ronda_fallas/` | `MultiRoundSimulator.run_simulation(...)`: $T$ rondas; cada nodo falla con su probabilidad $q_i$ (o una $q$ global); selección y luego reparto por ronda, con tope por nodo = presupuesto restante; políticas uniforme y front-loaded | Simulación; cada nodo nunca supera $B_i^{\text{total}}$ |
-| `v3_nodos_relacionados/` | `NetworkEffectsModeler`: caso aditivo con $w_i(x) = u_i(x) + \gamma \deg(i) \sqrt{x}$ resuelto con el voraz de la Parte 1; caso competitivo con heurística de impacto neto incremental y parada si $\Delta_{\text{neto}} \le 0$; contraejemplo en grafo estrella | Aditivo: exacto, $O(N + B\log N)$; competitivo: heurístico, $O(B(N + \|E\|))$ |
+| `v1_costos_distintos/` | `KhullerBudgetedSelector.select(candidatos, L, record_trace=False)`: voraz por densidad ganancia/costo + mejor nodo individual; `brute_force_optimum(candidatos, L)`: óptimo por $2^N$ (referencia) | $\frac{1}{2}(1 - 1/e)$ (Khuller et al., 1999); $O(N^2\tau)$ |
+| `v2_multi_ronda_fallas/` | `MultiRoundSimulator.run_simulation(nodos, T, k, B, failure_prob=q, policy, seed)`: $T$ rondas; cada nodo falla con probabilidad $q$ (o su $q_i$ si `failure_prob` es `None`); selección y luego reparto por ronda, con tope por nodo = presupuesto restante; políticas `uniform` ($\lfloor B/T \rfloor$) y `front_loaded` ($\propto T - t + 1$); lo no gastado pasa a la ronda siguiente | Simulación; cada nodo nunca supera $B_i^{\text{total}}$; $O(T(Nk\tau + N + B\log N))$ |
+| `v3_nodos_relacionados/` | `NetworkEffectsModeler`: caso aditivo con $w_i(x) = u_i(x) + \gamma \deg(i) \sqrt{x}$ resuelto con el voraz de la Parte 1 (`solve_additive_case`); caso de competencia con `solve_competitive_greedy` (voraz por impacto neto incremental, parada si $\Delta_{\text{neto}} \le 0$) y `solve_competitive_heuristic` (mejor entre ese voraz y `best_single_node_concentration`); óptimos exhaustivos de referencia; control de la guía (`run_control_case`) y contraejemplo en estrella (`run_counterexample`) | Aditivo: exacto, $O(N + \|E\| + B\log N)$; competencia: heurístico, $O(B(N + \|E\|))$ |
 
 Cada variante tiene su propio `README.md` con el detalle.
 
@@ -93,8 +94,8 @@ Cada variante tiene su propio `README.md` con el detalle.
 
 | Archivo | Descripción |
 |---|---|
-| `benchmark_runner.py` | Tiempos con `time.perf_counter` en 6 tamaños crecientes ($N = 50 \dots 1600$), verificación voraz = DP (Parte 1) y razón voraz/óptimo frente a $(1 - 1/e)$ (Parte 2). |
-| `plot_generator.py` | Ajuste por mínimos cuadrados $t \approx c \cdot T(n)$, cálculo de $R^2$ y gráficas en `results/figures/`. |
+| `benchmark_runner.py` | Tiempos con `time.perf_counter` en 6 tamaños crecientes ($N = 50 \dots 1600$), verificación voraz = DP (Parte 1) y razón voraz/óptimo frente a $(1 - 1/e)$ (Parte 2). Segunda entrega: `benchmark_variante1`, `benchmark_variante2`, `benchmark_variante3_aditivo`, `benchmark_variante3_competencia` (al menos 5 tamaños cada una, con el término teórico de cada tamaño), `verify_khuller_ratio` y `verify_additive_optimality`. |
+| `plot_generator.py` | Ajuste por mínimos cuadrados $t \approx c \cdot T(n)$, cálculo de $R^2$ y gráficas en `results/figures/`. `plot_variant_time_vs_theory` hace lo mismo para cualquier variante. |
 
 ---
 
@@ -188,6 +189,14 @@ Las comprobaciones **recalculan** los valores desde la entrada; no confían en l
 | 11 | Variante 3 competitiva: cálculo incremental | 300 instancias contra la versión que recalcula $U_{\text{total}}$ completa | Mismas decisiones en todas (58 con factores truncados, 28 con parada antes de $B$) |
 | 12 | Variante 3 competitiva: conteo de operaciones | $N = 50 \dots 400$ | Operaciones medidas = $\text{pasos} \cdot (N + 2\|E\|) + \text{actualizaciones} + 2\|E\|$ exactamente, es decir $O(B(N + \|E\|))$ |
 | 13 | Variante 1 contra el óptimo | 200 instancias ($N = 12$, $L = 15$) | Razón mínima 0.842 (cota 0.316); nunca excede $L$ |
+| 14 | Casos de control de la segunda entrega | `run_variante.py` sobre los 4 casos de `data/casos/variantes/`, en una copia limpia del repositorio | Código 0 en los 4; V3 competencia reproduce los valores de la guía (voraz $(2,0)$ con 7, óptimo $(0,2)$ con 9, heurística 9); dos ejecuciones dan el mismo `salida.json` salvo fecha y tiempos |
+| 15 | Variante 3 competencia: heurística | 300 instancias ($N \le 5$, $B \le 5$, $\gamma \in \{0.3, \dots, 2.5\}$, utilidades por tabla y log/sqrt, con $u(0) 
+e 0$ en algunas) | Voraz incremental = voraz que recalcula $U$ completa en 300/300; voraz $\le$ heurística $\le$ óptimo exhaustivo en 300/300 (la heurística mejora al voraz en 17); la fórmula de concentración coincide con la evaluación directa en 300/300 |
+| 16 | Variante 1: traza y cota | 200 instancias ($N \le 12$, $L$ entre 10 % y 80 % de la suma de costos) | En cada paso el elegido tiene la mayor densidad y todos los candidatos caben; con y sin traza el resultado es igual; razón mínima contra el óptimo $2^N$: 0.778 (cota 0.316); nunca excede $L$ |
+| 17 | Variante 2: arrastre y políticas | 200 configuraciones aleatorias ($T \le 8$, $q \in \{0, 0.2, 0.5, 0.9\}$, topes pequeños, ambas políticas) | $B_t$ igual a $\lfloor B/T \rfloor$ o $\lfloor B(T-t+1)/(T(T+1)/2) \rfloor$; arrastre encadenado, topes y cuadre $\sum g_t + r_T + (B - \sum B_t) = B$ en 200/200 (153 rondas gastan arrastre recibido) |
+| 18 | Variante 2: casos extremos y frecuencia de falla | $q = 1$, $q = 0$, residuo de redondeo, $q$ inválida; 400 rondas × 40 nodos | Con $q = 1$ todo el presupuesto se arrastra hasta el final; $q = 1.5$ lanza `ValueError`; frecuencia de falla 0.302 con $q = 0.3$ y 0.083 con $q_i$ por nodo (media 0.081) |
+| 19 | Variante 3 aditiva con traza | 60 instancias ($N \le 4$, $B \le 6$) | Igual al óptimo exhaustivo; con y sin traza la misma asignación; una entrada de traza por unidad |
+| 20 | Validación de los casos de control | 16 archivos inválidos (sin `variante`, variante desconocida, tabla no cóncava o decreciente, ids de V3 no consecutivos, aristas inválidas, $\gamma < 0$, $k > N$, $q > 1$, política desconocida, sin semilla, sin costo, $L = 0$, JSON mal formado, archivo inexistente) y un `esperado` erróneo | Código 2 con mensaje que indica el campo en los 16; código 1 y la comprobación `CTRL_*` marcada como FALLA con el `esperado` erróneo |
 
 ---
 
@@ -196,3 +205,80 @@ Las comprobaciones **recalculan** los valores desde la entrada; no confían en l
 - Python 3.10 o superior (se usa `int.bit_count()`).
 - `scripts/run_caso.py` y todos los algoritmos usan **solo la biblioteca estándar** (`json`, `heapq`, `itertools`, `time`, `statistics`, `argparse`).
 - `numpy` y `matplotlib` (en `requirements.txt`) solo se necesitan para las gráficas de `scripts/run_all.py`.
+
+---
+
+## 10. Segunda entrega: módulos y formatos nuevos
+
+### 10.1 Módulos nuevos o modificados
+
+| Módulo | Cambio |
+|---|---|
+| `src/core/models.py` | `TabularUtilityFunction(valores)`: $u(x)$ = `valores[x]` (constante después del último índice), con la misma interfaz `evaluate` / `marginal_gain`. `RoundState` agrega `scheduled_budget`, `carry_in`, `available_budget`, `spent_budget`, `carry_out` y `available_nodes`. |
+| `src/core/lector_variante.py` | Nuevo. Lee y valida los casos de control de las variantes (§10.2); los errores usan la misma `ErrorCaso` que `lector_caso.py`. |
+| `scripts/run_variante.py` | Nuevo. Ejecuta un caso de control: corre la variante con traza, mide el tiempo sin traza (mediana de `--repeticiones`), comprueba restricciones y valores de control, y escribe `results/<caso>/salida.json` y `traza.txt`. Código de salida 0 / 1 / 2 como `run_caso.py`. |
+| `khuller_greedy.py` | `select(..., record_trace=False)` y nuevos campos del resultado (`density_*`, `singleton_*`, `step_traces`, `singleton_values`); `brute_force_optimum`. |
+| `multi_round_sim.py` | Fallas con $q$ global, políticas $\lfloor B/T \rfloor$ y $\propto T - t + 1$, arrastre de lo no gastado; el resultado agrega `round_budgets`, `total_spent`, `unspent_budget` y `unscheduled_budget`. |
+| `network_effects.py` | Voraz por impacto neto separado (`solve_competitive_greedy`), concentración en un nodo, heurística propuesta como la mejor de las dos, óptimos exhaustivos (aditivo y competencia), traza opcional en ambos casos y caso de control de la guía. |
+| `benchmark_runner.py`, `plot_generator.py`, `run_all.py` | Validaciones y mediciones de las variantes (Fases 4–6). |
+
+### 10.2 Formato de los casos de control (`data/casos/variantes/*.json`)
+
+```json
+{
+  "caso": "v3_competencia_control",
+  "variante": "v3_competencia",
+  "descripcion": "texto libre",
+  "parametros": {"B": 2, "gamma": 1.0},
+  "aristas": [[0, 1]],
+  "esperado": {"voraz": {"asignacion": [2, 0], "utilidad": 7},
+               "optimo": {"asignacion": [0, 2], "utilidad": 9},
+               "heuristica": {"utilidad": 9}},
+  "nodos": [
+    {"id": 0, "utilidad": {"tipo": "tabla", "valores": [0, 6, 7]}},
+    {"id": 1, "utilidad": {"tipo": "tabla", "valores": [0, 5, 9]}}
+  ]
+}
+```
+
+| Campo | Variante | Regla |
+|---|---|---|
+| `variante` | todas | `v1`, `v2`, `v3_aditivo` o `v3_competencia` |
+| `parametros` | v1 | `{"L": número > 0}` |
+| | v2 | `{"T": ≥ 1, "k": 1..N, "B": ≥ 0, "q": [0, 1], "semilla": ≥ 0, "politicas": ["uniform", "front_loaded"]}` (`politicas` opcional) |
+| | v3 | `{"B": entero ≥ 0, "gamma": número ≥ 0}` |
+| `nodos[].cobertura` | v1, v2 | obligatoria (lista de enteros ≥ 0); opcional en v3 |
+| `nodos[].utilidad` | v2, v3 | `{"tipo": "log"/"sqrt", "alpha" > 0, "beta" > 0}` o `{"tipo": "tabla", "valores": [...]}`; la tabla debe ser no decreciente y cóncava |
+| `nodos[].costo` | v1 | número > 0 |
+| `nodos[].presupuesto_ruido` | v2 | entero ≥ 0 (opcional; por defecto 100) |
+| `aristas` | v3 | pares `[u, v]` de ids distintos; en v3 los ids deben ser $0..N-1$ |
+| `esperado` | opcional | v1: `seleccion`, `utilidad`, `estrategia`, `optimo`; v3 aditivo: `voraz_es_optimo`; v3 competencia: `voraz` / `optimo` / `heuristica` con `asignacion` (lista por id) y `utilidad` |
+
+### 10.3 Salida (`results/<caso>/salida.json`)
+
+Campos comunes: `caso`, `variante`, `descripcion`, `archivo`, `fecha`, `tamano_entrada`, `parametros`, `resultado`, `tiempos_ms` (mediana y mediciones), `comprobaciones` (lista de `{nombre, descripcion, observado, esperado, cumple}`) y `todas_cumplen`. El contenido de `resultado` depende de la variante:
+
+| Variante | `resultado` |
+|---|---|
+| v1 | selección, utilidad, costo, estrategia, solución del voraz por densidad (en orden de elección), mejor nodo individual, óptimo exacto, razón contra el óptimo, evaluaciones y su cota $N(N+1)/2 + N$ |
+| v2 | por política: $B_t$ programado, utilidad total y por ronda, gastado, no gastado al final, no programado, participaciones, consumo por nodo y una entrada por ronda (fallan, disponibles, $A_t$, $f(A_t)$, $x$, gastado, arrastre) |
+| v3 aditivo | asignación del voraz, utilidad, óptimo exhaustivo y grados |
+| v3 competencia | voraz por impacto neto, mejor concentración en un nodo, heurística propuesta (con la estrategia elegida), óptimo exhaustivo y voraz miope de la Parte 1 |
+
+### 10.4 Trazas de las variantes
+
+| Variante | Clase | Campos por paso |
+|---|---|---|
+| V1 | `DensityStepTrace` | `step`, `utility_before`, `remaining_budget`, `candidates` (id → ganancia, costo, densidad de cada candidato que cabe), `chosen_node_id` (`None` si se detiene), `utility_after`; además `singleton_values` (id → $f(\{i\})$) |
+| V2 | `RoundState` | `round_number`, `scheduled_budget`, `carry_in`, `available_budget`, `failed_nodes`, `available_nodes`, `selected_nodes`, `budget_allocations`, `round_coverage_utility`, `round_budget_utility`, `spent_budget`, `carry_out` |
+| V3 aditivo | `AllocationStepTrace` (Parte 1) | ganancias de $w_i$ disponibles, nodo elegido y asignación tras cada unidad |
+| V3 competencia | `CompetitiveStepTrace`, `ConcentrationTrace` | `unit`, `net_gains` ($\Delta_{\text{neto}}$ de cada nodo), `chosen_node_id`, `chosen_gain`, `allocations_after`; por nodo: `best_t` y `utility` de la mejor concentración |
+
+### 10.5 Comprobaciones de `run_variante.py`
+
+| Variante | Comprobaciones |
+|---|---|
+| V1 | `V1_factible` ($\sum c_i \le L$), `V1_sin_repetidos`, `V1_utilidad` (recalculada), `V1_mejor_de_dos`, `V1_cota` (razón contra el óptimo $\ge \tfrac12(1 - 1/e)$) y `CTRL_*` |
+| V2 (por política) | `cupo` ($\lvert A_t \rvert \le k$), `disponibles` (no se eligen nodos caídos), `gasto` ($\sum x = g_t \le D_t$), `arrastre` ($r_{t-1}$ entra a la ronda $t$), `topes` (ningún nodo supera $B_i$), `cuadre` ($\sum g_t + r_T + (B - \sum B_t) = B$) |
+| V3 aditivo | `V3A_presupuesto` ($\sum x = B$), `V3A_dominio`, `V3A_optimo` (igual al exhaustivo con la fórmula original) y `CTRL_voraz_es_optimo` |
+| V3 competencia | `V3C_presupuesto` ($\sum x \le B$), `V3C_utilidad` (recalculada), `V3C_no_peor_que_voraz` y `CTRL_*` (valores de la guía) |

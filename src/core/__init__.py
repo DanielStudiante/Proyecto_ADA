@@ -1,4 +1,4 @@
-from src.core.models import ConcaveUtilityFunction, FederatedNode, NetworkGraph, RoundState
+from src.core.models import ConcaveUtilityFunction, TabularUtilityFunction, FederatedNode, NetworkGraph, RoundState
 from src.core.data_generator import SyntheticInstanceGenerator
 from src.core.verificacion import (
     CheckResult,
@@ -13,6 +13,7 @@ __all__ = [
     "verificar_seleccion",
     "verificar_reparto",
     "ConcaveUtilityFunction",
+    "TabularUtilityFunction",
     "FederatedNode",
     "NetworkGraph",
     "RoundState",

@@ -1,0 +1,16 @@
+{
+  "caso": "v2_control",
+  "variante": "v2",
+  "descripcion": "Control de la Variante 2 construido por el equipo: N = 8 nodos, m = 16, T = 5 rondas, k = 3, B = 45, falla con probabilidad q = 0.2 en cada ronda, semilla 7. B = 45 es múltiplo de T = 5 y de T(T+1)/2 = 15, así que no hay residuo de redondeo: uniforme B_t = 9 y concentrado B_t = (15, 12, 9, 6, 3). Cada nodo tiene presupuesto de ruido 8, de modo que los topes y el arrastre de lo no gastado se activan.",
+  "parametros": {"T": 5, "k": 3, "B": 45, "q": 0.2, "semilla": 7, "politicas": ["uniform", "front_loaded"]},
+  "nodos": [
+    {"id": 0, "cobertura": [0, 1, 2, 3], "utilidad": {"tipo": "log", "alpha": 12.0, "beta": 1.0}, "presupuesto_ruido": 8},
+    {"id": 1, "cobertura": [2, 3, 4, 5], "utilidad": {"tipo": "sqrt", "alpha": 10.0, "beta": 1.5}, "presupuesto_ruido": 8},
+    {"id": 2, "cobertura": [4, 5, 6, 7], "utilidad": {"tipo": "log", "alpha": 15.0, "beta": 0.8}, "presupuesto_ruido": 8},
+    {"id": 3, "cobertura": [6, 7, 8, 9], "utilidad": {"tipo": "sqrt", "alpha": 9.0, "beta": 2.0}, "presupuesto_ruido": 8},
+    {"id": 4, "cobertura": [8, 9, 10, 11], "utilidad": {"tipo": "log", "alpha": 11.0, "beta": 1.2}, "presupuesto_ruido": 8},
+    {"id": 5, "cobertura": [10, 11, 12, 13], "utilidad": {"tipo": "sqrt", "alpha": 13.0, "beta": 1.0}, "presupuesto_ruido": 8},
+    {"id": 6, "cobertura": [12, 13, 14, 15], "utilidad": {"tipo": "log", "alpha": 14.0, "beta": 1.0}, "presupuesto_ruido": 8},
+    {"id": 7, "cobertura": [0, 5, 10, 15], "utilidad": {"tipo": "sqrt", "alpha": 8.0, "beta": 2.5}, "presupuesto_ruido": 8}
+  ]
+}

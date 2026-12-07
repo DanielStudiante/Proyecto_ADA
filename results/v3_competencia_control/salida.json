@@ -1,0 +1,150 @@
+{
+  "caso": "v3_competencia_control",
+  "variante": "v3_competencia",
+  "descripcion": "Caso de control de la guía de la segunda entrega: dos nodos unidos por una arista, gamma = 1, B = 2, u_A = (0, 6, 7), u_B = (0, 5, 9). El voraz da (2, 0) con utilidad 7; el óptimo es (0, 2) con utilidad 9; la heurística propuesta debe llegar a 9.",
+  "archivo": "data/casos/variantes/v3_competencia_control.json",
+  "fecha": "2026-12-06T23:33:36",
+  "tamano_entrada": {
+    "N": 2,
+    "|E|": 1,
+    "B": 2,
+    "gamma": 1.0
+  },
+  "parametros": {
+    "B": 2,
+    "gamma": 1.0
+  },
+  "resultado": {
+    "voraz_impacto_neto": {
+      "asignacion": [
+        2,
+        0
+      ],
+      "utilidad": 7.0
+    },
+    "mejor_nodo_unico": {
+      "asignacion": [
+        0,
+        2
+      ],
+      "utilidad": 9.0
+    },
+    "heuristica_propuesta": {
+      "asignacion": [
+        0,
+        2
+      ],
+      "utilidad": 9.0,
+      "estrategia": "mejor_nodo_unico"
+    },
+    "optimo_exhaustivo": {
+      "asignacion": [
+        0,
+        2
+      ],
+      "utilidad": 9.0,
+      "asignaciones_evaluadas": 6
+    },
+    "voraz_miope_parte1": {
+      "asignacion": [
+        1,
+        1
+      ],
+      "utilidad": 5.5
+    }
+  },
+  "tiempos_ms": {
+    "repeticiones": 7,
+    "heuristica_mediana_ms": 0.026899971999228,
+    "heuristica_mediciones_ms": [
+      0.051600043661892414,
+      0.03330002073198557,
+      0.026899971999228,
+      0.02800003858283162,
+      0.02619996666908264,
+      0.025600020308047533,
+      0.02540001878514886
+    ],
+    "voraz_mediana_ms": 0.015300000086426735,
+    "voraz_mediciones_ms": [
+      0.016200006939470768,
+      0.014699995517730713,
+      0.01479999627918005,
+      0.014899997040629387,
+      0.015500001609325409,
+      0.015300000086426735,
+      0.015300000086426735
+    ]
+  },
+  "comprobaciones": [
+    {
+      "nombre": "V3C_presupuesto",
+      "descripcion": "sum x_i <= B",
+      "observado": 2,
+      "esperado": "<= 2",
+      "cumple": true
+    },
+    {
+      "nombre": "V3C_utilidad",
+      "descripcion": "U recalculada desde la entrada = U reportada",
+      "observado": 9.0,
+      "esperado": 9.0,
+      "cumple": true
+    },
+    {
+      "nombre": "V3C_no_peor_que_voraz",
+      "descripcion": "U(heurística) >= U(voraz)",
+      "observado": 9.0,
+      "esperado": ">= 7.0",
+      "cumple": true
+    },
+    {
+      "nombre": "CTRL_voraz_asignacion",
+      "descripcion": "asignación del voraz en el caso de control",
+      "observado": [
+        2,
+        0
+      ],
+      "esperado": [
+        2,
+        0
+      ],
+      "cumple": true
+    },
+    {
+      "nombre": "CTRL_voraz_utilidad",
+      "descripcion": "utilidad del voraz en el caso de control",
+      "observado": 7.0,
+      "esperado": 7,
+      "cumple": true
+    },
+    {
+      "nombre": "CTRL_optimo_asignacion",
+      "descripcion": "asignación del óptimo en el caso de control",
+      "observado": [
+        0,
+        2
+      ],
+      "esperado": [
+        0,
+        2
+      ],
+      "cumple": true
+    },
+    {
+      "nombre": "CTRL_optimo_utilidad",
+      "descripcion": "utilidad del óptimo en el caso de control",
+      "observado": 9.0,
+      "esperado": 9,
+      "cumple": true
+    },
+    {
+      "nombre": "CTRL_heuristica_utilidad",
+      "descripcion": "utilidad de la heurística en el caso de control",
+      "observado": 9.0,
+      "esperado": 9,
+      "cumple": true
+    }
+  ],
+  "todas_cumplen": true
+}

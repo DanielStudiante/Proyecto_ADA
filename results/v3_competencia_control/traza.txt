@@ -1,0 +1,34 @@
+==============================================================================
+ TRAZA DEL CASO DE CONTROL 'v3_competencia_control' (v3_competencia)
+==============================================================================
+ Archivo: data/casos/variantes/v3_competencia_control.json
+ Fecha:   2026-12-06T23:33:36
+ Tamaño de la entrada: N = 2, |E| = 1, B = 2, gamma = 1.0
+ Descripción: Caso de control de la guía de la segunda entrega: dos nodos unidos por una arista, gamma = 1, B = 2, u_A = (0, 6, 7), u_B = (0, 5, 9). El voraz da (2, 0) con utilidad 7; el óptimo es (0, 2) con utilidad 9; la heurística propuesta debe llegar a 9.
+------------------------------------------------------------------------------
+Factor de congestión F(s) = max(0, 1 - gamma * s / B), gamma = 1.0, B = 2
+Aristas: 0-1
+1) Voraz por impacto neto:
+    Unidad 1: Delta_neto {0: 6.0000, 1: 5.0000} -> nodo 0; x = [1, 0]
+    Unidad 2: Delta_neto {0: 1.0000, 1: -0.5000} -> nodo 0; x = [2, 0]
+    Resultado: x = [2, 0], U = 7.000000
+2) Mejor concentración en un solo nodo (x = t * e_i):
+    nodo 0: mejor t = 2, U = 7.000000
+    nodo 1: mejor t = 2, U = 9.000000
+3) Heurística propuesta = mejor de (1) y (2): mejor_nodo_unico, x = [0, 2], U = 9.000000
+Óptimo exhaustivo (6 asignaciones con sum x <= B): x = [0, 2], U = 9.000000
+Referencia, voraz miope de la Parte 1 (ignora la interferencia): x = [1, 1], U = 5.500000
+------------------------------------------------------------------------------
+ Tiempos (mediana, ms): repeticiones = 7, heuristica_mediana_ms = 0.026900, voraz_mediana_ms = 0.015300
+------------------------------------------------------------------------------
+ Comprobaciones:
+   [CUMPLE] V3C_presupuesto: sum x_i <= B (observado 2, esperado <= 2)
+   [CUMPLE] V3C_utilidad: U recalculada desde la entrada = U reportada (observado 9.0, esperado 9.0)
+   [CUMPLE] V3C_no_peor_que_voraz: U(heurística) >= U(voraz) (observado 9.0, esperado >= 7.0)
+   [CUMPLE] CTRL_voraz_asignacion: asignación del voraz en el caso de control (observado [2, 0], esperado [2, 0])
+   [CUMPLE] CTRL_voraz_utilidad: utilidad del voraz en el caso de control (observado 7.0, esperado 7)
+   [CUMPLE] CTRL_optimo_asignacion: asignación del óptimo en el caso de control (observado [0, 2], esperado [0, 2])
+   [CUMPLE] CTRL_optimo_utilidad: utilidad del óptimo en el caso de control (observado 9.0, esperado 9)
+   [CUMPLE] CTRL_heuristica_utilidad: utilidad de la heurística en el caso de control (observado 9.0, esperado 9)
+ Resultado global: TODAS LAS COMPROBACIONES SE CUMPLEN
+==============================================================================

@@ -1,0 +1,14 @@
+{
+  "caso": "v3_aditivo_control",
+  "variante": "v3_aditivo",
+  "descripcion": "Control del caso aditivo de la Variante 3 construido por el equipo: camino 0-1-2-3, B = 6, gamma = 0.5, h(x) = sqrt(x). El voraz de la Parte 1 sobre w_i(x) = u_i(x) + gamma deg(i) h(x) debe coincidir con el óptimo exhaustivo calculado con la fórmula original (doble suma).",
+  "parametros": {"B": 6, "gamma": 0.5},
+  "aristas": [[0, 1], [1, 2], [2, 3]],
+  "esperado": {"voraz_es_optimo": true},
+  "nodos": [
+    {"id": 0, "utilidad": {"tipo": "log", "alpha": 10.0, "beta": 1.0}},
+    {"id": 1, "utilidad": {"tipo": "sqrt", "alpha": 6.0, "beta": 1.0}},
+    {"id": 2, "utilidad": {"tipo": "log", "alpha": 8.0, "beta": 2.0}},
+    {"id": 3, "utilidad": {"tipo": "sqrt", "alpha": 9.0, "beta": 0.5}}
+  ]
+}

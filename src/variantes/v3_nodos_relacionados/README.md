@@ -33,7 +33,9 @@ Dado que la suma ponderada de funciones cóncavas y monótonas crecientes con pe
 $$U_{\text{total}}(\mathbf{x}) = \sum_{i=1}^N w_i(x_i)$$
 la cual es **perfectamente separable nodo por nodo**.
 
-**Conclusión:** El algoritmo voraz por ganancia marginal con Max-Heap sobre las funciones efectivas $w_i(x)$ **es matemáticamente óptimo**. Complejidad: $T(N, B) = O(N + B \log N)$.
+**Conclusión:** El algoritmo voraz por ganancia marginal con Max-Heap sobre las funciones efectivas $w_i(x)$ **es matemáticamente óptimo**. Complejidad: $O(N)$ para construir las $w_i$ (el grado es $O(1)$ por nodo), $O(N + B \log N)$ para el voraz y $O(N + |E|)$ para evaluar $U_{\text{total}}$ con la doble suma: $T(N, B, |E|) = O(N + |E| + B \log N)$.
+
+Comprobación contra el óptimo exhaustivo: `python scripts/run_variante.py data/casos/variantes/v3_aditivo_control.json`.
 
 ---
 
@@ -45,24 +47,26 @@ $$\tilde{u}_i(\mathbf{x}) = u_i(x_i) \left( 1 - \frac{\gamma}{B} \sum_{j \in N(i
 La utilidad total del sistema incorpora términos bilineales cruzados no separables:
 $$U_{\text{total}}(\mathbf{x}) = \sum_{i=1}^N u_i(x_i) - \frac{\gamma}{B} \sum_{(i, j) \in E} [u_i(x_i) x_j + u_j(x_j) x_i]$$
 
-### Contraejemplo Computable: Por qué el Voraz Clásico Falla
-Consideremos un grafo estrella de 3 nodos:
-- Nodo 0: Hub Central conectado al Nodo 1 y al Nodo 2.
-- $B = 2$ unidades de presupuesto.
-- Parámetro de interferencia $\gamma = 0.9$.
-- $u_0(x) = 15 \ln(1 + x)$, mientras que $u_1(x) = u_2(x) = 14 \ln(1 + x)$.
+### Caso de Control de la Guía: Por qué el Voraz Falla
+Dos nodos $A$ y $B$ unidos por una arista, $\gamma = 1$, $B = 2$, $u_A = (0, 6, 7)$ y $u_B = (0, 5, 9)$ (utilidades dadas por tabla, `TabularUtilityFunction`).
 
-1. **Voraz Miope (el de la Parte 1):** En el paso 1 compara solo $\Delta u_i(0)$: el nodo 0 tiene mayor ganancia (10.40 frente a 9.70) y recibe la unidad. En el paso 2, $\Delta u_0(1) = 6.08 < 9.70$, así que la unidad va a una hoja. Resultado: $(1, 1, 0)$, con factores de congestión $0.55$ en el centro y en esa hoja, y utilidad total $\approx 11.06$.
-2. **Asignación Óptima:** Asignar $x = (0, 1, 1)$ a las dos hojas independientes. Como no están conectadas entre sí, no generan congestión mutua ($\sum x_j = 0$), alcanzando una utilidad total de $19.41$, estrictamente superior a la solución voraz (que obtiene solo el 57% del óptimo).
-3. **Heurística de impacto neto (siguiente sección):** obtiene $(2, 0, 0)$ con $15\ln 3 \approx 16.48$. Mejora al voraz miope, pero tampoco es óptima: es una heurística sin garantía de aproximación.
+1. **Voraz (por impacto neto):** la primera unidad va a $A$ ($\Delta_{\text{neto}} = 6 > 5$). Con $(1, 0)$, darle otra a $A$ suma $1$ y dársela a $B$ resta $0.5$ (porque penaliza a $A$), así que elige $A$ otra vez: $(2, 0)$ con utilidad $7$.
+2. **Óptimo:** $(0, 2)$ con utilidad $9$ ($B$ necesita las dos unidades para rendir).
+3. **Voraz miope de la Parte 1** (referencia, ignora la interferencia): $(1, 1)$ con $6 \cdot \tfrac12 + 5 \cdot \tfrac12 = 5.5$.
 
-### Heurística Voraz Penalizada por Impacto Marginal Neto
-En lugar de mirar únicamente la ganancia individual $\Delta u_i$, nuestra heurística calcula en cada paso el impacto marginal neto sobre el sistema completo:
-$$\Delta_{\text{neto}}(i) = U_{\text{sistema}}(\mathbf{x} + \mathbf{e}_i) - U_{\text{sistema}}(\mathbf{x})$$
-y asigna la siguiente unidad al nodo con mayor $\Delta_{\text{neto}}(i)$.
+Comando: `python scripts/run_variante.py data/casos/variantes/v3_competencia_control.json`.
 
-$\Delta_{\text{neto}}(i)$ se calcula de forma incremental en $O(1 + \deg(i))$, porque sumar una unidad a $i$ solo cambia $u_i(x_i)$ y el factor de congestión de sus vecinos (fórmula en `docs/DOCUMENTACION_TEORICA.md`, §4.3). Si ningún nodo tiene $\Delta_{\text{neto}} > 0$, el algoritmo se detiene ($\sum x_i \le B$).
+### Heurística Propuesta
+Devuelve la mejor entre dos soluciones:
 
-**Complejidad:** En cada paso $b = 1 \dots B$, evaluar los $N$ nodos toma tiempo $\sum_i O(1 + \deg(i)) = O(N + |E|)$. Complejidad total:
+1. **Voraz por impacto marginal neto:** en cada paso asigna la unidad al nodo con mayor
+$$\Delta_{\text{neto}}(i) = U_{\text{sistema}}(\mathbf{x} + \mathbf{e}_i) - U_{\text{sistema}}(\mathbf{x}),$$
+calculado de forma incremental en $O(1 + \deg(i))$, porque sumar una unidad a $i$ solo cambia $u_i(x_i)$ y el factor de congestión de sus vecinos (fórmula en `docs/DOCUMENTACION_TEORICA.md`, §4.3). Si ningún nodo tiene $\Delta_{\text{neto}} > 0$, se detiene ($\sum x_i \le B$).
+2. **Mejor concentración en un solo nodo:** la mejor asignación $x = t\,\mathbf{e}_i$ ($1 \le t \le B$), que se evalúa en $O(NB + |E|)$ con $U(t\,\mathbf{e}_i) = U(\mathbf{0}) + u_i(t) - u_i(0) + (F(t) - 1)\sum_{j \in N(i)} u_j(0)$.
+
+La idea es la misma que en la Variante 1 (voraz por densidad frente al mejor nodo individual). En el control, el voraz da $7$ y la concentración en $B$ da $9$: la heurística llega a $9$, que es el óptimo.
+
+**Complejidad:** el voraz evalúa los $N$ nodos en cada uno de los $B$ pasos, $\sum_i O(1 + \deg(i)) = O(N + |E|)$ por paso, y la concentración cuesta $O(NB + |E|)$:
 $$T(N, B, |E|) = O(B \cdot (N + |E|))$$
 
+**Sin garantía de aproximación:** en un grafo estrella (centro $0$ unido a las hojas $1$ y $2$, $B = 2$, $\gamma = 0.9$, $u_0 = 15\ln(1+x)$, $u_1 = u_2 = 14\ln(1+x)$) la heurística obtiene $(2, 0, 0)$ con $16.48$, mientras que el óptimo es $(0, 1, 1)$ con $19.41$ (`run_counterexample()`).

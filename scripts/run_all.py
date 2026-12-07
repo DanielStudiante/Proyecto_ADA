@@ -8,7 +8,7 @@ Ejecuta todas las fases del proyecto:
 1. Verificación de optimalidad exacta de la Parte 1 (Voraz vs Programación Dinámica).
 2. Verificación de la cota teórica (1 - 1/e) de la Parte 2 (Voraz vs Fuerza Bruta C(N, k)).
 3. Benchmarking de tiempos para >= 5 tamaños crecientes de entrada y ajuste de curvas T(n).
-4. Ejecución y validación de las 3 Variantes Obligatorias (Khuller, Multi-Ronda, Grafos).
+4. Ejecución, validación y medición (>= 5 tamaños vs T(n)) de las 3 Variantes Obligatorias.
 5. Generación de todas las gráficas para el informe técnico en results/figures/.
 """
 
@@ -35,6 +35,8 @@ def print_header(title: str) -> None:
 
 
 def main() -> None:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     print_header("PROYECTO SEMESTRAL 2026-B: ANÁLISIS Y DISEÑO DE ALGORITMOS")
     print(" Subproyecto 2 — Reparto de Presupuesto y Selección de Participantes")
     print(" Ejecutando pipeline completo de validación formal y experimental...")
@@ -116,11 +118,31 @@ def main() -> None:
     cost_budget = 30.0
     v1_res = KhullerBudgetedSelector.select(v1_nodes, cost_budget)
     print(f" • Presupuesto de Costo L: {cost_budget}")
+    print(f" • Voraz por densidad: f = {v1_res.density_utility}; mejor nodo individual: f = {v1_res.singleton_utility}")
     print(f" • Estrategia Ganadora:   {v1_res.chosen_strategy}")
     print(f" • Nodos Seleccionados:   {v1_res.selected_node_ids}")
     print(f" • Utilidad Alcanzada:    {v1_res.total_utility}")
     print(f" • Costo Invertido:       {v1_res.total_cost_spent:.2f} / {v1_res.budget_limit}")
-    print(" [OK] Variante 1 ejecutada con garantia demostrable de 0.5 * (1 - 1/e) aprox 31.6%")
+
+    v1_records = BenchmarkRunner.verify_khuller_ratio(num_instances=30, n=12)
+    v1_ratios = [r["empirical_ratio"] for r in v1_records]
+    print(f" • Validación contra el óptimo 2^N (30 instancias, N = 12, L = 30% de la suma de costos):")
+    print(f"   razón mínima {min(v1_ratios):.4f}, media {sum(v1_ratios) / len(v1_ratios):.4f}, "
+          f"{sum(r < 1 - 1e-12 for r in v1_ratios)} por debajo del óptimo; cota 1/2 (1 - 1/e) = {v1_records[0]['bound']:.4f}")
+    if all(r["satisfies_bound"] for r in v1_records):
+        print(" [RESULTADO]: todas las instancias respetan la cota de Khuller, Moss y Naor.")
+
+    print("\n --- Medición de la Variante 1: T(N, tau) = O(N^2 tau), m = 8000 fijo (tau = 125) ---")
+    v1_bench = BenchmarkRunner.benchmark_variante1(repetitions=3)
+    print(f" {'N':<6} | {'nodos elegidos':<15} | {'evaluaciones':<13} | {'Tiempo (ms)':<12} | {'t / (N^2 tau) (ns)':<18}")
+    print(" " + "-" * 75)
+    for n, s, ev, t, term in zip(v1_bench["n_values"], v1_bench["selected_counts"], v1_bench["evaluations_counts"],
+                                 v1_bench["mean_times_seconds"], v1_bench["theoretical_terms"]):
+        print(f" {n:<6} | {s:<15} | {ev:<13} | {t * 1000.0:<12.3f} | {t / term * 1e9:<18.4f}")
+    fit = PlotGenerator.plot_variant_time_vs_theory(
+        v1_bench, "Variante 1 (Khuller): tiempo medido vs $O(N^2 \\tau)$", "Curva $c \\cdot N^2 \\tau$",
+        "Número de nodos N (m = 8000, L = suma de costos)", "results/figures/variant1_time_vs_theory.png")
+    print(f" -> Ajuste c = {fit['c']:.3e} s, R^2 = {fit['r2']:.4f}. Grafica: results/figures/variant1_time_vs_theory.png")
 
     # -----------------------------------------------------------------
     # FASE 5: Variante 2 — T Rondas con Fallas Estocásticas y Políticas
@@ -129,30 +151,42 @@ def main() -> None:
     v2_nodes = SyntheticInstanceGenerator.generate_nodes(num_nodes=50, default_noise_budget=200, seed=77)
     total_rounds = 12
     k_cupo = 8
-    b_total = 600
+    b_total = 624   # múltiplo de T = 12 y de T(T+1)/2 = 78: ninguna política pierde unidades por redondeo
+    q_falla = 0.1
 
-    sim_uniform = MultiRoundSimulator.run_simulation(
-        nodes=v2_nodes,
-        total_rounds=total_rounds,
-        k=k_cupo,
-        total_budget=b_total,
-        policy="uniform",
-        seed=101
-    )
-    sim_front = MultiRoundSimulator.run_simulation(
-        nodes=v2_nodes,
-        total_rounds=total_rounds,
-        k=k_cupo,
-        total_budget=b_total,
-        policy="front_loaded",
-        seed=101
-    )
-    print(f" • Rondas evaluadas: T = {total_rounds}, Cupo k = {k_cupo}, Presupuesto Global = {b_total}")
-    print(" • Fallas: cada nodo con su propia probabilidad q_i; presupuesto por nodo B_i = 200 (tope en cada ronda)")
-    print(f" • Utilidad Acumulada Final (Politica Uniforme):     {sim_uniform.cumulative_utility_per_round[-1]:.2f}")
-    print(f" • Utilidad Acumulada Final (Politica Front-Loaded): {sim_front.cumulative_utility_per_round[-1]:.2f}")
-    PlotGenerator.plot_variant2_simulation(sim_uniform, sim_front)
+    sims = {}
+    for pol in ("uniform", "front_loaded"):
+        sims[pol] = MultiRoundSimulator.run_simulation(
+            nodes=v2_nodes,
+            total_rounds=total_rounds,
+            k=k_cupo,
+            total_budget=b_total,
+            failure_prob=q_falla,
+            policy=pol,
+            seed=101
+        )
+    print(f" • Rondas evaluadas: T = {total_rounds}, Cupo k = {k_cupo}, Presupuesto Global B = {b_total}, q = {q_falla}")
+    print(" • Presupuesto de ruido por nodo B_i = 200 (tope en cada ronda); lo no gastado pasa a la ronda siguiente")
+    for pol, nombre in (("uniform", "Uniforme floor(B/T)"), ("front_loaded", "Concentrada (T - t + 1)")):
+        s = sims[pol]
+        print(f" • {nombre:<24}: B_t = {s.round_budgets}")
+        print(f"   utilidad acumulada = {s.cumulative_utility_per_round[-1]:.2f}, gastado = {s.total_spent}, "
+              f"no gastado = {s.unspent_budget}, no programado = {s.unscheduled_budget}")
+    PlotGenerator.plot_variant2_simulation(sims["uniform"], sims["front_loaded"])
     print(" -> Grafica guardada: results/figures/variant2_multi_round_policies.png")
+
+    print("\n --- Medición de la Variante 2: O(T (N k tau + N + B log N)), T = 5, k = 0.1N, B = 5N, m = 150 ---")
+    v2_bench = BenchmarkRunner.benchmark_variante2(n_sizes=[50, 100, 200, 400, 800, 1600], repetitions=3)
+    print(f" {'N':<6} | {'k':<5} | {'B':<6} | {'Tiempo (ms)':<12} | {'t / T(n) (ns)':<14}")
+    print(" " + "-" * 55)
+    for n, k, b, t, term in zip(v2_bench["n_values"], v2_bench["k_values"], v2_bench["b_values"],
+                                v2_bench["mean_times_seconds"], v2_bench["theoretical_terms"]):
+        print(f" {n:<6} | {k:<5} | {b:<6} | {t * 1000.0:<12.3f} | {t / term * 1e9:<14.4f}")
+    fit = PlotGenerator.plot_variant_time_vs_theory(
+        v2_bench, "Variante 2 (T rondas): tiempo medido vs $O(T(Nk\\tau + N + B\\log N))$",
+        "Curva $c \\cdot T(Nk\\tau + N + B\\log N)$", "Número de nodos N (T = 5, k = 0.1N, B = 5N)",
+        "results/figures/variant2_time_vs_theory.png")
+    print(f" -> Ajuste c = {fit['c']:.3e} s, R^2 = {fit['r2']:.4f}. Grafica: results/figures/variant2_time_vs_theory.png")
 
     # -----------------------------------------------------------------
     # FASE 6: Variante 3 — Nodos Relacionados en Grafo
@@ -163,17 +197,53 @@ def main() -> None:
     v3_graph = SyntheticInstanceGenerator.generate_graph(num_nodes=10, edge_probability=0.25, seed=99)
     res_additive = NetworkEffectsModeler.solve_additive_case(v3_nodes, v3_graph, total_budget=30, gamma=0.2)
     print(f" • Caso Aditivo (Sinergia): Utilidad Total = {res_additive.total_system_utility:.2f} (Voraz con Max-Heap es OPTIMO)")
+    add_records = BenchmarkRunner.verify_additive_optimality(num_instances=10)
+    print(f" • Voraz vs óptimo exhaustivo (10 grafos aleatorios, N = 4, B = 6): "
+          f"{sum(r['equal'] for r in add_records)}/10 coinciden")
 
-    # Caso Competitivo y Contraejemplo
-    counter_res = NetworkEffectsModeler.run_counterexample()
-    print(" • Evaluacion del Contraejemplo de Interferencia en Grafo Estrella:")
-    print(f"   - Asignacion Voraz Miope:   {counter_res['greedy_miope_allocation']} -> Utilidad = {counter_res['greedy_miope_utility']:.2f}")
-    print(f"   - Asignacion Optima Global: {counter_res['optimal_allocation']} -> Utilidad = {counter_res['optimal_utility']:.2f}")
-    print(f"   - Solucion Heuristica Neta: {counter_res['heuristic_allocation']} -> Utilidad = {counter_res['heuristic_utility']:.2f}")
-    if counter_res["counterexample_holds"]:
-        print(" [RESULTADO]: ¡CONTRAEJEMPLO CONFIRMADO! El voraz clasico falla en presencia de interferencia.")
-    PlotGenerator.plot_variant3_counterexample(counter_res)
+    # Caso de competencia: control de la guía y contraejemplo adicional
+    control = NetworkEffectsModeler.run_control_case()
+    print(" • Caso de control de la guía (2 nodos, gamma = 1, B = 2, u_A = (0,6,7), u_B = (0,5,9)):")
+    print(f"   - Voraz por impacto neto: {control['greedy_allocation']} -> Utilidad = {control['greedy_utility']:.2f}")
+    print(f"   - Heurística propuesta:   {control['heuristic_allocation']} -> Utilidad = {control['heuristic_utility']:.2f}"
+          f" ({control['heuristic_strategy']})")
+    print(f"   - Óptimo exhaustivo:      {control['optimal_allocation']} -> Utilidad = {control['optimal_utility']:.2f}")
+    print(f"   - Voraz miope (Parte 1):  {control['greedy_miope_allocation']} -> Utilidad = {control['greedy_miope_utility']:.2f}")
+    PlotGenerator.plot_variant3_counterexample(control)
     print(" -> Grafica guardada: results/figures/variant3_counterexample.png")
+
+    star = NetworkEffectsModeler.run_counterexample()
+    print(" • Contraejemplo adicional en estrella (3 nodos, gamma = 0.9, B = 2): la heurística tampoco es siempre óptima")
+    print(f"   - Voraz por impacto neto: {star['greedy_allocation']} -> {star['greedy_utility']:.2f}; "
+          f"heurística: {star['heuristic_allocation']} -> {star['heuristic_utility']:.2f}; "
+          f"óptimo: {star['optimal_allocation']} -> {star['optimal_utility']:.2f}")
+
+    print("\n --- Medición de la Variante 3, caso aditivo: O(N + |E| + B log N), B = 5N, grado medio 4 ---")
+    v3a_bench = BenchmarkRunner.benchmark_variante3_aditivo(repetitions=5)
+    print(f" {'N':<6} | {'|E|':<6} | {'B':<6} | {'Tiempo (ms)':<12} | {'t / T(n) (ns)':<14}")
+    print(" " + "-" * 55)
+    for n, e, b, t, term in zip(v3a_bench["n_values"], v3a_bench["edge_counts"], v3a_bench["b_values"],
+                                v3a_bench["mean_times_seconds"], v3a_bench["theoretical_terms"]):
+        print(f" {n:<6} | {e:<6} | {b:<6} | {t * 1000.0:<12.3f} | {t / term * 1e9:<14.4f}")
+    fit = PlotGenerator.plot_variant_time_vs_theory(
+        v3a_bench, "Variante 3 (aditivo): tiempo medido vs $O(N + |E| + B\\log N)$",
+        "Curva $c \\cdot (N + |E| + B\\log N)$", "Número de nodos N (B = 5N, grado medio 4)",
+        "results/figures/variant3_additive_time_vs_theory.png")
+    print(f" -> Ajuste c = {fit['c']:.3e} s, R^2 = {fit['r2']:.4f}. Grafica: results/figures/variant3_additive_time_vs_theory.png")
+
+    print("\n --- Medición de la Variante 3, competencia (heurística): O(B (N + |E|)), B = N, grado medio 4 ---")
+    v3c_bench = BenchmarkRunner.benchmark_variante3_competencia(repetitions=3)
+    print(f" {'N':<6} | {'|E|':<6} | {'B':<6} | {'unidades':<9} | {'Tiempo (ms)':<12} | {'t / T(n) (ns)':<14}")
+    print(" " + "-" * 67)
+    for n, e, b, u, t, term in zip(v3c_bench["n_values"], v3c_bench["edge_counts"], v3c_bench["b_values"],
+                                   v3c_bench["units_spent"], v3c_bench["mean_times_seconds"],
+                                   v3c_bench["theoretical_terms"]):
+        print(f" {n:<6} | {e:<6} | {b:<6} | {u:<9} | {t * 1000.0:<12.3f} | {t / term * 1e9:<14.4f}")
+    fit = PlotGenerator.plot_variant_time_vs_theory(
+        v3c_bench, "Variante 3 (competencia): tiempo medido vs $O(B(N + |E|))$",
+        "Curva $c \\cdot B(N + |E|)$", "Número de nodos N (B = N, grado medio 4)",
+        "results/figures/variant3_competitive_time_vs_theory.png")
+    print(f" -> Ajuste c = {fit['c']:.3e} s, R^2 = {fit['r2']:.4f}. Grafica: results/figures/variant3_competitive_time_vs_theory.png")
 
     print_header("¡EJECUCIÓN COMPLETADA EXITOSAMENTE!")
     print(" Todas las fases del proyecto se ejecutaron, verificaron y graficaron.")

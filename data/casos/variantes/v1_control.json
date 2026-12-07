@@ -1,0 +1,14 @@
+{
+  "caso": "v1_control",
+  "variante": "v1",
+  "descripcion": "Control de la Variante 1 construido por el equipo. El voraz por densidad toma primero el nodo 0 (densidad 2) y ya no le alcanza el presupuesto para el nodo 1, que cubre 10 elementos con costo L = 10; llega a f = 9. El mejor nodo individual (nodo 1) da f = 10, que es el óptimo. Muestra por qué el algoritmo de Khuller, Moss y Naor compara con el mejor nodo individual.",
+  "parametros": {"L": 10},
+  "esperado": {"seleccion": [1], "utilidad": 10, "estrategia": "best_singleton", "optimo": 10},
+  "nodos": [
+    {"id": 0, "cobertura": [0, 1], "costo": 1},
+    {"id": 1, "cobertura": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "costo": 10},
+    {"id": 2, "cobertura": [2, 3], "costo": 2},
+    {"id": 3, "cobertura": [10, 11], "costo": 3},
+    {"id": 4, "cobertura": [4, 5, 6], "costo": 4}
+  ]
+}

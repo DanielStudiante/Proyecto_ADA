@@ -1,0 +1,16 @@
+{
+  "caso": "v3_competencia_control",
+  "variante": "v3_competencia",
+  "descripcion": "Caso de control de la guía de la segunda entrega: dos nodos unidos por una arista, gamma = 1, B = 2, u_A = (0, 6, 7), u_B = (0, 5, 9). El voraz da (2, 0) con utilidad 7; el óptimo es (0, 2) con utilidad 9; la heurística propuesta debe llegar a 9.",
+  "parametros": {"B": 2, "gamma": 1.0},
+  "aristas": [[0, 1]],
+  "esperado": {
+    "voraz": {"asignacion": [2, 0], "utilidad": 7},
+    "optimo": {"asignacion": [0, 2], "utilidad": 9},
+    "heuristica": {"utilidad": 9}
+  },
+  "nodos": [
+    {"id": 0, "utilidad": {"tipo": "tabla", "valores": [0, 6, 7]}},
+    {"id": 1, "utilidad": {"tipo": "tabla", "valores": [0, 5, 9]}}
+  ]
+}

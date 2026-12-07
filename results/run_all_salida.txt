@@ -1,0 +1,168 @@
+
+==============================================================================
+          PROYECTO SEMESTRAL 2026-B: ANÁLISIS Y DISEÑO DE ALGORITMOS          
+==============================================================================
+ Subproyecto 2 — Reparto de Presupuesto y Selección de Participantes
+ Ejecutando pipeline completo de validación formal y experimental...
+
+==============================================================================
+        FASE 1: PARTE 1 — VERIFICACIÓN DE OPTIMALIDAD EXACTA DEL VORAZ        
+==============================================================================
+ • Parámetros de prueba: N = 8 nodos, Presupuesto B = 25 unidades
+ • Utilidad Algoritmo Voraz (Max-Heap): 200.826062
+ • Utilidad Programación Dinámica Exacta:  200.826062
+ • Diferencia Absoluta:                   2.84217094e-14
+ [RESULTADO]: ¡OPTIMALIDAD VERIFICADA AL 100%! El voraz alcanza exactamente el optimo global.
+
+==============================================================================
+        FASE 2: PARTE 2 — VERIFICACIÓN DE LA COTA SUBMODULAR (1 - 1/e)        
+==============================================================================
+ • Cota Teórica de Nemhauser et al. (1978): (1 - 1/e) >= 0.6321 (63.21%)
+ Instancia  | f(Voraz)   | f(Optimo)  | Ratio      | Cota Cumplida  
+ -----------------------------------------------------------------
+ #1         | 20         | 20         | 1.0000     | SI (OK)        
+ #2         | 19         | 19         | 1.0000     | SI (OK)        
+ #3         | 22         | 22         | 1.0000     | SI (OK)        
+ #4         | 21         | 21         | 1.0000     | SI (OK)        
+ #5         | 22         | 22         | 1.0000     | SI (OK)        
+ #6         | 20         | 20         | 1.0000     | SI (OK)        
+ #7         | 20         | 20         | 1.0000     | SI (OK)        
+ #8         | 21         | 21         | 1.0000     | SI (OK)        
+ #9         | 21         | 21         | 1.0000     | SI (OK)        
+ #10        | 20         | 21         | 0.9524     | SI (OK)        
+ #11        | 22         | 23         | 0.9565     | SI (OK)        
+ #12        | 23         | 23         | 1.0000     | SI (OK)        
+ #13        | 21         | 21         | 1.0000     | SI (OK)        
+ #14        | 18         | 19         | 0.9474     | SI (OK)        
+ #15        | 21         | 22         | 0.9545     | SI (OK)        
+ #16        | 20         | 20         | 1.0000     | SI (OK)        
+ #17        | 19         | 20         | 0.9500     | SI (OK)        
+ #18        | 23         | 23         | 1.0000     | SI (OK)        
+ #19        | 20         | 20         | 1.0000     | SI (OK)        
+ #20        | 20         | 21         | 0.9524     | SI (OK)        
+ #21        | 22         | 22         | 1.0000     | SI (OK)        
+ #22        | 21         | 22         | 0.9545     | SI (OK)        
+ #23        | 21         | 21         | 1.0000     | SI (OK)        
+ #24        | 22         | 22         | 1.0000     | SI (OK)        
+ #25        | 22         | 22         | 1.0000     | SI (OK)        
+ #26        | 22         | 22         | 1.0000     | SI (OK)        
+ #27        | 17         | 17         | 1.0000     | SI (OK)        
+ #28        | 21         | 21         | 1.0000     | SI (OK)        
+ #29        | 21         | 21         | 1.0000     | SI (OK)        
+ #30        | 20         | 20         | 1.0000     | SI (OK)        
+ • Resumen: 30 instancias, 7 con voraz < óptimo, razón mínima 0.9474, razón media 0.9889
+ [RESULTADO]: ¡TODAS las instancias respetan estrictamente la cota teorica (1 - 1/e)!
+ -> Grafica guardada: results/figures/submodular_ratio_validation.png
+
+==============================================================================
+        FASE 3: BENCHMARKS DE ESCALABILIDAD EN >= 5 TAMAÑOS CRECIENTES        
+==============================================================================
+
+ --- Ejecutando Benchmarks de la Parte 1 (Max-Heap Voraz O(N + B log N)) ---
+ N        | B (5*N)    | Tiempo Medido (ms)     | Operaciones Heap  
+ -----------------------------------------------------------------
+ 50       | 250        | 0.7329                 | 550               
+ 100      | 500        | 1.3000                 | 1100              
+ 200      | 1000       | 1.9991                 | 2200              
+ 400      | 2000       | 4.9767                 | 4400              
+ 800      | 4000       | 9.7564                 | 8800              
+ 1600     | 8000       | 10.8604                | 17600             
+ -> Grafica guardada: results/figures/part1_time_vs_theory.png
+
+ --- Ejecutando Benchmarks de la Parte 2 (Voraz Submodular O(N * k)) ---
+ N        | k (0.1*N)  | Tiempo Medido (ms)     | Evaluaciones Submodulares
+ ------------------------------------------------------------------------
+ 50       | 5          | 0.0491                 | 240                      
+ 100      | 10         | 0.1786                 | 955                      
+ 200      | 20         | 0.7031                 | 3810                     
+ 400      | 40         | 3.4318                 | 15220                    
+ 800      | 80         | 8.3552                 | 60840                    
+ 1600     | 160        | 27.7094                | 243280                   
+ -> Grafica guardada: results/figures/part2_time_vs_theory.png
+
+==============================================================================
+    FASE 4: VARIANTE 1 — BUDGETED MAXIMUM COVERAGE (KHULLER ET AL., 1999)     
+==============================================================================
+ • Presupuesto de Costo L: 30.0
+ • Voraz por densidad: f = 79; mejor nodo individual: f = 26
+ • Estrategia Ganadora:   density_greedy
+ • Nodos Seleccionados:   [20, 16, 30, 36, 39, 34, 17, 13, 9, 27, 29, 11]
+ • Utilidad Alcanzada:    79
+ • Costo Invertido:       28.60 / 30.0
+ • Validación contra el óptimo 2^N (30 instancias, N = 12, L = 30% de la suma de costos):
+   razón mínima 0.8800, media 0.9830, 7 por debajo del óptimo; cota 1/2 (1 - 1/e) = 0.3161
+ [RESULTADO]: todas las instancias respetan la cota de Khuller, Moss y Naor.
+
+ --- Medición de la Variante 1: T(N, tau) = O(N^2 tau), m = 8000 fijo (tau = 125) ---
+ N      | nodos elegidos  | evaluaciones  | Tiempo (ms)  | t / (N^2 tau) (ns)
+ ---------------------------------------------------------------------------
+ 50     | 49              | 1324          | 0.791        | 2.5322            
+ 100    | 100             | 5150          | 2.653        | 2.1221            
+ 200    | 198             | 20299         | 11.409       | 2.2818            
+ 400    | 396             | 80594         | 52.357       | 2.6178            
+ 800    | 777             | 320947        | 224.692      | 2.8086            
+ -> Ajuste c = 2.795e-09 s, R^2 = 0.9994. Grafica: results/figures/variant1_time_vs_theory.png
+
+==============================================================================
+       FASE 5: VARIANTE 2 — SIMULACIÓN DINÁMICA MULTI-RONDA CON FALLAS        
+==============================================================================
+ • Rondas evaluadas: T = 12, Cupo k = 8, Presupuesto Global B = 624, q = 0.1
+ • Presupuesto de ruido por nodo B_i = 200 (tope en cada ronda); lo no gastado pasa a la ronda siguiente
+ • Uniforme floor(B/T)     : B_t = [52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52, 52]
+   utilidad acumulada = 4256.58, gastado = 624, no gastado = 0, no programado = 0
+ • Concentrada (T - t + 1) : B_t = [96, 88, 80, 72, 64, 56, 48, 40, 32, 24, 16, 8]
+   utilidad acumulada = 4091.31, gastado = 624, no gastado = 0, no programado = 0
+ -> Grafica guardada: results/figures/variant2_multi_round_policies.png
+
+ --- Medición de la Variante 2: O(T (N k tau + N + B log N)), T = 5, k = 0.1N, B = 5N, m = 150 ---
+ N      | k     | B      | Tiempo (ms)  | t / T(n) (ns) 
+ -------------------------------------------------------
+ 50     | 5     | 250    | 0.496        | 44.8251       
+ 100    | 10    | 500    | 1.358        | 42.3009       
+ 200    | 20    | 1000   | 3.460        | 34.8712       
+ 400    | 40    | 2000   | 9.948        | 30.2896       
+ 800    | 80    | 4000   | 38.077       | 32.9140       
+ 1600   | 160   | 8000   | 152.335      | 35.6444       
+ -> Ajuste c = 3.543e-08 s, R^2 = 0.9993. Grafica: results/figures/variant2_time_vs_theory.png
+
+==============================================================================
+         FASE 6: VARIANTE 3 — GRAFO DE NODOS (ADITIVO VS COMPETITIVO)         
+==============================================================================
+ • Caso Aditivo (Sinergia): Utilidad Total = 202.05 (Voraz con Max-Heap es OPTIMO)
+ • Voraz vs óptimo exhaustivo (10 grafos aleatorios, N = 4, B = 6): 10/10 coinciden
+ • Caso de control de la guía (2 nodos, gamma = 1, B = 2, u_A = (0,6,7), u_B = (0,5,9)):
+   - Voraz por impacto neto: {0: 2, 1: 0} -> Utilidad = 7.00
+   - Heurística propuesta:   {0: 0, 1: 2} -> Utilidad = 9.00 (mejor_nodo_unico)
+   - Óptimo exhaustivo:      {0: 0, 1: 2} -> Utilidad = 9.00
+   - Voraz miope (Parte 1):  {0: 1, 1: 1} -> Utilidad = 5.50
+ -> Grafica guardada: results/figures/variant3_counterexample.png
+ • Contraejemplo adicional en estrella (3 nodos, gamma = 0.9, B = 2): la heurística tampoco es siempre óptima
+   - Voraz por impacto neto: {0: 2, 1: 0, 2: 0} -> 16.48; heurística: {0: 2, 1: 0, 2: 0} -> 16.48; óptimo: {0: 0, 1: 1, 2: 1} -> 19.41
+
+ --- Medición de la Variante 3, caso aditivo: O(N + |E| + B log N), B = 5N, grado medio 4 ---
+ N      | |E|    | B      | Tiempo (ms)  | t / T(n) (ns) 
+ -------------------------------------------------------
+ 100    | 175    | 500    | 1.040        | 289.1301      
+ 200    | 376    | 1000   | 2.226        | 270.8296      
+ 400    | 803    | 2000   | 3.661        | 197.9945      
+ 800    | 1612   | 4000   | 7.397        | 180.4612      
+ 1600   | 3179   | 8000   | 16.220       | 180.3601      
+ -> Ajuste c = 1.817e-07 s, R^2 = 0.9947. Grafica: results/figures/variant3_additive_time_vs_theory.png
+
+ --- Medición de la Variante 3, competencia (heurística): O(B (N + |E|)), B = N, grado medio 4 ---
+ N      | |E|    | B      | unidades  | Tiempo (ms)  | t / T(n) (ns) 
+ -------------------------------------------------------------------
+ 50     | 90     | 50     | 50        | 8.713        | 1244.6476     
+ 100    | 175    | 100    | 100       | 34.843       | 1267.0133     
+ 200    | 376    | 200    | 200       | 146.286      | 1269.8429     
+ 400    | 803    | 400    | 400       | 633.118      | 1315.7061     
+ 800    | 1612   | 800    | 800       | 2581.335     | 1337.7567     
+ -> Ajuste c = 1.336e-06 s, R^2 = 1.0000. Grafica: results/figures/variant3_competitive_time_vs_theory.png
+
+==============================================================================
+                     ¡EJECUCIÓN COMPLETADA EXITOSAMENTE!                      
+==============================================================================
+ Todas las fases del proyecto se ejecutaron, verificaron y graficaron.
+ Consulte 'results/figures/' para las visualizaciones generadas.
+==============================================================================
+

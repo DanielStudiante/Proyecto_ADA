@@ -46,6 +46,9 @@ $$f(A_{\text{final}}) \ge \frac{1}{2} \left( 1 - \frac{1}{e} \right) f(A^*) \app
 - Complejidad Total:
   $$T(N, L, \tau) = O(N^2 \cdot \tau) = O\left( N^2 \cdot \left\lceil \frac{m}{64} \right\rceil \right)$$
 
+Caso de control con traza (el voraz por densidad llega a $f = 9$ y el mejor nodo individual a $f = 10$, que es el óptimo):
+`python scripts/run_variante.py data/casos/variantes/v1_control.json`.
+
 ---
 
 ## 5. Modo de Uso
@@ -58,11 +61,13 @@ from src.variantes.v1_costos_distintos.khuller_greedy import KhullerBudgetedSele
 nodes = SyntheticInstanceGenerator.generate_nodes(num_nodes=50, universe_size=100, seed=42)
 
 # Ejecutar el selector de Khuller con presupuesto de costo L = 25.0
-result = KhullerBudgetedSelector.select(candidates=nodes, cost_budget=25.0)
+result = KhullerBudgetedSelector.select(candidates=nodes, cost_budget=25.0, record_trace=True)
 
 print(f"Estrategia elegida: {result.chosen_strategy}")
 print(f"Nodos seleccionados: {result.selected_node_ids}")
 print(f"Utilidad alcanzada: {result.total_utility}")
 print(f"Costo invertido: {result.total_cost_spent} / {result.budget_limit}")
+print(f"Voraz por densidad: f = {result.density_utility}; mejor nodo individual: f = {result.singleton_utility}")
+print(f"Pasos registrados en la traza: {len(result.step_traces)}")
 ```
 

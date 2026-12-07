@@ -223,8 +223,8 @@ class PlotGenerator:
 
         plt.figure(figsize=(9, 5), dpi=200)
 
-        plt.plot(rounds, sim_uniform.cumulative_utility_per_round, '-o', color='#3498DB', linewidth=2, label='Política Uniforme ($B_t = B/T$)')
-        plt.plot(rounds, sim_front.cumulative_utility_per_round, '-s', color='#E67E22', linewidth=2, label='Política Concentrada al Inicio (Front-Loaded / Decay)')
+        plt.plot(rounds, sim_uniform.cumulative_utility_per_round, '-o', color='#3498DB', linewidth=2, label=r'Política uniforme ($B_t = \lfloor B/T \rfloor$)')
+        plt.plot(rounds, sim_front.cumulative_utility_per_round, '-s', color='#E67E22', linewidth=2, label=r'Política concentrada al inicio ($B_t \propto T - t + 1$)')
 
         plt.title('Variante 2: Dinámica Multi-Ronda bajo Fallas Estocásticas\nUtilidad Acumulada a lo Largo de T Rondas', fontsize=11, fontweight='bold', pad=12)
         plt.xlabel('Ronda de Entrenamiento t', fontsize=10)
@@ -241,30 +241,42 @@ class PlotGenerator:
     def plot_variant3_counterexample(
         cls,
         counter_res: Dict[str, Any],
-        output_path: str = "results/figures/variant3_counterexample.png"
+        output_path: str = "results/figures/variant3_counterexample.png",
+        subtitle: str = r"Caso de control de la guía: 2 nodos, $\gamma = 1$, $B = 2$"
     ) -> str:
         """
-        Grafica la comparativa del contraejemplo de interferencia (Voraz Miope vs Heurística vs Óptimo).
+        Grafica el caso de competencia: voraz miope (Parte 1), voraz por impacto neto,
+        heurística propuesta y óptimo exhaustivo.
         """
         cls._ensure_dir(os.path.dirname(output_path))
 
-        labels = ['Voraz Miope\n(Falla en Red)', 'Heurística Penalizada\n(Impacto Neto)', 'Óptimo Global\n(Exhaustivo)']
+        def etiqueta(nombre: str, clave: str) -> str:
+            asignacion = tuple(counter_res[clave].values())
+            return f"{nombre}\n{asignacion}"
+
+        labels = [etiqueta("Voraz miope\n(Parte 1)", "greedy_miope_allocation"),
+                  etiqueta("Voraz por\nimpacto neto", "greedy_allocation"),
+                  etiqueta("Heurística\npropuesta", "heuristic_allocation"),
+                  etiqueta("Óptimo\n(exhaustivo)", "optimal_allocation")]
         values = [
             counter_res["greedy_miope_utility"],
+            counter_res["greedy_utility"],
             counter_res["heuristic_utility"],
             counter_res["optimal_utility"]
         ]
-        colors = ['#E74C3C', '#F39C12', '#2ECC71']
+        colors = ['#BDC3C7', '#E74C3C', '#F39C12', '#2ECC71']
 
-        plt.figure(figsize=(7.5, 4.8), dpi=200)
-        bars = plt.bar(labels, values, color=colors, width=0.45, edgecolor='#333333')
+        plt.figure(figsize=(8, 4.8), dpi=200)
+        bars = plt.bar(labels, values, color=colors, width=0.5, edgecolor='#333333')
 
         for bar, val in zip(bars, values):
-            plt.text(bar.get_x() + bar.get_width() / 2.0, val + 0.3, f'{val:.2f}', ha='center', va='bottom', fontsize=10, fontweight='bold')
+            plt.text(bar.get_x() + bar.get_width() / 2.0, val + max(values) * 0.02, f'{val:.2f}',
+                     ha='center', va='bottom', fontsize=10, fontweight='bold')
 
         plt.ylim(0, max(values) * 1.25)
-        plt.title('Variante 3: Contraejemplo de Falla del Voraz bajo Interferencia\nUtilidad Total Obtenida en Grafo Estrella', fontsize=11, fontweight='bold', pad=12)
-        plt.ylabel('Utilidad Neta del Sistema', fontsize=10)
+        plt.title(f'Variante 3 (competencia): voraz vs heurística vs óptimo\n{subtitle}',
+                  fontsize=11, fontweight='bold', pad=12)
+        plt.ylabel('Utilidad total del sistema', fontsize=10)
         plt.grid(axis='y', linestyle=':', alpha=0.6)
         plt.tight_layout()
 
@@ -272,3 +284,44 @@ class PlotGenerator:
         plt.close()
         return output_path
 
+    @classmethod
+    def plot_variant_time_vs_theory(
+        cls,
+        benchmark_data: Dict[str, Any],
+        title: str,
+        theory_label: str,
+        xlabel: str,
+        output_path: str
+    ) -> Dict[str, float]:
+        """
+        Grafica el tiempo medido de una variante contra c * T(n), con c ajustada por mínimos
+        cuadrados a través del origen (c = sum(x y) / sum(x^2), x = término teórico, y = tiempo).
+        Devuelve {'c': c, 'r2': R^2, 'path': ruta}.
+        """
+        cls._ensure_dir(os.path.dirname(output_path))
+
+        n_vals = np.array(benchmark_data["n_values"], dtype=float)
+        times = np.array(benchmark_data["mean_times_seconds"])
+        std_devs = np.array(benchmark_data["std_times_seconds"])
+        terms = np.array(benchmark_data["theoretical_terms"], dtype=float)
+
+        c_fit = float(np.sum(terms * times) / np.sum(terms ** 2))
+        fitted = c_fit * terms
+        ss_res = np.sum((times - fitted) ** 2)
+        ss_tot = np.sum((times - np.mean(times)) ** 2)
+        r_squared = float(1.0 - ss_res / ss_tot) if ss_tot > 0 else 1.0
+
+        plt.figure(figsize=(9, 5.5), dpi=200)
+        plt.errorbar(n_vals, times * 1000.0, yerr=std_devs * 1000.0, fmt='o', color='#1F77B4',
+                     ecolor='#AEC7E8', elinewidth=2, capsize=4, label='Tiempo medido (media)')
+        plt.plot(n_vals, fitted * 1000.0, '--', color='#D62728', linewidth=2,
+                 label=f'{theory_label} ajustada ($R^2 = {r_squared:.4f}$)')
+        plt.title(title, fontsize=12, fontweight='bold', pad=12)
+        plt.xlabel(xlabel, fontsize=10)
+        plt.ylabel('Tiempo de ejecución (ms)', fontsize=10)
+        plt.grid(True, linestyle=':', alpha=0.6)
+        plt.legend(frameon=True, facecolor='white', framealpha=0.9)
+        plt.tight_layout()
+        plt.savefig(output_path)
+        plt.close()
+        return {"c": c_fit, "r2": r_squared, "path": output_path}

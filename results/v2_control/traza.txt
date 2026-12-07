@@ -1,0 +1,74 @@
+==============================================================================
+ TRAZA DEL CASO DE CONTROL 'v2_control' (v2)
+==============================================================================
+ Archivo: data/casos/variantes/v2_control.json
+ Fecha:   2026-12-06T23:33:35
+ Tamaño de la entrada: N = 8, m = 16, k = 3, T = 5, B = 45, q = 0.2
+ Descripción: Control de la Variante 2 construido por el equipo: N = 8 nodos, m = 16, T = 5 rondas, k = 3, B = 45, falla con probabilidad q = 0.2 en cada ronda, semilla 7. B = 45 es múltiplo de T = 5 y de T(T+1)/2 = 15, así que no hay residuo de redondeo: uniforme B_t = 9 y concentrado B_t = (15, 12, 9, 6, 3). Cada nodo tiene presupuesto de ruido 8, de modo que los topes y el arrastre de lo no gastado se activan.
+------------------------------------------------------------------------------
+--- Política uniform: B_t = [9, 9, 9, 9, 9] ---
+Ronda 1: B_t = 9, arrastre entra = 0, disponible = 9
+    fallan [1, 3, 6]; disponibles [0, 2, 4, 5, 7]
+    A_t = [0, 2, 4], f(A_t) = 12; x = {0: 3, 2: 3, 4: 3}, U = 51.778783
+    gastado = 9, arrastre sale = 0
+Ronda 2: B_t = 9, arrastre entra = 0, disponible = 9
+    fallan [0, 2, 3, 6]; disponibles [1, 4, 5, 7]
+    A_t = [1, 4, 5], f(A_t) = 10; x = {1: 3, 4: 3, 5: 3}, U = 43.238698
+    gastado = 9, arrastre sale = 0
+Ronda 3: B_t = 9, arrastre entra = 0, disponible = 9
+    fallan [5]; disponibles [0, 1, 2, 3, 4, 6, 7]
+    A_t = [0, 2, 4], f(A_t) = 12; x = {0: 3, 2: 4, 4: 2}, U = 51.623330
+    gastado = 9, arrastre sale = 0
+Ronda 4: B_t = 9, arrastre entra = 0, disponible = 9
+    fallan [0, 1, 4]; disponibles [2, 3, 5, 6, 7]
+    A_t = [2, 5, 3], f(A_t) = 10; x = {2: 1, 3: 4, 5: 4}, U = 42.885684
+    gastado = 9, arrastre sale = 0
+Ronda 5: B_t = 9, arrastre entra = 0, disponible = 9
+    fallan [1, 2, 4]; disponibles [0, 3, 5, 6, 7]
+    A_t = [0, 3, 5], f(A_t) = 12; x = {0: 2, 3: 4, 5: 1}, U = 36.568124
+    gastado = 7, arrastre sale = 2
+Utilidad total uniform: 282.094619; gastado 43, no gastado 2, no programado 0
+
+--- Política front_loaded: B_t = [15, 12, 9, 6, 3] ---
+Ronda 1: B_t = 15, arrastre entra = 0, disponible = 15
+    fallan [1, 3, 6]; disponibles [0, 2, 4, 5, 7]
+    A_t = [0, 2, 4], f(A_t) = 12; x = {0: 5, 2: 6, 4: 4}, U = 67.205419
+    gastado = 15, arrastre sale = 0
+Ronda 2: B_t = 12, arrastre entra = 0, disponible = 12
+    fallan [0, 2, 3, 6]; disponibles [1, 4, 5, 7]
+    A_t = [1, 4, 5], f(A_t) = 10; x = {1: 4, 4: 3, 5: 5}, U = 52.087499
+    gastado = 12, arrastre sale = 0
+Ronda 3: B_t = 9, arrastre entra = 0, disponible = 9
+    fallan [5]; disponibles [0, 1, 2, 3, 4, 6, 7]
+    A_t = [0, 2, 4], f(A_t) = 12; x = {0: 3, 2: 2, 4: 1}, U = 39.641235
+    gastado = 6, arrastre sale = 3
+Ronda 4: B_t = 6, arrastre entra = 3, disponible = 9
+    fallan [0, 1, 2, 4]; disponibles [3, 5, 6, 7]
+    A_t = [3, 5, 7], f(A_t) = 11; x = {3: 3, 5: 3, 7: 3}, U = 43.135569
+    gastado = 9, arrastre sale = 0
+Ronda 5: B_t = 3, arrastre entra = 0, disponible = 3
+    fallan [0, 1, 2, 4, 5]; disponibles [3, 6, 7]
+    A_t = [3, 6, 7], f(A_t) = 11; x = {3: 1, 6: 1, 7: 1}, U = 23.259147
+    gastado = 3, arrastre sale = 0
+Utilidad total front_loaded: 281.328870; gastado 45, no gastado 0, no programado 0
+
+------------------------------------------------------------------------------
+ Tiempos (mediana, ms): repeticiones = 7
+   uniform: mediana = 0.0911 ms
+   front_loaded: mediana = 0.0902 ms
+------------------------------------------------------------------------------
+ Comprobaciones:
+   [CUMPLE] V2_uniform_cupo: en cada ronda |A_t| <= k (observado True, esperado True)
+   [CUMPLE] V2_uniform_disponibles: solo se eligen nodos que no fallaron (observado True, esperado True)
+   [CUMPLE] V2_uniform_gasto: en cada ronda sum x = gastado <= B_t + arrastre (observado True, esperado True)
+   [CUMPLE] V2_uniform_arrastre: lo no gastado de la ronda t entra a la ronda t+1 (observado True, esperado True)
+   [CUMPLE] V2_uniform_topes: ningún nodo gasta más que su presupuesto de ruido B_i (observado True, esperado True)
+   [CUMPLE] V2_uniform_cuadre: gastado + no gastado + no programado = B (observado 45, esperado 45)
+   [CUMPLE] V2_front_loaded_cupo: en cada ronda |A_t| <= k (observado True, esperado True)
+   [CUMPLE] V2_front_loaded_disponibles: solo se eligen nodos que no fallaron (observado True, esperado True)
+   [CUMPLE] V2_front_loaded_gasto: en cada ronda sum x = gastado <= B_t + arrastre (observado True, esperado True)
+   [CUMPLE] V2_front_loaded_arrastre: lo no gastado de la ronda t entra a la ronda t+1 (observado True, esperado True)
+   [CUMPLE] V2_front_loaded_topes: ningún nodo gasta más que su presupuesto de ruido B_i (observado True, esperado True)
+   [CUMPLE] V2_front_loaded_cuadre: gastado + no gastado + no programado = B (observado 45, esperado 45)
+ Resultado global: TODAS LAS COMPROBACIONES SE CUMPLEN
+==============================================================================

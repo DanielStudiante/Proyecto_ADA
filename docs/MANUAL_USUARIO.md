@@ -197,7 +197,7 @@ Ante un error de entrada **no se genera salida**; se imprime `ERROR EN EL CASO: 
 | **Topes** | Si $\sum_i c_i < B$, el reparto termina con $\sum x_i < B$ (no puede gastar más sin violar los topes). |
 | **Tamaño de la traza** | El algoritmo es rápido, pero la traza registra todos los candidatos en cada paso y crece como $O(N \cdot k + B \cdot k)$. Medido: con $N = 200$, $k = 20$, $B = 1000$ la salida ocupa ≈ 1.6 MB; con $N = 1000$, $k = 100$, $B = 10\,000$ el algoritmo tarda ≈ 28 ms pero `salida.json` ocupa ≈ 64 MB y `traza.txt` ≈ 24 MB. El flujo de casos está pensado para instancias del tamaño del caso G2; para medir escalabilidad se usa `scripts/run_all.py`. |
 | **Tiempos** | Son de la máquina donde se ejecuta, se miden sin traza y se reporta la mediana de `R` repeticiones; para casos pequeños (~15 nodos) son del orden de centésimas de milisegundo y varían entre ejecuciones. |
-| **Alcance** | `run_caso.py` ejecuta la solución base (Parte 2 seguida de Parte 1) para **una ronda**. Las variantes (costos, varias rondas con fallas, nodos relacionados) se ejecutan desde `scripts/run_all.py`. |
+| **Alcance** | `run_caso.py` ejecuta la solución base (Parte 2 seguida de Parte 1) para **una ronda**. Los casos de control de las variantes se ejecutan con `scripts/run_variante.py` (§8) y sus mediciones con `scripts/run_all.py`. |
 
 ---
 
@@ -209,3 +209,18 @@ python scripts/run_all.py
 ```
 
 Ejecuta las verificaciones de optimalidad y de la cota, los benchmarks en 6 tamaños crecientes, las tres variantes, y guarda las gráficas en `results/figures/`. Estas instancias son **sintéticas**, generadas con semilla fija; no corresponden al caso G2.
+
+---
+
+## 8. Casos de control de las variantes (segunda entrega)
+
+```bash
+python scripts/run_variante.py data/casos/variantes/v1_control.json --repeticiones 7
+python scripts/run_variante.py data/casos/variantes/v2_control.json --repeticiones 7
+python scripts/run_variante.py data/casos/variantes/v3_aditivo_control.json --repeticiones 7
+python scripts/run_variante.py data/casos/variantes/v3_competencia_control.json --repeticiones 7
+```
+
+Cada comando escribe `results/<caso>/salida.json` y `results/<caso>/traza.txt`, imprime cuántas comprobaciones se cumplen y termina con código 0 si todas se cumplen, 1 si alguna falla y 2 si el archivo es inválido (con un mensaje que indica el campo). Las opciones `--salida DIR` y `--repeticiones R` funcionan igual que en `run_caso.py`. El formato de estos archivos está en el Manual Técnico, §10.2. Los resultados esperados y su explicación están en `docs/INFORME_SEGUNDA_ENTREGA.md`.
+
+Límites: los casos de control calculan también el óptimo exacto por enumeración ($2^N$ en la V1; todas las asignaciones con $\sum x_i \le B$ en la V3), así que están pensados para instancias pequeñas como las entregadas. Para medir tiempos en tamaños grandes se usa `scripts/run_all.py`.
