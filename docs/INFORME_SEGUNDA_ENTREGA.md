@@ -245,14 +245,25 @@ Los tres archivos de prueba de la segunda entrega están en `data/casos/docente/
 | V3 aditivo ($B = 8$, $\gamma = 1$, topes 3) | Voraz sobre $w_i$: $U = 118$ | Programación dinámica: 118 (la enumeración tendría $4^{10}$ candidatas y se omite) |
 | V3 competencia ($B = 2$, $\gamma = 1$, topes 3) | Voraz por impacto neto $\{N10: 2\}$ con 16; heurística $\{N09: 2\}$ con 18 (gana la concentración) | Óptimo exhaustivo (66 asignaciones): $\{N09: 2\}$ con 18. El voraz miope de la Parte 1 da 11.5 |
 
-Dos observaciones. En la V2 concentrada, $\lfloor 15 \cdot 3/6 \rfloor = 7$, $\lfloor 15 \cdot 2/6 \rfloor = 5$ y $\lfloor 15 \cdot 1/6 \rfloor = 2$ suman 14: queda 1 unidad sin programar (decisión 1 de §5), que se reporta como `no_programado_por_redondeo`. En la primera ronda ninguna política gasta todo su $B_t$, porque los nodos elegidos llegan a sus topes, y lo sobrante pasa a la ronda 2 por el arrastre. En competencia se repite lo que muestra el control de la guía: el voraz por ganancia no llega al óptimo y la concentración en un nodo sí.
+Observaciones. En la V2 concentrada, $\lfloor 15 \cdot 3/6 \rfloor = 7$, $\lfloor 15 \cdot 2/6 \rfloor = 5$ y $\lfloor 15 \cdot 1/6 \rfloor = 2$ suman 14: queda 1 unidad sin programar (decisión 1 de §5), que se reporta como `no_programado_por_redondeo`. La guía fija el piso para la política uniforme ($\lfloor B/T \rfloor$), pero no dice cómo redondear la concentrada. Por eso se aplica el mismo piso a las dos, y abajo se muestra cuánto cambiaría el resultado con otras reglas razonables para el residuo:
+
+| Regla para la concentrada | $B_t$ | $U$ | Gasta |
+|---|---|---|---|
+| Piso, el residuo no se programa (la del código) | $(7, 5, 2)$ | 360 | 14 |
+| Residuo a la ronda 1 (igual a mayores restos con empates hacia el inicio) | $(8, 5, 2)$ | 372 | 15 |
+| Residuo a la última ronda (igual a piso acumulado, $B_t = \lfloor B C_t/S \rfloor - \lfloor B C_{t-1}/S \rfloor$, con $C_t = \sum_{s \le t} (T - s + 1)$) | $(7, 5, 3)$ | 388 | 15 |
+| *Uniforme, como referencia* | $(5, 5, 5)$ | *406* | 15 |
+
+Las dos filas alternativas se obtuvieron reemplazando solo la regla de $B_t$ en una copia de trabajo, con las mismas fallas fijadas; el código entregado usa la primera. Con cualquiera de las tres reglas la uniforme rinde más, como predice §2.3, así que la conclusión no depende de esta decisión; solo cambia el valor exacto de la concentrada. En el experimento de `run_all.py` ($B = 624$, $T = 12$) las tres reglas dan los mismos $B_t$, porque el residuo es cero.
+
+En la primera ronda ninguna política gasta todo su $B_t$, porque los nodos elegidos llegan a sus topes, y lo sobrante pasa a la ronda 2 por el arrastre. En competencia se repite lo que muestra el control de la guía: el voraz por ganancia no llega al óptimo y la concentración en un nodo sí.
 
 ## 5. Consistencia y Decisiones del Equipo
 
 - **Misma versión.** El informe, los manuales, el código y las evidencias (`results/`) corresponden al mismo commit. Los controles se regeneran con los comandos de la tabla inicial y `run_all.py` con `python scripts/run_all.py`.
 - **Solución base.** La primera entrega no cambió: `python scripts/run_caso.py data/casos/entrada_G2.json` sigue dando $A = [0, 3, 5, 8, 6]$, $f(A) = 28$ y $U = 124.741211$ con las 9 comprobaciones cumplidas.
 - **Decisiones donde la guía no precisa el detalle** (se pueden ajustar si la profesora indica otra cosa):
-  1. El residuo del redondeo $B - \sum_t B_t$ no se programa en ninguna ronda y se reporta en `unscheduled_budget`. En los experimentos se elige $B$ para que sea cero.
+  1. El residuo del redondeo $B - \sum_t B_t$ no se programa en ninguna ronda y se reporta en `unscheduled_budget`. Es el mismo piso que la guía da para la uniforme, aplicado también a la concentrada. En los experimentos se elige $B$ para que sea cero. En los datos de la profesora queda 1 unidad; §4 muestra que con otras reglas para el residuo la concentrada daría 372 o 388, siempre por debajo de la uniforme (406).
   2. La probabilidad de falla es la misma $q$ para todos los nodos. El código conserva la opción de $q_i$ por nodo si no se pasa $q$.
   3. En la V2, todos los nodos sortean su falla en todas las rondas, para que las dos políticas vean las mismas fallas con la misma semilla.
   4. Desempates: V1, el primer nodo en el orden de entrada; V3 competencia, el menor id (voraz) y el menor id y luego el menor $t$ (concentración). Ninguno se eligió para forzar los números del control: con cualquier desempate el voraz da $(2,0)$, porque en el control no hay empates.
