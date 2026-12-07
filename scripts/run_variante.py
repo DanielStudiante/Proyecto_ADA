@@ -216,12 +216,24 @@ def ejecutar_v2(caso: CasoVariante, rep: int):
     resultado, tiempos, traza, checks = {"politicas": {}}, {}, [], []
 
     fijas = caso.fallas_fijas   # formato docente: nodos caídos dados por ronda (no se sortean)
+    regla = p.get("regla")
+    B = p["B"] // 2 if regla == 3 else p["B"]   # regla 3: cada grupo corre con la mitad del presupuesto
+    mitad = (len(nodos) + 1) // 2
+    grupos = [nodos[:mitad], nodos[mitad:]] if regla == 3 else [nodos]
+
+    def simular(grupo, pol):
+        return MultiRoundSimulator.run_simulation(grupo, p["T"], p["k"], B, failure_prob=p["q"], policy=pol,
+                                                  seed=p["semilla"], fixed_failures=fijas,
+                                                  swap_rule=(regla == 1))
+
     for pol in p["politicas"]:
-        sim = MultiRoundSimulator.run_simulation(nodos, p["T"], p["k"], p["B"], failure_prob=p["q"],
-                                                 policy=pol, seed=p["semilla"], fixed_failures=fijas)
-        t_med, t_lista = medir_ms(lambda: MultiRoundSimulator.run_simulation(
-            nodos, p["T"], p["k"], p["B"], failure_prob=p["q"], policy=pol, seed=p["semilla"],
-            fixed_failures=fijas), rep)
+        corridas = []
+        for grupo in grupos:
+            sim = simular(grupo, pol)
+            corridas.append((sim.cumulative_utility_per_round[-1] if sim.cumulative_utility_per_round else 0.0, sim))
+        elegido = max(range(len(corridas)), key=lambda g: (corridas[g][0], -g))
+        sim = corridas[elegido][1]
+        t_med, t_lista = medir_ms(lambda: [simular(g, pol) for g in grupos], rep)
         tiempos[pol] = {"mediana_ms": t_med, "mediciones_ms": t_lista}
 
         rondas, consumo = [], {i: 0 for i in topes}
@@ -245,7 +257,7 @@ def ejecutar_v2(caso: CasoVariante, rep: int):
                 "U_reparto": st.round_budget_utility, "gastado": st.spent_budget, "arrastre_sale": st.carry_out,
             })
         ok_topes = all(consumo[i] <= topes[i] for i in topes)
-        cuadre = sim.total_spent + sim.unspent_budget + sim.unscheduled_budget
+        cuadre = sim.total_spent + sim.unspent_budget + sim.unscheduled_budget + (p["B"] - B)
         check(checks, f"V2_{pol}_cupo", "en cada ronda |A_t| <= k", ok_k, True, ok_k)
         check(checks, f"V2_{pol}_disponibles", "solo se eligen nodos que no fallaron", ok_disp, True, ok_disp)
         check(checks, f"V2_{pol}_gasto", "en cada ronda sum x = gastado <= B_t + arrastre", ok_gasto, True, ok_gasto)
@@ -266,6 +278,13 @@ def ejecutar_v2(caso: CasoVariante, rep: int):
             "consumo_por_nodo": por_nodo(caso, consumo),
             "rondas": rondas,
         }
+        if regla == 1:
+            for r, n in zip(rondas, sim.swaps_per_round):
+                r["intercambios"] = n
+        if regla == 3:
+            resultado["politicas"][pol]["grupos"] = [
+                {"nodos": nombres(caso, [n.node_id for n in g]), "utilidad": u} for g, (u, _) in zip(grupos, corridas)]
+            resultado["politicas"][pol]["grupo_devuelto"] = elegido + 1
         traza.append(f"--- Política {pol}: B_t = {sim.round_budgets} ---")
         for r in rondas:
             traza.append(f"Ronda {r['ronda']}: B_t = {r['B_t']}, arrastre entra = {r['arrastre_entra']}, "
@@ -282,8 +301,13 @@ def ejecutar_v2(caso: CasoVariante, rep: int):
                      f"no programado {sim.unscheduled_budget}")
         traza.append("")
 
+    if regla == 2:   # regla 2: los dos planes siguen hasta el final y se devuelve el de mayor utilidad
+        pols = resultado["politicas"]
+        resultado["plan_devuelto"] = max(pols, key=lambda q: pols[q]["utilidad_total"])
     m = max((max(n.coverage_elements) for n in nodos if n.coverage_elements), default=-1) + 1
     tam = {"N": len(nodos), "m": m, "k": p["k"], "T": p["T"], "B": p["B"]}
+    if regla:
+        tam["regla"] = regla
     if fijas is not None:
         tam["fallas"] = "fijadas por ronda"
     else:
@@ -512,6 +536,15 @@ def resumen_consola(caso: CasoVariante, r: dict) -> list:
                               f"U_t = {rd['U_reparto']:g}; ronda = {rd['f_A'] + rd['U_reparto']:g}")
             lineas.append(f"   Utilidad total = sum(f(A_t) + U_t) = {d['utilidad_total']:g}; gastado = {d['gastado_total']}, "
                           f"no gastado = {d['no_gastado_al_final']}, no programado = {d['no_programado_por_redondeo']}")
+            if "intercambios" in d["rondas"][0]:
+                lineas.append(f"   Regla 1: intercambios aceptados por ronda = {[rd['intercambios'] for rd in d['rondas']]}")
+            if "grupos" in d:
+                lineas.append("   Regla 3: " + ", ".join(f"grupo {g + 1} ({len(x['nodos'])} nodos) = {x['utilidad']:g}"
+                                                       for g, x in enumerate(d["grupos"]))
+                              + f" -> se devuelve el grupo {d['grupo_devuelto']} (el que se muestra arriba)")
+        if "plan_devuelto" in r:
+            lineas.append(f"Regla 2: se devuelve el plan {POLITICAS_TXT[r['plan_devuelto']]} "
+                          f"con utilidad {r['politicas'][r['plan_devuelto']]['utilidad_total']:g}")
         return lineas
     if v == "v3_aditivo":
         lineas = [f"Voraz de la Parte 1 sobre w_i: x = {texto_asignacion(r['asignacion'])}, U = {r['utilidad']:g}",
@@ -569,6 +602,7 @@ def main() -> int:
     parser.add_argument("archivo", help="Ruta del archivo JSON del caso de control")
     parser.add_argument("--salida", help="Carpeta de salida (por defecto results/<caso>/)")
     parser.add_argument("--repeticiones", type=int, default=5, help="Repeticiones para medir el tiempo (defecto 5)")
+    parser.add_argument("--regla", type=int, choices=(1, 2, 3), help="Regla de la sustentación (variante 2)")
     args = parser.parse_args()
     if args.repeticiones < 1:
         print("ERROR: --repeticiones debe ser >= 1")
@@ -579,6 +613,13 @@ def main() -> int:
     except ErrorCaso as e:
         print(f"ERROR EN EL CASO: {e}")
         return 2
+
+    if args.regla:
+        if any(c.variante != "v2" for c in casos):
+            print("ERROR: --regla solo se aplica a la variante 2 (rondas con fallas).")
+            return 2
+        for c in casos:
+            c.parametros["regla"] = args.regla
 
     # Un archivo del formato docente puede traer varios casos (V3: aditivo y competencia).
     todas_global = True

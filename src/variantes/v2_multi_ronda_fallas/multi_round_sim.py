@@ -47,6 +47,7 @@ class MultiRoundSimulationResult:
     total_spent: int = 0            # sum de lo gastado en todas las rondas
     unspent_budget: int = 0         # arrastre que queda al final de la ronda T
     unscheduled_budget: int = 0     # B - sum_t B_t (residuo del redondeo hacia abajo)
+    swaps_per_round: List[int] = field(default_factory=list)  # regla 1: intercambios aceptados por ronda
 
 
 class MultiRoundSimulator:
@@ -79,6 +80,41 @@ class MultiRoundSimulator:
         else:
             raise ValueError(f"Política desconocida: {policy}")
 
+    @staticmethod
+    def _round_value(selected: List[FederatedNode], budget: int) -> float:
+        """Utilidad de la ronda para una selección: f(A) + U del reparto con los topes de cada nodo."""
+        mask = 0
+        for n in selected:
+            mask |= n.coverage_mask
+        caps = {n.node_id: n.remaining_noise_budget for n in selected}
+        return mask.bit_count() + GreedyBudgetAllocator.allocate(selected, budget, caps=caps).total_utility
+
+    @classmethod
+    def _swap_search(cls, available: List[FederatedNode], selected_ids: List[int], budget: int):
+        """
+        Regla 1: se cambia un nodo elegido por otro que no falló; si la utilidad de la ronda sube,
+        se acepta el cambio. Se repite hasta que ningún cambio mejore.
+        """
+        chosen = set(selected_ids)
+        pick = lambda ids: [n for n in available if n.node_id in ids]
+        value = cls._round_value(pick(chosen), budget)
+        swaps = 0
+        improved = True
+        while improved:
+            improved = False
+            for out in [n.node_id for n in available if n.node_id in chosen]:
+                for node in available:
+                    if node.node_id in chosen:
+                        continue
+                    trial = (chosen - {out}) | {node.node_id}
+                    v = cls._round_value(pick(trial), budget)
+                    if v > value + 1e-9:
+                        chosen, value, swaps, improved = trial, v, swaps + 1, True
+                        break
+                if improved:
+                    break
+        return [n.node_id for n in available if n.node_id in chosen], swaps
+
     @classmethod
     def run_simulation(
         cls,
@@ -89,7 +125,8 @@ class MultiRoundSimulator:
         failure_prob: Optional[float] = None,
         policy: str = "uniform",
         seed: int = 42,
-        fixed_failures: Optional[List[Set[int]]] = None
+        fixed_failures: Optional[List[Set[int]]] = None,
+        swap_rule: bool = False
     ) -> MultiRoundSimulationResult:
         """
         Ejecuta la simulación de T rondas bajo la política de gasto especificada.
@@ -105,6 +142,7 @@ class MultiRoundSimulator:
         :param fixed_failures: Si se da, lista de T conjuntos: en la ronda t fallan exactamente los
                                nodos de fixed_failures[t-1] (más los que agotaron su presupuesto)
                                y se ignoran failure_prob y seed.
+        :param swap_rule: Regla 1, después del voraz se prueban intercambios de nodos.
         :return: MultiRoundSimulationResult.
         """
         if failure_prob is not None and not (0.0 <= failure_prob <= 1.0):
@@ -127,6 +165,7 @@ class MultiRoundSimulator:
         total_participations = 0
         carry = 0          # presupuesto no gastado que pasa a la ronda siguiente
         total_spent = 0
+        swaps_per_round: List[int] = []
 
         for r in range(total_rounds):
             scheduled = round_budgets[r]
@@ -166,12 +205,23 @@ class MultiRoundSimulator:
                 cum_util_history.append(cumulative_utility)
                 round_util_history.append(0.0)
                 round_cov_history.append(0)
+                swaps_per_round.append(0)
                 continue
 
             # 2. Selección voraz submodular de k nodos sobre los disponibles: O(N * k * tau)
             k_effective = min(k, len(available_nodes))
             selection_res = SubmodularGreedySelector.select_participants(available_nodes, k_effective)
             selected_ids = selection_res.selected_node_ids
+            coverage = selection_res.total_coverage_utility
+            swaps = 0
+            if swap_rule:
+                selected_ids, swaps = cls._swap_search(available_nodes, selected_ids, available_budget)
+                mask = 0
+                for n in available_nodes:
+                    if n.node_id in selected_ids:
+                        mask |= n.coverage_mask
+                coverage = mask.bit_count()
+            swaps_per_round.append(swaps)
             selected_node_objs = [n for n in available_nodes if n.node_id in selected_ids]
 
             # 3. Reparto óptimo del presupuesto disponible entre los seleccionados: O(k + B_t log k).
@@ -190,17 +240,17 @@ class MultiRoundSimulator:
             total_spent += spent
 
             # La utilidad de la ronda combina representatividad de datos y precisión del modelo
-            r_utility = float(selection_res.total_coverage_utility) + allocation_res.total_utility
+            r_utility = float(coverage) + allocation_res.total_utility
             cumulative_utility += r_utility
 
             total_participations += len(selected_ids)
             cum_util_history.append(cumulative_utility)
             round_util_history.append(r_utility)
-            round_cov_history.append(selection_res.total_coverage_utility)
+            round_cov_history.append(coverage)
 
             state.selected_nodes = selected_ids
             state.budget_allocations = allocation_res.allocations
-            state.round_coverage_utility = float(selection_res.total_coverage_utility)
+            state.round_coverage_utility = float(coverage)
             state.round_budget_utility = allocation_res.total_utility
             state.spent_budget = spent
             state.carry_out = carry
@@ -220,5 +270,6 @@ class MultiRoundSimulator:
             round_budgets=round_budgets,
             total_spent=total_spent,
             unspent_budget=carry,
-            unscheduled_budget=total_budget - sum(round_budgets)
+            unscheduled_budget=total_budget - sum(round_budgets),
+            swaps_per_round=swaps_per_round
         )
