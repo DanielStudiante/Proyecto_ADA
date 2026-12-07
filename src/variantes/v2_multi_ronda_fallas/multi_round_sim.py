@@ -5,7 +5,9 @@ Proyecto Semestral 2026-B - Subproyecto 2
 Modela la dinámica temporal del sistema de Aprendizaje Federado a lo largo de T rondas:
 1. Fallas estocásticas independientes: en cada ronda cada nodo falla con probabilidad q
    (la misma para todos, como pide la guía de la segunda entrega). Si no se indica q, cada
-   nodo usa su propia probabilidad q_i (atributo failure_probability).
+   nodo usa su propia probabilidad q_i (atributo failure_probability). También se pueden
+   dar las fallas fijadas ronda por ronda (fixed_failures), como en los datos de prueba
+   de la profesora; en ese caso no se sortea nada.
 2. Presupuesto acumulativo de ruido por nodo: en cada ronda el nodo i no puede recibir
    más que su presupuesto restante (se pasa como tope al reparto voraz), de modo que
    a lo largo de las T rondas nunca gasta más que B_i^total.
@@ -86,7 +88,8 @@ class MultiRoundSimulator:
         total_budget: int,
         failure_prob: Optional[float] = None,
         policy: str = "uniform",
-        seed: int = 42
+        seed: int = 42,
+        fixed_failures: Optional[List[Set[int]]] = None
     ) -> MultiRoundSimulationResult:
         """
         Ejecuta la simulación de T rondas bajo la política de gasto especificada.
@@ -99,10 +102,15 @@ class MultiRoundSimulator:
                              cada nodo usa su propia q_i = node.failure_probability.
         :param policy: 'uniform' o 'front_loaded'.
         :param seed: Semilla aleatoria para reproducibilidad.
+        :param fixed_failures: Si se da, lista de T conjuntos: en la ronda t fallan exactamente los
+                               nodos de fixed_failures[t-1] (más los que agotaron su presupuesto)
+                               y se ignoran failure_prob y seed.
         :return: MultiRoundSimulationResult.
         """
         if failure_prob is not None and not (0.0 <= failure_prob <= 1.0):
             raise ValueError("La probabilidad de falla q debe estar en [0, 1].")
+        if fixed_failures is not None and len(fixed_failures) != total_rounds:
+            raise ValueError("fixed_failures debe tener un conjunto de nodos caídos por cada ronda.")
         rng = random.Random(seed)
 
         # Reiniciar presupuesto consumido de los nodos
@@ -125,15 +133,18 @@ class MultiRoundSimulator:
             available_budget = scheduled + carry
             failed_in_round: Set[int] = set()
 
-            # 1. Fallas independientes Bernoulli(q) (o Bernoulli(q_i)): O(N).
+            # 1. Fallas independientes Bernoulli(q) (o Bernoulli(q_i)), o fijadas: O(N).
             #    Se sortea para todos los nodos en todas las rondas, así las dos políticas
             #    ven exactamente las mismas fallas con la misma semilla.
             available_nodes: List[FederatedNode] = []
             for node in nodes:
-                q = node.failure_probability if failure_prob is None else failure_prob
-                # El nodo falla si el sorteo uniforme es menor que q
-                # o si ya no le queda presupuesto de ruido acumulado
-                if rng.random() < q or node.remaining_noise_budget <= 0:
+                if fixed_failures is not None:
+                    cae = node.node_id in fixed_failures[r]
+                else:
+                    q = node.failure_probability if failure_prob is None else failure_prob
+                    cae = rng.random() < q  # el nodo falla si el sorteo uniforme es menor que q
+                # También queda fuera si ya no le queda presupuesto de ruido acumulado
+                if cae or node.remaining_noise_budget <= 0:
                     failed_in_round.add(node.node_id)
                 else:
                     available_nodes.append(node)

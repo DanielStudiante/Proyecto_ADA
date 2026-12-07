@@ -1,0 +1,118 @@
+{
+  "caso": "docente_variante_1",
+  "variante": "v1",
+  "descripcion": "Datos de prueba de la profesora (G2, variante 1).",
+  "archivo": "data/casos/docente/g2/variante_1.json",
+  "fecha": "2026-12-06T23:59:58",
+  "tamano_entrada": {
+    "N": 10,
+    "m": 12,
+    "L": 12.0
+  },
+  "parametros": {
+    "L": 12.0
+  },
+  "resultado": {
+    "seleccion": [
+      "N01",
+      "N08",
+      "N05",
+      "N02"
+    ],
+    "utilidad": 12,
+    "costo": 12.0,
+    "estrategia": "density_greedy",
+    "voraz_densidad": {
+      "seleccion_en_orden": [
+        "N01",
+        "N08",
+        "N05",
+        "N02"
+      ],
+      "utilidad": 12,
+      "costo": 12.0
+    },
+    "mejor_nodo_individual": {
+      "id": "N05",
+      "utilidad": 4
+    },
+    "optimo_exacto": {
+      "seleccion": [
+        "N01",
+        "N02",
+        "N05",
+        "N08"
+      ],
+      "utilidad": 12,
+      "subconjuntos_factibles": 216
+    },
+    "razon_vs_optimo": 1.0,
+    "cota_garantizada": 0.31606027941427883,
+    "evaluaciones": 40,
+    "evaluaciones_cota_superior": 65
+  },
+  "tiempos_ms": {
+    "repeticiones": 7,
+    "mediana_ms": 0.007299997378140688,
+    "mediciones_ms": [
+      0.013699987903237343,
+      0.009699957445263863,
+      0.007599999662488699,
+      0.007299997378140688,
+      0.007100054062902927,
+      0.006999995093792677,
+      0.00689999433234334
+    ]
+  },
+  "comprobaciones": [
+    {
+      "nombre": "V1_factible",
+      "descripcion": "costo total de la selección <= L",
+      "observado": 12.0,
+      "esperado": "<= 12.0",
+      "cumple": true
+    },
+    {
+      "nombre": "V1_sin_repetidos",
+      "descripcion": "la selección no repite nodos",
+      "observado": 4,
+      "esperado": 4,
+      "cumple": true
+    },
+    {
+      "nombre": "V1_utilidad",
+      "descripcion": "f(A) recalculada desde la entrada = f(A) reportada",
+      "observado": 12,
+      "esperado": 12,
+      "cumple": true
+    },
+    {
+      "nombre": "V1_mejor_de_dos",
+      "descripcion": "f(A) = max(f(voraz por densidad), f(mejor nodo individual))",
+      "observado": 12,
+      "esperado": 12,
+      "cumple": true
+    },
+    {
+      "nombre": "V1_cota",
+      "descripcion": "f(A) >= 1/2 (1 - 1/e) * OPT (Khuller, Moss y Naor 1999)",
+      "observado": 1.0,
+      "esperado": ">= 0.316060",
+      "cumple": true
+    }
+  ],
+  "todas_cumplen": true,
+  "formato": "docente",
+  "nodos": [
+    "N01",
+    "N02",
+    "N03",
+    "N04",
+    "N05",
+    "N06",
+    "N07",
+    "N08",
+    "N09",
+    "N10"
+  ]
+}

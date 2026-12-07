@@ -13,6 +13,7 @@ ADA/
 │   └── casos/                       # Casos de entrada en JSON
 │       ├── entrada_G2.json          # Caso G2 de 15 nodos (k = 5, B = 30, con topes)
 │       ├── ejemplo_15_nodos.json    # Ejemplo sintético adicional para probar el flujo
+│       ├── docente/g2/              # Datos de prueba de la profesora (variante_1, 2 y 3), sin cambios
 │       └── variantes/               # Casos de control de la segunda entrega
 │           ├── v1_control.json
 │           ├── v2_control.json
@@ -67,7 +68,7 @@ ADA/
 │       └── variant3_competitive_time_vs_theory.png
 ├── scripts/
 │   ├── run_caso.py                  # Ejecuta UN caso JSON (p. ej. entrada_G2) con traza y verificación
-│   ├── run_variante.py              # Ejecuta UN caso de control de una variante con traza y comprobaciones
+│   ├── run_variante.py              # Ejecuta los casos de un archivo de variante (equipo o docente) con traza
 │   └── run_all.py                   # Experimentos sintéticos: validaciones, benchmarks, variantes y gráficas
 ├── requirements.txt                 # Dependencias de las gráficas (numpy, matplotlib)
 └── README.md                        # Esta guía
@@ -121,6 +122,15 @@ Variante 3, caso de competencia (control de la guía: voraz $(2,0)$ con 7, ópti
 python scripts/run_variante.py data/casos/variantes/v3_competencia_control.json --repeticiones 7
 ```
 Los resultados, la deducción de $T(n)$, las garantías y las mediciones de cada variante están en el [Informe de la Segunda Entrega](docs/INFORME_SEGUNDA_ENTREGA.md).
+
+### Ejecutar los Datos de Prueba de la Profesora (G2)
+`run_variante.py` lee también el formato de los datos de prueba de la segunda entrega, copiados sin cambios en `data/casos/docente/g2/` (fallas fijadas por ronda, $h$ por tabla y topes por nodo; la salida usa los ids del archivo, `N01`, ...):
+```bash
+python scripts/run_variante.py data/casos/docente/g2/variante_1.json --repeticiones 7
+python scripts/run_variante.py data/casos/docente/g2/variante_2.json --repeticiones 7
+python scripts/run_variante.py data/casos/docente/g2/variante_3.json --repeticiones 7
+```
+El archivo de la variante 3 trae dos casos (aditivo y competencia) y escribe `results/docente_variante_3_aditivo/` y `results/docente_variante_3_competencia/`. La interpretación de cada campo está en el [Manual Técnico](docs/MANUAL_TECNICO.md), §10.6.
 
 ### Ejecutar Suite Completa de Experimentos Sintéticos (Validación, Benchmarks y Gráficas)
 Para ejecutar la verificación de optimalidad, la prueba de la cota $(1 - 1/e)$, los benchmarks de tiempo de la Parte 1 y la Parte 2 en 6 tamaños, las 3 variantes con sus validaciones y su medición contra $T(n)$ en al menos 5 tamaños, y generar las gráficas (tarda alrededor de 20 s):

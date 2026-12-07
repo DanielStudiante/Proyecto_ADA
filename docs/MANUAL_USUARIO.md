@@ -223,4 +223,14 @@ python scripts/run_variante.py data/casos/variantes/v3_competencia_control.json 
 
 Cada comando escribe `results/<caso>/salida.json` y `results/<caso>/traza.txt`, imprime cuántas comprobaciones se cumplen y termina con código 0 si todas se cumplen, 1 si alguna falla y 2 si el archivo es inválido (con un mensaje que indica el campo). Las opciones `--salida DIR` y `--repeticiones R` funcionan igual que en `run_caso.py`. El formato de estos archivos está en el Manual Técnico, §10.2. Los resultados esperados y su explicación están en `docs/INFORME_SEGUNDA_ENTREGA.md`.
 
-Límites: los casos de control calculan también el óptimo exacto por enumeración ($2^N$ en la V1; todas las asignaciones con $\sum x_i \le B$ en la V3), así que están pensados para instancias pequeñas como las entregadas. Para medir tiempos en tamaños grandes se usa `scripts/run_all.py`.
+Datos de prueba de la profesora (G2), en su formato original:
+
+```bash
+python scripts/run_variante.py data/casos/docente/g2/variante_1.json
+python scripts/run_variante.py data/casos/docente/g2/variante_2.json
+python scripts/run_variante.py data/casos/docente/g2/variante_3.json
+```
+
+En estos archivos las fallas de la V2 vienen fijadas por ronda (no se sortean), la $h$ del aditivo es una tabla y cada nodo de la V3 tiene un tope `presupuesto_total_nodo`. La salida usa los ids del archivo (`N01`, ...). El de la variante 3 genera dos carpetas: `results/docente_variante_3_aditivo/` y `results/docente_variante_3_competencia/`. Cómo se lee cada campo: Manual Técnico, §10.6.
+
+Límites: los casos de control calculan también el óptimo exacto por enumeración ($2^N$ en la V1; todas las asignaciones con $\sum x_i \le B$ en la V3) cuando hay a lo más 100 000 candidatas; en el aditivo, si hay más, la referencia exacta es la programación dinámica. Están pensados para instancias pequeñas como las entregadas. Para medir tiempos en tamaños grandes se usa `scripts/run_all.py`.

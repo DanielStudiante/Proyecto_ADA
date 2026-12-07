@@ -32,11 +32,25 @@ Esquema aceptado:
     }
   ]
 }
+
+Formato de los datos de prueba de la profesora (leer_casos_variante lo detecta solo):
+  - V1: parametros.variante = "costos_participacion", presupuesto_participacion_W,
+        nodos[{id, costo_participacion, cubre}].
+  - V2: parametros.variante = "rondas_con_fallas", numero_rondas, cupo_participantes_por_ronda_k,
+        presupuesto_ruido_B; fallas = {"modo": "fijadas", "por_ronda": [[ids caídos], ...]}
+        (o {"q": ..., "semilla": ...} para sortearlas); nodos[{id, presupuesto_total_nodo,
+        utilidad: [u(0), u(1), ...], cubre}].
+  - V3: objetos "aditivo" y/o "competencia", cada uno con parametros.presupuesto_ruido_B,
+        parametros.gamma, grafo [{u, v}], nodos[{id, presupuesto_total_nodo, utilidad}] y,
+        en el aditivo, h = [h(0), h(1), ...].
+  Los ids y los elementos de "cubre" pueden ser textos ("N01", "e1"): se numeran en el orden
+  del archivo y los ids originales se conservan en CasoVariante.etiquetas para la salida.
+  presupuesto_total_nodo se aplica como tope por nodo (en V2, a lo largo de todas las rondas).
 """
 
 import json
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 from src.core.lector_caso import ErrorCaso, _es_entero, _es_numero
 from src.core.models import (
@@ -63,6 +77,17 @@ class CasoVariante:
     esperado: Dict[str, Any] = field(default_factory=dict)
     archivo: str = ""
     datos_originales: Dict[str, Any] = field(default_factory=dict)
+    formato: str = "equipo"                      # 'equipo' o 'docente'
+    etiquetas: List[str] = field(default_factory=list)   # id interno -> id original del archivo
+    topes: Optional[Dict[int, int]] = None       # V3: x_i <= tope_i
+    h_tabla: Optional[List[float]] = None        # V3 aditivo: h dada por tabla
+    fallas_fijas: Optional[List[Set[int]]] = None  # V2: nodos caídos en cada ronda
+
+    def etiqueta(self, node_id: int) -> str:
+        """Id del nodo tal como aparece en el archivo de entrada."""
+        if self.etiquetas and 0 <= node_id < len(self.etiquetas):
+            return self.etiquetas[node_id]
+        return str(node_id)
 
 
 def leer_caso_variante(ruta: str) -> CasoVariante:
@@ -245,3 +270,225 @@ def construir_caso_variante(datos: Any) -> CasoVariante:
         esperado=esperado,
         datos_originales=datos,
     )
+
+
+# ---------------------------------------------------------------------------
+# Formato de los datos de prueba de la profesora
+# ---------------------------------------------------------------------------
+VARIANTES_DOCENTE = {"costos_participacion": "v1", "rondas_con_fallas": "v2"}
+
+
+def es_formato_docente(datos: Any) -> bool:
+    """True si el JSON tiene la forma de los datos de prueba de la profesora."""
+    if not isinstance(datos, dict) or "variante" in datos:
+        return False
+    if "aditivo" in datos or "competencia" in datos:
+        return True
+    params = datos.get("parametros")
+    return isinstance(params, dict) and params.get("variante") in VARIANTES_DOCENTE
+
+
+def leer_casos_variante(ruta: str) -> List[CasoVariante]:
+    """
+    Lee un archivo de caso en cualquiera de los dos formatos y devuelve la lista de casos.
+    El formato del equipo da un solo caso; el de la profesora da uno, o dos en la variante 3
+    (aditivo y competencia).
+    """
+    try:
+        with open(ruta, "r", encoding="utf-8") as f:
+            datos = json.load(f)
+    except FileNotFoundError:
+        raise ErrorCaso(f"No existe el archivo de caso: {ruta}")
+    except json.JSONDecodeError as e:
+        raise ErrorCaso(f"El archivo no es un JSON válido (línea {e.lineno}, columna {e.colno}): {e.msg}")
+    casos = construir_casos_docente(datos) if es_formato_docente(datos) else [construir_caso_variante(datos)]
+    for caso in casos:
+        caso.archivo = ruta
+    return casos
+
+
+def _ids_docente(nodos_json: Any, ref: str) -> Tuple[List[str], Dict[Any, int]]:
+    if not isinstance(nodos_json, list) or not nodos_json:
+        raise ErrorCaso(f"{ref}: 'nodos' debe ser una lista no vacía.")
+    etiquetas: List[str] = []
+    indice: Dict[Any, int] = {}
+    for pos, nj in enumerate(nodos_json):
+        if not isinstance(nj, dict) or "id" not in nj:
+            raise ErrorCaso(f"{ref}: nodos[{pos}] debe ser un objeto con 'id'.")
+        nid = nj["id"]
+        if not isinstance(nid, (str, int)) or isinstance(nid, bool):
+            raise ErrorCaso(f"{ref}: nodos[{pos}]: 'id' debe ser texto o entero; se recibió {nid!r}.")
+        if nid in indice:
+            raise ErrorCaso(f"{ref}: el id {nid!r} está repetido.")
+        indice[nid] = pos
+        etiquetas.append(str(nid))
+    return etiquetas, indice
+
+
+def _numero_nodos(params: Dict[str, Any], n: int, ref: str) -> None:
+    if "numero_nodos" in params and params["numero_nodos"] != n:
+        raise ErrorCaso(f"{ref}: 'numero_nodos' = {params['numero_nodos']} no coincide con los {n} nodos.")
+
+
+def _cobertura_docente(nj: Dict[str, Any], elementos: Dict[Any, int], ref: str) -> Tuple[int, Set[int]]:
+    cubre = nj.get("cubre")
+    if not isinstance(cubre, list) or not all(isinstance(e, (str, int)) and not isinstance(e, bool) for e in cubre):
+        raise ErrorCaso(f"{ref}: 'cubre' debe ser una lista de elementos (texto o entero).")
+    conjunto: Set[int] = set()
+    for e in cubre:
+        conjunto.add(elementos.setdefault(e, len(elementos)))
+    mascara = 0
+    for e in conjunto:
+        mascara |= 1 << e
+    return mascara, conjunto
+
+
+def _parametro(params: Dict[str, Any], clave: str, ref: str, minimo: float = 0, entero: bool = True):
+    if clave not in params:
+        raise ErrorCaso(f"{ref}: falta el parámetro '{clave}'.")
+    v = params[clave]
+    ok = _es_entero(v) if entero else _es_numero(v)
+    if not ok or v < minimo:
+        tipo = "un entero" if entero else "un número"
+        raise ErrorCaso(f"{ref}: '{clave}' debe ser {tipo} >= {minimo}; se recibió {v!r}.")
+    return v
+
+
+def construir_casos_docente(datos: Dict[str, Any]) -> List[CasoVariante]:
+    """Convierte el formato de los datos de prueba de la profesora a CasoVariante."""
+    nombre = str(datos.get("caso", "caso")).strip() or "caso"
+    if "aditivo" in datos or "competencia" in datos:
+        casos = []
+        for parte, variante in (("aditivo", "v3_aditivo"), ("competencia", "v3_competencia")):
+            if parte in datos:
+                casos.append(_construir_v3_docente(datos[parte], f"docente_{nombre}_{parte}", variante, datos))
+        return casos
+    variante = VARIANTES_DOCENTE[datos["parametros"]["variante"]]
+    if variante == "v1":
+        return [_construir_v1_docente(datos, f"docente_{nombre}")]
+    return [_construir_v2_docente(datos, f"docente_{nombre}")]
+
+
+def _construir_v1_docente(datos: Dict[str, Any], nombre: str) -> CasoVariante:
+    ref = nombre
+    params = datos["parametros"]
+    etiquetas, _ = _ids_docente(datos.get("nodos"), ref)
+    _numero_nodos(params, len(etiquetas), ref)
+    W = _parametro(params, "presupuesto_participacion_W", ref, minimo=0, entero=False)
+    if W <= 0:
+        raise ErrorCaso(f"{ref}: 'presupuesto_participacion_W' debe ser > 0.")
+    elementos: Dict[Any, int] = {}
+    nodos = []
+    for i, nj in enumerate(datos["nodos"]):
+        r = f"{ref}: nodo {etiquetas[i]}"
+        mascara, conjunto = _cobertura_docente(nj, elementos, r)
+        costo = nj.get("costo_participacion")
+        if not _es_numero(costo) or costo <= 0:
+            raise ErrorCaso(f"{r}: 'costo_participacion' debe ser un número > 0; se recibió {costo!r}.")
+        nodo = FederatedNode(i, ConcaveUtilityFunction(), mascara, coverage_elements=conjunto)
+        nodo.participation_cost = float(costo)
+        nodos.append(nodo)
+    return CasoVariante(nombre=nombre, variante="v1", descripcion="Datos de prueba de la profesora (G2, variante 1).",
+                        parametros={"L": float(W)}, nodos=nodos, datos_originales=datos,
+                        formato="docente", etiquetas=etiquetas)
+
+
+def _construir_v2_docente(datos: Dict[str, Any], nombre: str) -> CasoVariante:
+    ref = nombre
+    params = datos["parametros"]
+    etiquetas, indice = _ids_docente(datos.get("nodos"), ref)
+    n = len(etiquetas)
+    _numero_nodos(params, n, ref)
+    T = _parametro(params, "numero_rondas", ref, minimo=1)
+    k = _parametro(params, "cupo_participantes_por_ronda_k", ref, minimo=1)
+    if k > n:
+        raise ErrorCaso(f"{ref}: el cupo k = {k} supera el número de nodos N = {n}.")
+    B = _parametro(params, "presupuesto_ruido_B", ref, minimo=0)
+
+    fallas = datos.get("fallas")
+    if not isinstance(fallas, dict):
+        raise ErrorCaso(f"{ref}: falta el objeto 'fallas'.")
+    fallas_fijas, q, semilla = None, None, None
+    if fallas.get("modo") == "fijadas":
+        por_ronda = fallas.get("por_ronda")
+        if not isinstance(por_ronda, list) or len(por_ronda) != T:
+            raise ErrorCaso(f"{ref}: 'fallas.por_ronda' debe tener una lista de nodos caídos por cada una de las {T} rondas.")
+        fallas_fijas = []
+        for t, caidos in enumerate(por_ronda, start=1):
+            if not isinstance(caidos, list):
+                raise ErrorCaso(f"{ref}: 'fallas.por_ronda[{t - 1}]' debe ser una lista de ids.")
+            desconocidos = [c for c in caidos if c not in indice]
+            if desconocidos:
+                raise ErrorCaso(f"{ref}: en la ronda {t} fallan ids que no existen: {desconocidos}.")
+            fallas_fijas.append({indice[c] for c in caidos})
+    else:
+        q = fallas.get("q")
+        if not _es_numero(q) or not (0 <= q <= 1):
+            raise ErrorCaso(f"{ref}: use fallas.modo = 'fijadas' o dé 'fallas.q' en [0, 1].")
+        semilla = fallas.get("semilla", 0)
+        if not _es_entero(semilla) or semilla < 0:
+            raise ErrorCaso(f"{ref}: 'fallas.semilla' debe ser un entero >= 0.")
+
+    elementos: Dict[Any, int] = {}
+    nodos = []
+    for i, nj in enumerate(datos["nodos"]):
+        r = f"{ref}: nodo {etiquetas[i]}"
+        mascara, conjunto = _cobertura_docente(nj, elementos, r)
+        utilidad = _leer_utilidad({"tipo": "tabla", "valores": nj.get("utilidad")}, r)
+        tope = nj.get("presupuesto_total_nodo")
+        if not _es_entero(tope) or tope < 0:
+            raise ErrorCaso(f"{r}: 'presupuesto_total_nodo' debe ser un entero >= 0; se recibió {tope!r}.")
+        nodo = FederatedNode(i, utilidad, mascara, coverage_elements=conjunto)
+        nodo.noise_budget_total = tope
+        nodos.append(nodo)
+    parametros = {"T": T, "k": k, "B": B, "q": float(q) if q is not None else None, "semilla": semilla,
+                  "politicas": list(POLITICAS)}
+    return CasoVariante(nombre=nombre, variante="v2", descripcion="Datos de prueba de la profesora (G2, variante 2).",
+                        parametros=parametros, nodos=nodos, datos_originales=datos, formato="docente",
+                        etiquetas=etiquetas, fallas_fijas=fallas_fijas)
+
+
+def _construir_v3_docente(parte: Any, nombre: str, variante: str, datos: Dict[str, Any]) -> CasoVariante:
+    ref = nombre
+    if not isinstance(parte, dict) or not isinstance(parte.get("parametros"), dict):
+        raise ErrorCaso(f"{ref}: debe ser un objeto con 'parametros', 'grafo' y 'nodos'.")
+    params = parte["parametros"]
+    etiquetas, indice = _ids_docente(parte.get("nodos"), ref)
+    n = len(etiquetas)
+    _numero_nodos(params, n, ref)
+    B = _parametro(params, "presupuesto_ruido_B", ref, minimo=0)
+    gamma = _parametro(params, "gamma", ref, minimo=0, entero=False)
+
+    grafo = NetworkGraph(n)
+    aristas: List[Tuple[int, int]] = []
+    lista = parte.get("grafo", [])
+    if not isinstance(lista, list):
+        raise ErrorCaso(f"{ref}: 'grafo' debe ser una lista de aristas {{u, v}}.")
+    for pos, a in enumerate(lista):
+        if not isinstance(a, dict) or a.get("u") not in indice or a.get("v") not in indice or a["u"] == a["v"]:
+            raise ErrorCaso(f"{ref}: grafo[{pos}] debe unir dos ids distintos que existan; se recibió {a!r}.")
+        u, v = indice[a["u"]], indice[a["v"]]
+        grafo.add_edge(u, v)
+        aristas.append((u, v))
+
+    nodos, topes = [], {}
+    for i, nj in enumerate(parte["nodos"]):
+        r = f"{ref}: nodo {etiquetas[i]}"
+        utilidad = _leer_utilidad({"tipo": "tabla", "valores": nj.get("utilidad")}, r)
+        if "presupuesto_total_nodo" in nj:
+            tope = nj["presupuesto_total_nodo"]
+            if not _es_entero(tope) or tope < 0:
+                raise ErrorCaso(f"{r}: 'presupuesto_total_nodo' debe ser un entero >= 0; se recibió {tope!r}.")
+            topes[i] = tope
+        nodos.append(FederatedNode(i, utilidad, 0))
+
+    h_tabla = None
+    if variante == "v3_aditivo":
+        if "h" not in parte:
+            raise ErrorCaso(f"{ref}: el caso aditivo necesita la tabla 'h'.")
+        h_tabla = _leer_utilidad({"tipo": "tabla", "valores": parte["h"]}, f"{ref}: h").valores
+    return CasoVariante(nombre=nombre, variante=variante,
+                        descripcion=f"Datos de prueba de la profesora (G2, variante 3, {variante[3:]}).",
+                        parametros={"B": B, "gamma": float(gamma)}, nodos=nodos, grafo=grafo, aristas=aristas,
+                        datos_originales=datos, formato="docente", etiquetas=etiquetas,
+                        topes=topes or None, h_tabla=h_tabla)

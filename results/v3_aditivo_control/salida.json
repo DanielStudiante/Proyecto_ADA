@@ -3,7 +3,7 @@
   "variante": "v3_aditivo",
   "descripcion": "Control del caso aditivo de la Variante 3 construido por el equipo: camino 0-1-2-3, B = 6, gamma = 0.5, h(x) = sqrt(x). El voraz de la Parte 1 sobre w_i(x) = u_i(x) + gamma deg(i) h(x) debe coincidir con el óptimo exhaustivo calculado con la fórmula original (doble suma).",
   "archivo": "data/casos/variantes/v3_aditivo_control.json",
-  "fecha": "2026-12-06T23:33:35",
+  "fecha": "2026-12-06T23:59:58",
   "tamano_entrada": {
     "N": 4,
     "|E|": 3,
@@ -22,6 +22,21 @@
       0
     ],
     "utilidad": 32.50396725106781,
+    "optimo_programacion_dinamica": {
+      "asignacion": [
+        3,
+        1,
+        2,
+        0
+      ],
+      "utilidad": 32.50396725106781
+    },
+    "grados": {
+      "0": 1,
+      "1": 2,
+      "2": 2,
+      "3": 1
+    },
     "optimo_exhaustivo": {
       "asignacion": [
         3,
@@ -31,25 +46,19 @@
       ],
       "utilidad": 32.50396725106781,
       "asignaciones_evaluadas": 84
-    },
-    "grados": {
-      "0": 1,
-      "1": 2,
-      "2": 2,
-      "3": 1
     }
   },
   "tiempos_ms": {
     "repeticiones": 7,
-    "mediana_ms": 0.01939997309818864,
+    "mediana_ms": 0.017900019884109497,
     "mediciones_ms": [
-      0.08269998943433166,
-      0.023100001271814108,
-      0.031100003980100155,
-      0.01939997309818864,
-      0.018900027498602867,
-      0.01899997005239129,
-      0.018300022929906845
+      0.0295999925583601,
+      0.021599989850074053,
+      0.018400023691356182,
+      0.01769996015354991,
+      0.017900019884109497,
+      0.016900012269616127,
+      0.016300007700920105
     ]
   },
   "comprobaciones": [
@@ -70,6 +79,13 @@
     {
       "nombre": "V3A_optimo",
       "descripcion": "U(voraz) = U(óptimo exhaustivo) con la fórmula original",
+      "observado": 32.503967251,
+      "esperado": 32.503967251,
+      "cumple": true
+    },
+    {
+      "nombre": "V3A_optimo_pd",
+      "descripcion": "U(voraz) = U(óptimo por programación dinámica sobre w_i)",
       "observado": 32.503967251,
       "esperado": 32.503967251,
       "cumple": true

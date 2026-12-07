@@ -190,13 +190,15 @@ Las comprobaciones **recalculan** los valores desde la entrada; no confían en l
 | 12 | Variante 3 competitiva: conteo de operaciones | $N = 50 \dots 400$ | Operaciones medidas = $\text{pasos} \cdot (N + 2\|E\|) + \text{actualizaciones} + 2\|E\|$ exactamente, es decir $O(B(N + \|E\|))$ |
 | 13 | Variante 1 contra el óptimo | 200 instancias ($N = 12$, $L = 15$) | Razón mínima 0.842 (cota 0.316); nunca excede $L$ |
 | 14 | Casos de control de la segunda entrega | `run_variante.py` sobre los 4 casos de `data/casos/variantes/`, en una copia limpia del repositorio | Código 0 en los 4; V3 competencia reproduce los valores de la guía (voraz $(2,0)$ con 7, óptimo $(0,2)$ con 9, heurística 9); dos ejecuciones dan el mismo `salida.json` salvo fecha y tiempos |
-| 15 | Variante 3 competencia: heurística | 300 instancias ($N \le 5$, $B \le 5$, $\gamma \in \{0.3, \dots, 2.5\}$, utilidades por tabla y log/sqrt, con $u(0) 
-e 0$ en algunas) | Voraz incremental = voraz que recalcula $U$ completa en 300/300; voraz $\le$ heurística $\le$ óptimo exhaustivo en 300/300 (la heurística mejora al voraz en 17); la fórmula de concentración coincide con la evaluación directa en 300/300 |
+| 15 | Variante 3 competencia: heurística | 300 instancias ($N \le 5$, $B \le 5$, $\gamma \in \{0.3, \dots, 2.5\}$, utilidades por tabla y log/sqrt, con $u(0) \ne 0$ en algunas) | Voraz incremental = voraz que recalcula $U$ completa en 300/300; voraz $\le$ heurística $\le$ óptimo exhaustivo en 300/300 (la heurística mejora al voraz en 17); la fórmula de concentración coincide con la evaluación directa en 300/300 |
 | 16 | Variante 1: traza y cota | 200 instancias ($N \le 12$, $L$ entre 10 % y 80 % de la suma de costos) | En cada paso el elegido tiene la mayor densidad y todos los candidatos caben; con y sin traza el resultado es igual; razón mínima contra el óptimo $2^N$: 0.778 (cota 0.316); nunca excede $L$ |
 | 17 | Variante 2: arrastre y políticas | 200 configuraciones aleatorias ($T \le 8$, $q \in \{0, 0.2, 0.5, 0.9\}$, topes pequeños, ambas políticas) | $B_t$ igual a $\lfloor B/T \rfloor$ o $\lfloor B(T-t+1)/(T(T+1)/2) \rfloor$; arrastre encadenado, topes y cuadre $\sum g_t + r_T + (B - \sum B_t) = B$ en 200/200 (153 rondas gastan arrastre recibido) |
 | 18 | Variante 2: casos extremos y frecuencia de falla | $q = 1$, $q = 0$, residuo de redondeo, $q$ inválida; 400 rondas × 40 nodos | Con $q = 1$ todo el presupuesto se arrastra hasta el final; $q = 1.5$ lanza `ValueError`; frecuencia de falla 0.302 con $q = 0.3$ y 0.083 con $q_i$ por nodo (media 0.081) |
 | 19 | Variante 3 aditiva con traza | 60 instancias ($N \le 4$, $B \le 6$) | Igual al óptimo exhaustivo; con y sin traza la misma asignación; una entrada de traza por unidad |
 | 20 | Validación de los casos de control | 16 archivos inválidos (sin `variante`, variante desconocida, tabla no cóncava o decreciente, ids de V3 no consecutivos, aristas inválidas, $\gamma < 0$, $k > N$, $q > 1$, política desconocida, sin semilla, sin costo, $L = 0$, JSON mal formado, archivo inexistente) y un `esperado` erróneo | Código 2 con mensaje que indica el campo en los 16; código 1 y la comprobación `CTRL_*` marcada como FALLA con el `esperado` erróneo |
+| 21 | Datos de prueba de la profesora (G2) | `run_variante.py` sobre los 3 archivos de `data/casos/docente/g2/`, comparado con un cálculo independiente hecho fuera del proyecto | Código 0 en los 4 casos; V1: voraz N01, N08, N05, N02 con $f = 12$ = óptimo; V2: uniforme $(5,5,5)$ con 406, concentrada $(7,5,2)$ con 360 y residuo 1; V3 aditivo: $U = 118$ = programación dinámica; V3 competencia: voraz $\{N10: 2\}$ con 16, heurística $\{N09: 2\}$ con 18 = óptimo exhaustivo, voraz miope 11.5 |
+| 22 | Regresión de los controles del equipo | Los 4 casos de `data/casos/variantes/` antes y después de agregar el formato docente | Mismo `resultado` en los 4; en el aditivo solo se agregan `optimo_programacion_dinamica` y `V3A_optimo_pd` |
+| 23 | Validación del formato docente | 6 archivos inválidos (`por_ronda` con menos rondas, id inexistente en una falla, aditivo sin `h`, arista N01–N01, tope negativo, `h` no cóncava) | Código 2 con mensaje que indica el campo en los 6 |
 
 ---
 
@@ -215,11 +217,11 @@ e 0$ en algunas) | Voraz incremental = voraz que recalcula $U$ completa en 300/3
 | Módulo | Cambio |
 |---|---|
 | `src/core/models.py` | `TabularUtilityFunction(valores)`: $u(x)$ = `valores[x]` (constante después del último índice), con la misma interfaz `evaluate` / `marginal_gain`. `RoundState` agrega `scheduled_budget`, `carry_in`, `available_budget`, `spent_budget`, `carry_out` y `available_nodes`. |
-| `src/core/lector_variante.py` | Nuevo. Lee y valida los casos de control de las variantes (§10.2); los errores usan la misma `ErrorCaso` que `lector_caso.py`. |
-| `scripts/run_variante.py` | Nuevo. Ejecuta un caso de control: corre la variante con traza, mide el tiempo sin traza (mediana de `--repeticiones`), comprueba restricciones y valores de control, y escribe `results/<caso>/salida.json` y `traza.txt`. Código de salida 0 / 1 / 2 como `run_caso.py`. |
+| `src/core/lector_variante.py` | Nuevo. Lee y valida los casos de control de las variantes (§10.2) y los datos de prueba de la profesora (§10.6); `leer_casos_variante` detecta el formato y devuelve una lista de casos. Los errores usan la misma `ErrorCaso` que `lector_caso.py`. |
+| `scripts/run_variante.py` | Nuevo. Ejecuta un caso de control: corre la variante con traza, mide el tiempo sin traza (mediana de `--repeticiones`), comprueba restricciones y valores de control, y escribe `results/<caso>/salida.json` y `traza.txt`. Si el archivo trae varios casos (V3 docente: aditivo y competencia) ejecuta todos, cada uno en su carpeta. Código de salida 0 / 1 / 2 como `run_caso.py`. |
 | `khuller_greedy.py` | `select(..., record_trace=False)` y nuevos campos del resultado (`density_*`, `singleton_*`, `step_traces`, `singleton_values`); `brute_force_optimum`. |
-| `multi_round_sim.py` | Fallas con $q$ global, políticas $\lfloor B/T \rfloor$ y $\propto T - t + 1$, arrastre de lo no gastado; el resultado agrega `round_budgets`, `total_spent`, `unspent_budget` y `unscheduled_budget`. |
-| `network_effects.py` | Voraz por impacto neto separado (`solve_competitive_greedy`), concentración en un nodo, heurística propuesta como la mejor de las dos, óptimos exhaustivos (aditivo y competencia), traza opcional en ambos casos y caso de control de la guía. |
+| `multi_round_sim.py` | Fallas con $q$ global, políticas $\lfloor B/T \rfloor$ y $\propto T - t + 1$, arrastre de lo no gastado; el resultado agrega `round_budgets`, `total_spent`, `unspent_budget` y `unscheduled_budget`. `fixed_failures` (opcional): lista de $T$ conjuntos con los nodos caídos en cada ronda; si se da, no se sortea. |
+| `network_effects.py` | Voraz por impacto neto separado (`solve_competitive_greedy`), concentración en un nodo, heurística propuesta como la mejor de las dos, óptimos exhaustivos (aditivo y competencia), traza opcional en ambos casos y caso de control de la guía. Para los datos docentes: $h$ como parámetro (por defecto $\sqrt{x}$), topes por nodo (`caps`) en ambos casos y `dp_additive_optimum` (óptimo exacto del aditivo por programación dinámica sobre $w_i$, $O(N \cdot B \cdot c)$). |
 | `benchmark_runner.py`, `plot_generator.py`, `run_all.py` | Validaciones y mediciones de las variantes (Fases 4–6). |
 
 ### 10.2 Formato de los casos de control (`data/casos/variantes/*.json`)
@@ -262,8 +264,10 @@ Campos comunes: `caso`, `variante`, `descripcion`, `archivo`, `fecha`, `tamano_e
 |---|---|
 | v1 | selección, utilidad, costo, estrategia, solución del voraz por densidad (en orden de elección), mejor nodo individual, óptimo exacto, razón contra el óptimo, evaluaciones y su cota $N(N+1)/2 + N$ |
 | v2 | por política: $B_t$ programado, utilidad total y por ronda, gastado, no gastado al final, no programado, participaciones, consumo por nodo y una entrada por ronda (fallan, disponibles, $A_t$, $f(A_t)$, $x$, gastado, arrastre) |
-| v3 aditivo | asignación del voraz, utilidad, óptimo exhaustivo y grados |
-| v3 competencia | voraz por impacto neto, mejor concentración en un nodo, heurística propuesta (con la estrategia elegida), óptimo exhaustivo y voraz miope de la Parte 1 |
+| v3 aditivo | asignación del voraz, utilidad, óptimo por programación dinámica, óptimo exhaustivo (o el motivo por el que se omite) y grados; con topes, también `topes` |
+| v3 competencia | voraz por impacto neto, mejor concentración en un nodo, heurística propuesta (con la estrategia elegida), óptimo exhaustivo y voraz miope de la Parte 1; con topes, también `topes` |
+
+En el formato docente la salida usa los ids del archivo (`N01`, ...), las asignaciones son diccionarios `id → x` y se agregan `formato: "docente"` y `nodos` (orden interno de los ids).
 
 ### 10.4 Trazas de las variantes
 
@@ -280,5 +284,19 @@ Campos comunes: `caso`, `variante`, `descripcion`, `archivo`, `fecha`, `tamano_e
 |---|---|
 | V1 | `V1_factible` ($\sum c_i \le L$), `V1_sin_repetidos`, `V1_utilidad` (recalculada), `V1_mejor_de_dos`, `V1_cota` (razón contra el óptimo $\ge \tfrac12(1 - 1/e)$) y `CTRL_*` |
 | V2 (por política) | `cupo` ($\lvert A_t \rvert \le k$), `disponibles` (no se eligen nodos caídos), `gasto` ($\sum x = g_t \le D_t$), `arrastre` ($r_{t-1}$ entra a la ronda $t$), `topes` (ningún nodo supera $B_i$), `cuadre` ($\sum g_t + r_T + (B - \sum B_t) = B$) |
-| V3 aditivo | `V3A_presupuesto` ($\sum x = B$), `V3A_dominio`, `V3A_optimo` (igual al exhaustivo con la fórmula original) y `CTRL_voraz_es_optimo` |
-| V3 competencia | `V3C_presupuesto` ($\sum x \le B$), `V3C_utilidad` (recalculada), `V3C_no_peor_que_voraz` y `CTRL_*` (valores de la guía) |
+| V3 aditivo | `V3A_presupuesto` ($\sum x = B$, o $\min(B, \sum c_i)$ con topes), `V3A_topes` (solo con topes), `V3A_dominio`, `V3A_optimo` (igual al exhaustivo con la fórmula original; solo si hay a lo más 100 000 candidatas), `V3A_optimo_pd` (igual a la programación dinámica) y `CTRL_voraz_es_optimo` |
+| V3 competencia | `V3C_presupuesto` ($\sum x \le B$), `V3C_topes` (solo con topes), `V3C_utilidad` (recalculada), `V3C_no_peor_que_voraz` y `CTRL_*` (valores de la guía) |
+
+### 10.6 Datos de prueba de la profesora (`data/casos/docente/g2/`)
+
+`run_variante.py` lee también el formato de los datos de prueba de la segunda entrega (copiados sin cambios de los archivos de la profesora). Solo cambia la capa de entrada: los algoritmos son los mismos y no se fuerza ningún valor.
+
+| Archivo | Caso(s) | Cómo se interpreta |
+|---|---|---|
+| `variante_1.json` (`costos_participacion`) | `docente_variante_1` (v1) | $L$ = `presupuesto_participacion_W`; $c_i$ = `costo_participacion`; los elementos de `cubre` (texto) se numeran en orden de aparición |
+| `variante_2.json` (`rondas_con_fallas`) | `docente_variante_2` (v2) | $T$ = `numero_rondas`, $k$ = `cupo_participantes_por_ronda_k`, $B$ = `presupuesto_ruido_B`; `fallas.modo = "fijadas"` con `por_ronda` (una lista de ids por ronda, no se sortea) o, si no, `fallas.q` y `fallas.semilla`; $B_i$ = `presupuesto_total_nodo`; $u_i$ = tabla `utilidad` |
+| `variante_3.json` | `docente_variante_3_aditivo` y `docente_variante_3_competencia` | $B$ = `presupuesto_ruido_B`, $\gamma$ = `gamma`, `grafo` = lista de `{u, v}`, $u_i$ = tabla `utilidad`, tope $x_i \le$ `presupuesto_total_nodo`; en el aditivo $h$ = tabla `h` |
+
+Validaciones propias: los ids de `nodos` son únicos; `numero_nodos` coincide con la lista; `por_ronda` tiene $T$ listas con ids existentes; las aristas unen dos ids distintos existentes; las tablas `utilidad` y `h` son no decrecientes y cóncavas; los topes son enteros $\ge 0$. Cualquier violación da código 2 con el campo en el mensaje.
+
+En el aditivo con $N = 10$, $B = 8$ y topes 3 la enumeración tendría $4^{10} = 1\,048\,576$ candidatas, por lo que se omite y la referencia exacta es la programación dinámica (la enumeración se usa solo hasta 100 000 candidatas). En competencia ($B = 2$) se enumeran las 66 asignaciones con $\sum x \le 2$.

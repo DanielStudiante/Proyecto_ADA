@@ -1,0 +1,131 @@
+{
+  "caso": "docente_variante_3_aditivo",
+  "variante": "v3_aditivo",
+  "descripcion": "Datos de prueba de la profesora (G2, variante 3, aditivo).",
+  "archivo": "data/casos/docente/g2/variante_3.json",
+  "fecha": "2026-12-06T23:59:58",
+  "tamano_entrada": {
+    "N": 10,
+    "|E|": 14,
+    "B": 8,
+    "gamma": 1.0
+  },
+  "parametros": {
+    "B": 8,
+    "gamma": 1.0
+  },
+  "resultado": {
+    "asignacion": {
+      "N01": 0,
+      "N02": 1,
+      "N03": 1,
+      "N04": 1,
+      "N05": 2,
+      "N06": 0,
+      "N07": 1,
+      "N08": 1,
+      "N09": 1,
+      "N10": 0
+    },
+    "utilidad": 118.0,
+    "optimo_programacion_dinamica": {
+      "asignacion": {
+        "N01": 0,
+        "N02": 1,
+        "N03": 1,
+        "N04": 1,
+        "N05": 2,
+        "N06": 0,
+        "N07": 1,
+        "N08": 1,
+        "N09": 1,
+        "N10": 0
+      },
+      "utilidad": 118.0
+    },
+    "grados": {
+      "N01": 2,
+      "N02": 3,
+      "N03": 3,
+      "N04": 3,
+      "N05": 4,
+      "N06": 3,
+      "N07": 3,
+      "N08": 3,
+      "N09": 3,
+      "N10": 1
+    },
+    "optimo_exhaustivo": {
+      "omitido": "1048576 candidatas > 100000; se usa la programación dinámica como referencia exacta"
+    },
+    "topes": {
+      "N01": 3,
+      "N02": 3,
+      "N03": 3,
+      "N04": 3,
+      "N05": 3,
+      "N06": 3,
+      "N07": 3,
+      "N08": 3,
+      "N09": 3,
+      "N10": 3
+    }
+  },
+  "tiempos_ms": {
+    "repeticiones": 7,
+    "mediana_ms": 0.041000021155923605,
+    "mediciones_ms": [
+      0.051799986977130175,
+      0.04349998198449612,
+      0.041000021155923605,
+      0.04010001430287957,
+      0.0391000066883862,
+      0.10299996938556433,
+      0.03980001201853156
+    ]
+  },
+  "comprobaciones": [
+    {
+      "nombre": "V3A_presupuesto",
+      "descripcion": "sum x_i = min(B, sum de topes)",
+      "observado": 8,
+      "esperado": 8,
+      "cumple": true
+    },
+    {
+      "nombre": "V3A_topes",
+      "descripcion": "x_i <= presupuesto_total_nodo de cada nodo",
+      "observado": true,
+      "esperado": true,
+      "cumple": true
+    },
+    {
+      "nombre": "V3A_dominio",
+      "descripcion": "x_i enteros >= 0",
+      "observado": true,
+      "esperado": true,
+      "cumple": true
+    },
+    {
+      "nombre": "V3A_optimo_pd",
+      "descripcion": "U(voraz) = U(óptimo por programación dinámica sobre w_i)",
+      "observado": 118.0,
+      "esperado": 118.0,
+      "cumple": true
+    }
+  ],
+  "todas_cumplen": true,
+  "formato": "docente",
+  "nodos": [
+    "N01",
+    "N02",
+    "N03",
+    "N04",
+    "N05",
+    "N06",
+    "N07",
+    "N08",
+    "N09",
+    "N10"
+  ]
+}

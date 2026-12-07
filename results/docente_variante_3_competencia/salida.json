@@ -1,0 +1,175 @@
+{
+  "caso": "docente_variante_3_competencia",
+  "variante": "v3_competencia",
+  "descripcion": "Datos de prueba de la profesora (G2, variante 3, competencia).",
+  "archivo": "data/casos/docente/g2/variante_3.json",
+  "fecha": "2026-12-06T23:59:58",
+  "tamano_entrada": {
+    "N": 10,
+    "|E|": 14,
+    "B": 2,
+    "gamma": 1.0
+  },
+  "parametros": {
+    "B": 2,
+    "gamma": 1.0
+  },
+  "resultado": {
+    "voraz_impacto_neto": {
+      "asignacion": {
+        "N01": 0,
+        "N02": 0,
+        "N03": 0,
+        "N04": 0,
+        "N05": 0,
+        "N06": 0,
+        "N07": 0,
+        "N08": 0,
+        "N09": 0,
+        "N10": 2
+      },
+      "utilidad": 16.0
+    },
+    "mejor_nodo_unico": {
+      "asignacion": {
+        "N01": 0,
+        "N02": 0,
+        "N03": 0,
+        "N04": 0,
+        "N05": 0,
+        "N06": 0,
+        "N07": 0,
+        "N08": 0,
+        "N09": 2,
+        "N10": 0
+      },
+      "utilidad": 18.0
+    },
+    "heuristica_propuesta": {
+      "asignacion": {
+        "N01": 0,
+        "N02": 0,
+        "N03": 0,
+        "N04": 0,
+        "N05": 0,
+        "N06": 0,
+        "N07": 0,
+        "N08": 0,
+        "N09": 2,
+        "N10": 0
+      },
+      "utilidad": 18.0,
+      "estrategia": "mejor_nodo_unico"
+    },
+    "optimo_exhaustivo": {
+      "asignacion": {
+        "N01": 0,
+        "N02": 0,
+        "N03": 0,
+        "N04": 0,
+        "N05": 0,
+        "N06": 0,
+        "N07": 0,
+        "N08": 0,
+        "N09": 2,
+        "N10": 0
+      },
+      "utilidad": 18.0,
+      "asignaciones_evaluadas": 66
+    },
+    "voraz_miope_parte1": {
+      "asignacion": {
+        "N01": 0,
+        "N02": 0,
+        "N03": 0,
+        "N04": 0,
+        "N05": 0,
+        "N06": 0,
+        "N07": 0,
+        "N08": 0,
+        "N09": 1,
+        "N10": 1
+      },
+      "utilidad": 11.5
+    },
+    "topes": {
+      "N01": 3,
+      "N02": 3,
+      "N03": 3,
+      "N04": 3,
+      "N05": 3,
+      "N06": 3,
+      "N07": 3,
+      "N08": 3,
+      "N09": 3,
+      "N10": 3
+    }
+  },
+  "tiempos_ms": {
+    "repeticiones": 7,
+    "heuristica_mediana_ms": 0.09319995297119021,
+    "heuristica_mediciones_ms": [
+      0.11270004324615002,
+      0.09769998723641038,
+      0.09360001422464848,
+      0.09319995297119021,
+      0.0850000069476664,
+      0.08900003740563989,
+      0.08220004383474588
+    ],
+    "voraz_mediana_ms": 0.05370000144466758,
+    "voraz_mediciones_ms": [
+      0.05500001134350896,
+      0.058999983593821526,
+      0.054800009820610285,
+      0.05360000068321824,
+      0.05370000144466758,
+      0.05370000144466758,
+      0.05329999839887023
+    ]
+  },
+  "comprobaciones": [
+    {
+      "nombre": "V3C_presupuesto",
+      "descripcion": "sum x_i <= B",
+      "observado": 2,
+      "esperado": "<= 2",
+      "cumple": true
+    },
+    {
+      "nombre": "V3C_topes",
+      "descripcion": "x_i <= presupuesto_total_nodo de cada nodo",
+      "observado": true,
+      "esperado": true,
+      "cumple": true
+    },
+    {
+      "nombre": "V3C_utilidad",
+      "descripcion": "U recalculada desde la entrada = U reportada",
+      "observado": 18.0,
+      "esperado": 18.0,
+      "cumple": true
+    },
+    {
+      "nombre": "V3C_no_peor_que_voraz",
+      "descripcion": "U(heurística) >= U(voraz)",
+      "observado": 18.0,
+      "esperado": ">= 16.0",
+      "cumple": true
+    }
+  ],
+  "todas_cumplen": true,
+  "formato": "docente",
+  "nodos": [
+    "N01",
+    "N02",
+    "N03",
+    "N04",
+    "N05",
+    "N06",
+    "N07",
+    "N08",
+    "N09",
+    "N10"
+  ]
+}

@@ -1,0 +1,58 @@
+==============================================================================
+ TRAZA DEL CASO DE CONTROL 'docente_variante_2' (v2)
+==============================================================================
+ Archivo: data/casos/docente/g2/variante_2.json
+ Fecha:   2026-12-06T23:59:58
+ Tamaño de la entrada: N = 10, m = 51, k = 4, T = 3, B = 15, fallas = fijadas por ronda
+ Descripción: Datos de prueba de la profesora (G2, variante 2).
+------------------------------------------------------------------------------
+--- Política uniform: B_t = [5, 5, 5] ---
+Ronda 1: B_t = 5, arrastre entra = 0, disponible = 5
+    fallan ['N09', 'N10']; disponibles ['N01', 'N02', 'N03', 'N04', 'N05', 'N06', 'N07', 'N08']
+    A_t = ['N01', 'N02', 'N03', 'N04'], f(A_t) = 30; x = {'N01': 1, 'N02': 1, 'N03': 1, 'N04': 1}, U = 30.000000
+    gastado = 4, arrastre sale = 1
+Ronda 2: B_t = 5, arrastre entra = 1, disponible = 6
+    fallan ['N01', 'N02', 'N03', 'N04', 'N10']; disponibles ['N05', 'N06', 'N07', 'N08', 'N09']
+    A_t = ['N05', 'N06', 'N07', 'N08'], f(A_t) = 14; x = {'N05': 2, 'N06': 2, 'N07': 1, 'N08': 1}, U = 143.000000
+    gastado = 6, arrastre sale = 0
+Ronda 3: B_t = 5, arrastre entra = 0, disponible = 5
+    fallan ['N01', 'N02', 'N03', 'N04']; disponibles ['N05', 'N06', 'N07', 'N08', 'N09', 'N10']
+    A_t = ['N10', 'N05', 'N06', 'N07'], f(A_t) = 18; x = {'N05': 1, 'N06': 1, 'N07': 0, 'N10': 3}, U = 171.000000
+    gastado = 5, arrastre sale = 0
+Utilidad total uniform: 406.000000; gastado 15, no gastado 0, no programado 0
+
+--- Política front_loaded: B_t = [7, 5, 2] ---
+Ronda 1: B_t = 7, arrastre entra = 0, disponible = 7
+    fallan ['N09', 'N10']; disponibles ['N01', 'N02', 'N03', 'N04', 'N05', 'N06', 'N07', 'N08']
+    A_t = ['N01', 'N02', 'N03', 'N04'], f(A_t) = 30; x = {'N01': 1, 'N02': 1, 'N03': 1, 'N04': 1}, U = 30.000000
+    gastado = 4, arrastre sale = 3
+Ronda 2: B_t = 5, arrastre entra = 3, disponible = 8
+    fallan ['N01', 'N02', 'N03', 'N04', 'N10']; disponibles ['N05', 'N06', 'N07', 'N08', 'N09']
+    A_t = ['N05', 'N06', 'N07', 'N08'], f(A_t) = 14; x = {'N05': 2, 'N06': 2, 'N07': 2, 'N08': 2}, U = 178.000000
+    gastado = 8, arrastre sale = 0
+Ronda 3: B_t = 2, arrastre entra = 0, disponible = 2
+    fallan ['N01', 'N02', 'N03', 'N04']; disponibles ['N05', 'N06', 'N07', 'N08', 'N09', 'N10']
+    A_t = ['N10', 'N05', 'N06', 'N07'], f(A_t) = 18; x = {'N05': 0, 'N06': 0, 'N07': 0, 'N10': 2}, U = 90.000000
+    gastado = 2, arrastre sale = 0
+Utilidad total front_loaded: 360.000000; gastado 14, no gastado 0, no programado 1
+
+------------------------------------------------------------------------------
+ Tiempos (mediana, ms): repeticiones = 7
+   uniform: mediana = 0.0594 ms
+   front_loaded: mediana = 0.0576 ms
+------------------------------------------------------------------------------
+ Comprobaciones:
+   [CUMPLE] V2_uniform_cupo: en cada ronda |A_t| <= k (observado True, esperado True)
+   [CUMPLE] V2_uniform_disponibles: solo se eligen nodos que no fallaron (observado True, esperado True)
+   [CUMPLE] V2_uniform_gasto: en cada ronda sum x = gastado <= B_t + arrastre (observado True, esperado True)
+   [CUMPLE] V2_uniform_arrastre: lo no gastado de la ronda t entra a la ronda t+1 (observado True, esperado True)
+   [CUMPLE] V2_uniform_topes: ningún nodo gasta más que su presupuesto de ruido B_i (observado True, esperado True)
+   [CUMPLE] V2_uniform_cuadre: gastado + no gastado + no programado = B (observado 15, esperado 15)
+   [CUMPLE] V2_front_loaded_cupo: en cada ronda |A_t| <= k (observado True, esperado True)
+   [CUMPLE] V2_front_loaded_disponibles: solo se eligen nodos que no fallaron (observado True, esperado True)
+   [CUMPLE] V2_front_loaded_gasto: en cada ronda sum x = gastado <= B_t + arrastre (observado True, esperado True)
+   [CUMPLE] V2_front_loaded_arrastre: lo no gastado de la ronda t entra a la ronda t+1 (observado True, esperado True)
+   [CUMPLE] V2_front_loaded_topes: ningún nodo gasta más que su presupuesto de ruido B_i (observado True, esperado True)
+   [CUMPLE] V2_front_loaded_cuadre: gastado + no gastado + no programado = B (observado 15, esperado 15)
+ Resultado global: TODAS LAS COMPROBACIONES SE CUMPLEN
+==============================================================================

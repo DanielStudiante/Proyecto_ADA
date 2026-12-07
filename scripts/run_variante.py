@@ -6,6 +6,12 @@ Reparto de Presupuesto y Selección de Participantes (Proyecto Red)
 Uso:
     python scripts/run_variante.py <archivo_caso.json> [--salida DIR] [--repeticiones R]
 
+Acepta dos formatos de entrada (ver src/core/lector_variante.py):
+    - el del equipo (data/casos/variantes/), un caso por archivo;
+    - el de los datos de prueba de la profesora (data/casos/docente/), con ids de texto,
+      fallas fijadas por ronda, h por tabla y topes por nodo; el archivo de la variante 3
+      trae dos casos (aditivo y competencia) y se ejecutan ambos.
+
 Flujo:
     1. Lee y valida el caso (src/core/lector_variante.py).
     2. Ejecuta la variante indicada en el campo "variante" registrando la traza:
@@ -15,7 +21,8 @@ Flujo:
          v3_competencia -> voraz por impacto neto, heurística propuesta y óptimo exhaustivo
     3. Mide el tiempo (sin traza, R repeticiones, se reporta la mediana).
     4. Comprueba las restricciones y, si el caso trae "esperado", los valores de control.
-    5. Escribe en results/<caso>/ (o en --salida): salida.json y traza.txt.
+    5. Escribe en results/<caso>/ (o en --salida): salida.json y traza.txt; si el archivo
+       trae varios casos, cada uno va en su propia subcarpeta.
 
 Código de salida: 0 si todo se cumple, 1 si alguna comprobación falla, 2 si el caso es inválido.
 """
@@ -34,7 +41,8 @@ if project_root not in sys.path:
     sys.path.insert(0, project_root)
 
 from src.core.lector_caso import ErrorCaso
-from src.core.lector_variante import leer_caso_variante, CasoVariante
+from src.core.lector_variante import leer_casos_variante, CasoVariante
+from src.core.models import TabularUtilityFunction
 from src.variantes.v1_costos_distintos.khuller_greedy import KhullerBudgetedSelector
 from src.variantes.v2_multi_ronda_fallas.multi_round_sim import MultiRoundSimulator
 from src.variantes.v3_nodos_relacionados.network_effects import NetworkEffectsModeler
@@ -65,6 +73,41 @@ def como_lista(asignacion: dict, ids) -> list:
 
 def fmt(v) -> str:
     return f"{v:.6f}" if isinstance(v, float) else str(v)
+
+
+# Ids en la salida: en el formato docente se muestran los ids del archivo (N01, ...);
+# en el formato del equipo los ids ya son enteros 0..N-1 y la salida no cambia.
+def nombre(caso: CasoVariante, i):
+    return caso.etiqueta(i) if caso.etiquetas else i
+
+
+def nombres(caso: CasoVariante, lista) -> list:
+    return [nombre(caso, i) for i in lista]
+
+
+def por_nodo(caso: CasoVariante, d: dict) -> dict:
+    return {nombre(caso, i): v for i, v in d.items()}
+
+
+def asignacion_salida(caso: CasoVariante, asignacion: dict, ids):
+    """Vector x en el orden de los nodos (equipo) o diccionario id_original -> x (docente)."""
+    if caso.etiquetas:
+        return {nombre(caso, i): asignacion.get(i, 0) for i in ids}
+    return como_lista(asignacion, ids)
+
+
+def x_traza(caso: CasoVariante, asignacion: dict, ids) -> str:
+    if caso.etiquetas:
+        return "{" + ", ".join(f"{nombre(caso, i)}: {asignacion[i]}" for i in ids if asignacion.get(i, 0)) + "}"
+    return str(como_lista(asignacion, ids))
+
+
+LIMITE_ENUMERACION = 100_000   # asignaciones candidatas máximas para el óptimo exhaustivo
+
+
+def candidatas_enumeracion(ids, B: int, topes) -> int:
+    """Número de vectores x con 0 <= x_i <= min(B, tope_i) que recorre la enumeración."""
+    return math.prod(min(B, topes.get(i, B)) + 1 if topes else B + 1 for i in ids)
 
 
 # ---------------------------------------------------------------------------
@@ -112,14 +155,15 @@ def ejecutar_v1(caso: CasoVariante, rep: int):
 
     n = len(nodos)
     resultado = {
-        "seleccion": res.selected_node_ids,
+        "seleccion": nombres(caso, res.selected_node_ids),
         "utilidad": res.total_utility,
         "costo": costo,
         "estrategia": res.chosen_strategy,
-        "voraz_densidad": {"seleccion_en_orden": res.density_node_ids, "utilidad": res.density_utility,
+        "voraz_densidad": {"seleccion_en_orden": nombres(caso, res.density_node_ids), "utilidad": res.density_utility,
                            "costo": res.density_cost},
-        "mejor_nodo_individual": {"id": res.singleton_node_id, "utilidad": res.singleton_utility},
-        "optimo_exacto": {"seleccion": opt_ids, "utilidad": opt_val, "subconjuntos_factibles": factibles},
+        "mejor_nodo_individual": {"id": nombre(caso, res.singleton_node_id) if res.singleton_node_id is not None
+                                  else None, "utilidad": res.singleton_utility},
+        "optimo_exacto": {"seleccion": nombres(caso, opt_ids), "utilidad": opt_val, "subconjuntos_factibles": factibles},
         "razon_vs_optimo": razon,
         "cota_garantizada": COTA_KHULLER,
         "evaluaciones": res.evaluations_count,
@@ -130,18 +174,20 @@ def ejecutar_v1(caso: CasoVariante, rep: int):
         traza.append(f"Paso {st.step}: f antes = {st.utility_before}, presupuesto restante = {st.remaining_budget:g}")
         for i, (g, c, d) in sorted(st.candidates.items()):
             marca = "  <== elegido" if i == st.chosen_node_id else ""
-            traza.append(f"    nodo {i:>3}: ganancia {g:>3}, costo {c:>6g}, densidad {d:.4f}{marca}")
+            traza.append(f"    nodo {nombre(caso, i):>3}: ganancia {g:>3}, costo {c:>6g}, densidad {d:.4f}{marca}")
         if st.chosen_node_id is None:
             traza.append("    ningún candidato que quepa tiene ganancia > 0: el voraz se detiene")
         else:
             traza.append(f"    f después = {st.utility_after}")
     traza.append("")
-    traza.append(f"Voraz por densidad: {res.density_node_ids}, f = {res.density_utility}, costo = {res.density_cost:g}")
+    traza.append(f"Voraz por densidad: {nombres(caso, res.density_node_ids)}, f = {res.density_utility}, "
+                 f"costo = {res.density_cost:g}")
     traza.append("Mejor nodo individual (f({i}) de cada nodo con c_i <= L):")
     for i, v in sorted(res.singleton_values.items()):
         marca = "  <== mejor" if i == res.singleton_node_id else ""
-        traza.append(f"    nodo {i:>3}: f = {v}{marca}")
-    traza.append(f"Decisión: {res.chosen_strategy} (f = {res.total_utility}); óptimo exacto 2^N = {opt_val} con {opt_ids}")
+        traza.append(f"    nodo {nombre(caso, i):>3}: f = {v}{marca}")
+    traza.append(f"Decisión: {res.chosen_strategy} (f = {res.total_utility}); óptimo exacto 2^N = {opt_val} "
+                 f"con {nombres(caso, opt_ids)}")
     tam = {"N": n, "m": m, "L": L}
     return resultado, {"mediana_ms": t_med, "mediciones_ms": t_lista}, traza, checks, tam
 
@@ -155,11 +201,13 @@ def ejecutar_v2(caso: CasoVariante, rep: int):
     topes = {n.node_id: n.noise_budget_total for n in nodos}
     resultado, tiempos, traza, checks = {"politicas": {}}, {}, [], []
 
+    fijas = caso.fallas_fijas   # formato docente: nodos caídos dados por ronda (no se sortean)
     for pol in p["politicas"]:
         sim = MultiRoundSimulator.run_simulation(nodos, p["T"], p["k"], p["B"], failure_prob=p["q"],
-                                                 policy=pol, seed=p["semilla"])
+                                                 policy=pol, seed=p["semilla"], fixed_failures=fijas)
         t_med, t_lista = medir_ms(lambda: MultiRoundSimulator.run_simulation(
-            nodos, p["T"], p["k"], p["B"], failure_prob=p["q"], policy=pol, seed=p["semilla"]), rep)
+            nodos, p["T"], p["k"], p["B"], failure_prob=p["q"], policy=pol, seed=p["semilla"],
+            fixed_failures=fijas), rep)
         tiempos[pol] = {"mediana_ms": t_med, "mediciones_ms": t_lista}
 
         rondas, consumo = [], {i: 0 for i in topes}
@@ -177,9 +225,9 @@ def ejecutar_v2(caso: CasoVariante, rep: int):
                 consumo[i] += x
             rondas.append({
                 "ronda": st.round_number, "B_t": st.scheduled_budget, "arrastre_entra": st.carry_in,
-                "disponible": st.available_budget, "fallan": sorted(st.failed_nodes),
-                "nodos_disponibles": st.available_nodes, "seleccion": st.selected_nodes,
-                "f_A": st.round_coverage_utility, "asignacion": st.budget_allocations,
+                "disponible": st.available_budget, "fallan": nombres(caso, sorted(st.failed_nodes)),
+                "nodos_disponibles": nombres(caso, st.available_nodes), "seleccion": nombres(caso, st.selected_nodes),
+                "f_A": st.round_coverage_utility, "asignacion": por_nodo(caso, st.budget_allocations),
                 "U_reparto": st.round_budget_utility, "gastado": st.spent_budget, "arrastre_sale": st.carry_out,
             })
         ok_topes = all(consumo[i] <= topes[i] for i in topes)
@@ -201,7 +249,7 @@ def ejecutar_v2(caso: CasoVariante, rep: int):
             "no_gastado_al_final": sim.unspent_budget,
             "no_programado_por_redondeo": sim.unscheduled_budget,
             "participaciones": sim.total_active_participations,
-            "consumo_por_nodo": consumo,
+            "consumo_por_nodo": por_nodo(caso, consumo),
             "rondas": rondas,
         }
         traza.append(f"--- Política {pol}: B_t = {sim.round_budgets} ---")
@@ -221,7 +269,11 @@ def ejecutar_v2(caso: CasoVariante, rep: int):
         traza.append("")
 
     m = max((max(n.coverage_elements) for n in nodos if n.coverage_elements), default=-1) + 1
-    tam = {"N": len(nodos), "m": m, "k": p["k"], "T": p["T"], "B": p["B"], "q": p["q"]}
+    tam = {"N": len(nodos), "m": m, "k": p["k"], "T": p["T"], "B": p["B"]}
+    if fijas is not None:
+        tam["fallas"] = "fijadas por ronda"
+    else:
+        tam["q"] = p["q"]
     return resultado, tiempos, traza, checks, tam
 
 
@@ -232,37 +284,70 @@ def ejecutar_v3_aditivo(caso: CasoVariante, rep: int):
     B, gamma = caso.parametros["B"], caso.parametros["gamma"]
     nodos, grafo = caso.nodos, caso.grafo
     ids = [n.node_id for n in nodos]
-    res = NetworkEffectsModeler.solve_additive_case(nodos, grafo, B, gamma, record_trace=True)
-    opt_alloc, opt_util, evaluadas = NetworkEffectsModeler.exhaustive_additive_optimum(nodos, grafo, B, gamma)
-    t_med, t_lista = medir_ms(lambda: NetworkEffectsModeler.solve_additive_case(nodos, grafo, B, gamma), rep)
+    topes = caso.topes
+    h = TabularUtilityFunction(caso.h_tabla).evaluate if caso.h_tabla is not None else None
+    res = NetworkEffectsModeler.solve_additive_case(nodos, grafo, B, gamma, record_trace=True, h=h, caps=topes)
+    pd_alloc, pd_util = NetworkEffectsModeler.dp_additive_optimum(nodos, grafo, B, gamma, h=h, caps=topes)
+    candidatas = candidatas_enumeracion(ids, B, topes)
+    enumera = candidatas <= LIMITE_ENUMERACION
+    if enumera:
+        opt_alloc, opt_util, evaluadas = NetworkEffectsModeler.exhaustive_additive_optimum(
+            nodos, grafo, B, gamma, h=h, caps=topes)
+    t_med, t_lista = medir_ms(lambda: NetworkEffectsModeler.solve_additive_case(
+        nodos, grafo, B, gamma, h=h, caps=topes), rep)
 
     checks = []
     total = sum(res.allocations.values())
-    check(checks, "V3A_presupuesto", "sum x_i = B", total, B, total == B)
+    objetivo = min(B, sum(min(B, topes.get(i, B)) for i in ids)) if topes else B
+    if topes:
+        check(checks, "V3A_presupuesto", "sum x_i = min(B, sum de topes)", total, objetivo, total == objetivo)
+        ok_topes = all(res.allocations.get(i, 0) <= topes.get(i, B) for i in ids)
+        check(checks, "V3A_topes", "x_i <= presupuesto_total_nodo de cada nodo", ok_topes, True, ok_topes)
+    else:
+        check(checks, "V3A_presupuesto", "sum x_i = B", total, B, total == B)
     check(checks, "V3A_dominio", "x_i enteros >= 0", True, True, all(v >= 0 for v in res.allocations.values()))
-    check(checks, "V3A_optimo", "U(voraz) = U(óptimo exhaustivo) con la fórmula original",
-          round(res.total_system_utility, 9), round(opt_util, 9), abs(res.total_system_utility - opt_util) <= 1e-7)
+    if enumera:
+        check(checks, "V3A_optimo", "U(voraz) = U(óptimo exhaustivo) con la fórmula original",
+              round(res.total_system_utility, 9), round(opt_util, 9),
+              abs(res.total_system_utility - opt_util) <= 1e-7)
+    check(checks, "V3A_optimo_pd", "U(voraz) = U(óptimo por programación dinámica sobre w_i)",
+          round(res.total_system_utility, 9), round(pd_util, 9), abs(res.total_system_utility - pd_util) <= 1e-7)
     if caso.esperado.get("voraz_es_optimo") is not None:
-        igual = abs(res.total_system_utility - opt_util) <= 1e-7
+        igual = abs(res.total_system_utility - pd_util) <= 1e-7
         check(checks, "CTRL_voraz_es_optimo", "valor de control: el voraz es óptimo", igual,
               caso.esperado["voraz_es_optimo"], igual == caso.esperado["voraz_es_optimo"])
 
     resultado = {
-        "asignacion": como_lista(res.allocations, ids),
+        "asignacion": asignacion_salida(caso, res.allocations, ids),
         "utilidad": res.total_system_utility,
-        "optimo_exhaustivo": {"asignacion": como_lista(opt_alloc, ids), "utilidad": opt_util,
-                              "asignaciones_evaluadas": evaluadas},
-        "grados": {i: grafo.degree(i) for i in ids},
+        "optimo_programacion_dinamica": {"asignacion": asignacion_salida(caso, pd_alloc, ids), "utilidad": pd_util},
+        "grados": {nombre(caso, i): grafo.degree(i) for i in ids},
     }
-    traza = [f"Utilidad efectiva w_i(x) = u_i(x) + gamma * deg(i) * sqrt(x), gamma = {gamma}",
-             "grados: " + ", ".join(f"deg({i}) = {grafo.degree(i)}" for i in ids)]
+    if enumera:
+        resultado["optimo_exhaustivo"] = {"asignacion": asignacion_salida(caso, opt_alloc, ids), "utilidad": opt_util,
+                                          "asignaciones_evaluadas": evaluadas}
+    else:
+        resultado["optimo_exhaustivo"] = {"omitido": f"{candidatas} candidatas > {LIMITE_ENUMERACION}; "
+                                                     "se usa la programación dinámica como referencia exacta"}
+    if topes:
+        resultado["topes"] = por_nodo(caso, topes)
+    h_txt = f"h(x) dada por tabla {caso.h_tabla}" if caso.h_tabla is not None else "h(x) = sqrt(x)"
+    traza = [f"Utilidad efectiva w_i(x) = u_i(x) + gamma * deg(i) * h(x), gamma = {gamma}, {h_txt}",
+             "grados: " + ", ".join(f"deg({nombre(caso, i)}) = {grafo.degree(i)}" for i in ids)]
+    if topes:
+        traza.append("topes x_i <= " + ", ".join(f"{nombre(caso, i)}: {c}" for i, c in sorted(topes.items())))
     for st in res.allocation_traces:
-        gan = ", ".join(f"{i}: {g:.4f}" for i, g in sorted(st.available_gains.items()))
-        traza.append(f"Unidad {st.unit}: ganancias de w_i disponibles {{{gan}}} -> nodo {st.chosen_node_id} "
-                     f"(+{st.chosen_gain:.4f}); x = {como_lista(st.allocations_after, ids)}")
-    traza.append(f"Voraz: x = {resultado['asignacion']}, U = {res.total_system_utility:.6f}")
-    traza.append(f"Óptimo exhaustivo ({evaluadas} asignaciones con sum x = B): x = "
-                 f"{resultado['optimo_exhaustivo']['asignacion']}, U = {opt_util:.6f}")
+        gan = ", ".join(f"{nombre(caso, i)}: {g:.4f}" for i, g in sorted(st.available_gains.items()))
+        traza.append(f"Unidad {st.unit}: ganancias de w_i disponibles {{{gan}}} -> nodo "
+                     f"{nombre(caso, st.chosen_node_id)} (+{st.chosen_gain:.4f}); "
+                     f"x = {x_traza(caso, st.allocations_after, ids)}")
+    traza.append(f"Voraz: x = {x_traza(caso, res.allocations, ids)}, U = {res.total_system_utility:.6f}")
+    traza.append(f"Óptimo por programación dinámica: x = {x_traza(caso, pd_alloc, ids)}, U = {pd_util:.6f}")
+    if enumera:
+        traza.append(f"Óptimo exhaustivo ({evaluadas} asignaciones con sum x = {objetivo}): x = "
+                     f"{x_traza(caso, opt_alloc, ids)}, U = {opt_util:.6f}")
+    else:
+        traza.append(f"Óptimo exhaustivo omitido: {candidatas} candidatas > {LIMITE_ENUMERACION}")
     tam = {"N": len(nodos), "|E|": grafo.total_edges, "B": B, "gamma": gamma}
     return resultado, {"mediana_ms": t_med, "mediciones_ms": t_lista}, traza, checks, tam
 
@@ -271,66 +356,86 @@ def ejecutar_v3_competencia(caso: CasoVariante, rep: int):
     B, gamma = caso.parametros["B"], caso.parametros["gamma"]
     nodos, grafo = caso.nodos, caso.grafo
     ids = [n.node_id for n in nodos]
-    res = NetworkEffectsModeler.solve_competitive_heuristic(nodos, grafo, B, gamma, record_trace=True)
-    opt_alloc, opt_util, evaluadas = NetworkEffectsModeler.exhaustive_competitive_optimum(nodos, grafo, B, gamma)
-    miope = GreedyBudgetAllocator.allocate(nodos, B).allocations
+    topes = caso.topes
+    res = NetworkEffectsModeler.solve_competitive_heuristic(nodos, grafo, B, gamma, record_trace=True, caps=topes)
+    candidatas = candidatas_enumeracion(ids, B, topes)
+    enumera = candidatas <= LIMITE_ENUMERACION
+    if enumera:
+        opt_alloc, opt_util, evaluadas = NetworkEffectsModeler.exhaustive_competitive_optimum(
+            nodos, grafo, B, gamma, caps=topes)
+    miope = GreedyBudgetAllocator.allocate(nodos, B, caps=topes).allocations
     miope_util = NetworkEffectsModeler.evaluate_competitive_utility(nodos, grafo, miope, B, gamma)
-    t_med, t_lista = medir_ms(lambda: NetworkEffectsModeler.solve_competitive_heuristic(nodos, grafo, B, gamma), rep)
-    t_vor, t_vor_l = medir_ms(lambda: NetworkEffectsModeler.solve_competitive_greedy(nodos, grafo, B, gamma), rep)
+    t_med, t_lista = medir_ms(lambda: NetworkEffectsModeler.solve_competitive_heuristic(
+        nodos, grafo, B, gamma, caps=topes), rep)
+    t_vor, t_vor_l = medir_ms(lambda: NetworkEffectsModeler.solve_competitive_greedy(
+        nodos, grafo, B, gamma, caps=topes), rep)
 
     checks = []
     total = sum(res.allocations.values())
     check(checks, "V3C_presupuesto", "sum x_i <= B", total, f"<= {B}", total <= B)
+    if topes:
+        ok_topes = all(res.allocations.get(i, 0) <= topes.get(i, B) for i in ids)
+        check(checks, "V3C_topes", "x_i <= presupuesto_total_nodo de cada nodo", ok_topes, True, ok_topes)
     recalculada = NetworkEffectsModeler.evaluate_competitive_utility(nodos, grafo, res.allocations, B, gamma)
     check(checks, "V3C_utilidad", "U recalculada desde la entrada = U reportada", round(recalculada, 9),
           round(res.total_system_utility, 9), abs(recalculada - res.total_system_utility) <= TOL)
     check(checks, "V3C_no_peor_que_voraz", "U(heurística) >= U(voraz)", round(res.total_system_utility, 9),
           f">= {round(res.greedy_utility, 9)}", res.total_system_utility >= res.greedy_utility - TOL)
     esp = caso.esperado
-    for clave, nombre, alloc, util in (("voraz", "del voraz", res.greedy_allocations, res.greedy_utility),
-                                       ("optimo", "del óptimo", opt_alloc, opt_util),
-                                       ("heuristica", "de la heurística", res.allocations,
-                                        res.total_system_utility)):
+    comparaciones = [("voraz", "del voraz", res.greedy_allocations, res.greedy_utility),
+                     ("heuristica", "de la heurística", res.allocations, res.total_system_utility)]
+    if enumera:
+        comparaciones.insert(1, ("optimo", "del óptimo", opt_alloc, opt_util))
+    for clave, desc, alloc, util in comparaciones:
         if clave not in esp:
             continue
         if "asignacion" in esp[clave]:
             obs = como_lista(alloc, ids)
-            check(checks, f"CTRL_{clave}_asignacion", f"asignación {nombre} en el caso de control", obs,
+            check(checks, f"CTRL_{clave}_asignacion", f"asignación {desc} en el caso de control", obs,
                   esp[clave]["asignacion"], obs == esp[clave]["asignacion"])
         if "utilidad" in esp[clave]:
-            check(checks, f"CTRL_{clave}_utilidad", f"utilidad {nombre} en el caso de control", round(util, 9),
+            check(checks, f"CTRL_{clave}_utilidad", f"utilidad {desc} en el caso de control", round(util, 9),
                   esp[clave]["utilidad"], abs(util - esp[clave]["utilidad"]) <= 1e-7)
 
     resultado = {
-        "voraz_impacto_neto": {"asignacion": como_lista(res.greedy_allocations, ids), "utilidad": res.greedy_utility},
-        "mejor_nodo_unico": {"asignacion": como_lista(res.concentration_allocations, ids),
+        "voraz_impacto_neto": {"asignacion": asignacion_salida(caso, res.greedy_allocations, ids),
+                               "utilidad": res.greedy_utility},
+        "mejor_nodo_unico": {"asignacion": asignacion_salida(caso, res.concentration_allocations, ids),
                              "utilidad": res.concentration_utility},
-        "heuristica_propuesta": {"asignacion": como_lista(res.allocations, ids), "utilidad": res.total_system_utility,
-                                 "estrategia": res.chosen_strategy},
-        "optimo_exhaustivo": {"asignacion": como_lista(opt_alloc, ids), "utilidad": opt_util,
-                              "asignaciones_evaluadas": evaluadas},
-        "voraz_miope_parte1": {"asignacion": como_lista(miope, ids), "utilidad": miope_util},
+        "heuristica_propuesta": {"asignacion": asignacion_salida(caso, res.allocations, ids),
+                                 "utilidad": res.total_system_utility, "estrategia": res.chosen_strategy},
+        "optimo_exhaustivo": ({"asignacion": asignacion_salida(caso, opt_alloc, ids), "utilidad": opt_util,
+                               "asignaciones_evaluadas": evaluadas} if enumera else
+                              {"omitido": f"{candidatas} candidatas > {LIMITE_ENUMERACION}"}),
+        "voraz_miope_parte1": {"asignacion": asignacion_salida(caso, miope, ids), "utilidad": miope_util},
     }
+    if topes:
+        resultado["topes"] = por_nodo(caso, topes)
     traza = [f"Factor de congestión F(s) = max(0, 1 - gamma * s / B), gamma = {gamma}, B = {B}",
-             "Aristas: " + ", ".join(f"{u}-{v}" for u, v in caso.aristas),
-             "1) Voraz por impacto neto:"]
+             "Aristas: " + ", ".join(f"{nombre(caso, u)}-{nombre(caso, v)}" for u, v in caso.aristas)]
+    if topes:
+        traza.append("topes x_i <= " + ", ".join(f"{nombre(caso, i)}: {c}" for i, c in sorted(topes.items())))
+    traza.append("1) Voraz por impacto neto:")
     for st in res.step_traces:
-        gan = ", ".join(f"{i}: {g:.4f}" for i, g in sorted(st.net_gains.items()))
+        gan = ", ".join(f"{nombre(caso, i)}: {g:.4f}" for i, g in sorted(st.net_gains.items()))
         if st.chosen_node_id is None:
             traza.append(f"    Unidad {st.unit}: Delta_neto {{{gan}}} -> ninguno > 0, se detiene")
         else:
-            traza.append(f"    Unidad {st.unit}: Delta_neto {{{gan}}} -> nodo {st.chosen_node_id}; "
-                         f"x = {como_lista(st.allocations_after, ids)}")
-    traza.append(f"    Resultado: x = {resultado['voraz_impacto_neto']['asignacion']}, U = {res.greedy_utility:.6f}")
+            traza.append(f"    Unidad {st.unit}: Delta_neto {{{gan}}} -> nodo {nombre(caso, st.chosen_node_id)}; "
+                         f"x = {x_traza(caso, st.allocations_after, ids)}")
+    traza.append(f"    Resultado: x = {x_traza(caso, res.greedy_allocations, ids)}, U = {res.greedy_utility:.6f}")
     traza.append("2) Mejor concentración en un solo nodo (x = t * e_i):")
     for ct in res.concentration_traces:
-        traza.append(f"    nodo {ct.node_id}: mejor t = {ct.best_t}, U = {ct.utility:.6f}")
+        traza.append(f"    nodo {nombre(caso, ct.node_id)}: mejor t = {ct.best_t}, U = {ct.utility:.6f}")
     traza.append(f"3) Heurística propuesta = mejor de (1) y (2): {res.chosen_strategy}, "
-                 f"x = {resultado['heuristica_propuesta']['asignacion']}, U = {res.total_system_utility:.6f}")
-    traza.append(f"Óptimo exhaustivo ({evaluadas} asignaciones con sum x <= B): "
-                 f"x = {resultado['optimo_exhaustivo']['asignacion']}, U = {opt_util:.6f}")
+                 f"x = {x_traza(caso, res.allocations, ids)}, U = {res.total_system_utility:.6f}")
+    if enumera:
+        traza.append(f"Óptimo exhaustivo ({evaluadas} asignaciones con sum x <= B): "
+                     f"x = {x_traza(caso, opt_alloc, ids)}, U = {opt_util:.6f}")
+    else:
+        traza.append(f"Óptimo exhaustivo omitido: {candidatas} candidatas > {LIMITE_ENUMERACION}")
     traza.append(f"Referencia, voraz miope de la Parte 1 (ignora la interferencia): "
-                 f"x = {resultado['voraz_miope_parte1']['asignacion']}, U = {miope_util:.6f}")
+                 f"x = {x_traza(caso, miope, ids)}, U = {miope_util:.6f}")
     tam = {"N": len(nodos), "|E|": grafo.total_edges, "B": B, "gamma": gamma}
     tiempos = {"heuristica_mediana_ms": t_med, "heuristica_mediciones_ms": t_lista,
                "voraz_mediana_ms": t_vor, "voraz_mediciones_ms": t_vor_l}
@@ -387,11 +492,20 @@ def main() -> int:
         return 2
 
     try:
-        caso = leer_caso_variante(args.archivo)
+        casos = leer_casos_variante(args.archivo)
     except ErrorCaso as e:
         print(f"ERROR EN EL CASO: {e}")
         return 2
 
+    # Un archivo del formato docente puede traer varios casos (V3: aditivo y competencia).
+    todas_global = True
+    for caso in casos:
+        todas_global &= ejecutar_caso(caso, args, len(casos) > 1)
+    return 0 if todas_global else 1
+
+
+def ejecutar_caso(caso: CasoVariante, args, varios: bool) -> bool:
+    """Ejecuta un caso, escribe salida.json y traza.txt y devuelve True si todo se cumple."""
     resultado, tiempos, lineas_traza, checks, tam = EJECUTORES[caso.variante](caso, args.repeticiones)
     todas = all(c["cumple"] for c in checks)
     salida = {
@@ -407,8 +521,14 @@ def main() -> int:
         "comprobaciones": checks,
         "todas_cumplen": todas,
     }
+    if caso.formato == "docente":
+        salida["formato"] = "docente"
+        salida["nodos"] = caso.etiquetas
 
-    carpeta = args.salida or os.path.join(project_root, "results", caso.nombre)
+    if args.salida:
+        carpeta = os.path.join(args.salida, caso.nombre) if varios else args.salida
+    else:
+        carpeta = os.path.join(project_root, "results", caso.nombre)
     os.makedirs(carpeta, exist_ok=True)
     ruta_json = os.path.join(carpeta, "salida.json")
     ruta_traza = os.path.join(carpeta, "traza.txt")
@@ -425,7 +545,7 @@ def main() -> int:
           + (f" (fallan: {', '.join(fallas)})" if fallas else ""))
     print(f"  Salida: {ruta_json}")
     print(f"  Traza:  {ruta_traza}")
-    return 0 if todas else 1
+    return todas
 
 
 if __name__ == "__main__":

@@ -17,7 +17,7 @@ Modela la interdependencia entre nodos conectados por un grafo de red G = (V, E)
 
 import itertools
 import math
-from typing import Any, List, Dict, Optional, Tuple, Set
+from typing import Any, Callable, List, Dict, Optional, Tuple, Set
 from dataclasses import dataclass, field
 from src.core.models import FederatedNode, NetworkGraph, ConcaveUtilityFunction, TabularUtilityFunction
 from src.parte1_reparto.greedy_budget import GreedyBudgetAllocator
@@ -39,12 +39,14 @@ class AdditiveEffectiveUtility:
     por lo que el reparto voraz de la Parte 1 la usa sin cambios.
     """
 
-    def __init__(self, base: ConcaveUtilityFunction, gamma: float, degree: int):
+    def __init__(self, base: ConcaveUtilityFunction, gamma: float, degree: int,
+                 h: Optional[Callable[[int], float]] = None):
         self.base = base
         self.weight = gamma * degree  # gamma * deg(i) >= 0
+        self.h = h if h is not None else h_sinergia
 
     def evaluate(self, x: int) -> float:
-        return self.base.evaluate(x) + self.weight * h_sinergia(x)
+        return self.base.evaluate(x) + self.weight * self.h(x)
 
     def marginal_gain(self, current_x: int) -> float:
         return self.evaluate(current_x + 1) - self.evaluate(current_x)
@@ -101,7 +103,9 @@ class NetworkEffectsModeler:
         graph: NetworkGraph,
         total_budget: int,
         gamma: float = 0.2,
-        record_trace: bool = False
+        record_trace: bool = False,
+        h: Optional[Callable[[int], float]] = None,
+        caps: Optional[Dict[int, int]] = None
     ) -> NetworkEffectResult:
         """
         Resuelve el caso aditivo exactamente demostrando que se reduce a una suma
@@ -113,19 +117,23 @@ class NetworkEffectsModeler:
         :param total_budget: Presupuesto total B.
         :param gamma: Coeficiente de sinergia cooperativa (>= 0).
         :param record_trace: Guardar la traza por unidad del voraz sobre las w_i.
+        :param h: Función de sinergia h (cóncava, creciente, h(0) = 0). Por defecto sqrt(x).
+        :param caps: Tope opcional x_i <= c_i por nodo (p. ej. presupuesto total del nodo).
+                     Con topes el voraz sigue siendo óptimo (Parte 1 con topes, §2.3.1).
         :return: NetworkEffectResult.
         """
         if gamma < 0:
             raise ValueError("El coeficiente de sinergia gamma debe ser >= 0.")
 
         # Nodos virtuales con la utilidad efectiva w_i(x) = u_i(x) + gamma * deg(i) * h(x),
-        # con h(x) = sqrt(x) (ver h_sinergia)
+        # con h(x) = sqrt(x) por defecto (ver h_sinergia) o la h que se indique
         virtual_nodes: List[FederatedNode] = []
         for node in nodes:
             effective_func = AdditiveEffectiveUtility(
                 base=node.utility_func,
                 gamma=gamma,
-                degree=graph.degree(node.node_id)
+                degree=graph.degree(node.node_id),
+                h=h
             )
             virtual_nodes.append(FederatedNode(
                 node_id=node.node_id,
@@ -135,12 +143,13 @@ class NetworkEffectsModeler:
 
         # Como cada w_i es cóncava y creciente y U_total = sum_i w_i(x_i) es separable,
         # el algoritmo voraz de la Parte 1 es óptimo.
-        alloc_res = GreedyBudgetAllocator.allocate(virtual_nodes, total_budget, record_trace=record_trace)
+        alloc_res = GreedyBudgetAllocator.allocate(virtual_nodes, total_budget, record_trace=record_trace,
+                                                   caps=caps)
 
         # La utilidad reportada se calcula con la fórmula original (doble suma sobre vecinos),
         # no con w_i, para que sirva también como comprobación de la reducción.
         system_utility = NetworkEffectsModeler.evaluate_additive_utility(
-            nodes, graph, alloc_res.allocations, gamma
+            nodes, graph, alloc_res.allocations, gamma, h=h
         )
 
         return NetworkEffectResult(
@@ -157,17 +166,20 @@ class NetworkEffectsModeler:
         nodes: List[FederatedNode],
         graph: NetworkGraph,
         allocations: Dict[int, int],
-        gamma: float
+        gamma: float,
+        h: Optional[Callable[[int], float]] = None
     ) -> float:
         """
         Evalúa la utilidad total del caso aditivo con su definición original:
         U_total = sum_i [ u_i(x_i) + gamma * sum_{j in N(i)} h(x_j) ].
         """
+        if h is None:
+            h = h_sinergia
         total = 0.0
         for node in nodes:
             i = node.node_id
             total += node.utility_func.evaluate(allocations.get(i, 0))
-            total += gamma * sum(h_sinergia(allocations.get(j, 0)) for j in graph.neighbors(i))
+            total += gamma * sum(h(allocations.get(j, 0)) for j in graph.neighbors(i))
         return total
 
     @classmethod
@@ -176,25 +188,75 @@ class NetworkEffectsModeler:
         nodes: List[FederatedNode],
         graph: NetworkGraph,
         total_budget: int,
-        gamma: float
+        gamma: float,
+        h: Optional[Callable[[int], float]] = None,
+        caps: Optional[Dict[int, int]] = None
     ) -> Tuple[Dict[int, int], float, int]:
         """
-        Óptimo exacto del caso aditivo por enumeración de las asignaciones con sum x_i = B,
-        evaluadas con la fórmula original (doble suma). Referencia para instancias pequeñas.
+        Óptimo exacto del caso aditivo por enumeración de las asignaciones con
+        sum x_i = min(B, sum de topes) y x_i <= c_i, evaluadas con la fórmula original (doble suma).
+        Hay O((B + 1)^N) candidatas: solo para instancias pequeñas.
         :return: (asignación óptima, utilidad óptima, asignaciones evaluadas)
         """
         ids = [node.node_id for node in nodes]
+        limites = [min(total_budget, caps.get(i, total_budget)) if caps else total_budget for i in ids]
+        objetivo = min(total_budget, sum(limites))
         best_alloc: Dict[int, int] = {i: 0 for i in ids}
         best_util = -float("inf")
         evaluated = 0
-        for p in itertools.product(range(total_budget + 1), repeat=len(ids)):
-            if sum(p) == total_budget:
+        for p in itertools.product(*(range(c + 1) for c in limites)):
+            if sum(p) == objetivo:
                 cand = dict(zip(ids, p))
-                util = cls.evaluate_additive_utility(nodes, graph, cand, gamma)
+                util = cls.evaluate_additive_utility(nodes, graph, cand, gamma, h=h)
                 evaluated += 1
                 if util > best_util + 1e-12:
                     best_util, best_alloc = util, cand
         return best_alloc, best_util, evaluated
+
+    @staticmethod
+    def dp_additive_optimum(
+        nodes: List[FederatedNode],
+        graph: NetworkGraph,
+        total_budget: int,
+        gamma: float,
+        h: Optional[Callable[[int], float]] = None,
+        caps: Optional[Dict[int, int]] = None
+    ) -> Tuple[Dict[int, int], float]:
+        """
+        Óptimo exacto del caso aditivo por programación dinámica sobre la forma separable
+        U = sum_i w_i(x_i), con w_i(x) = u_i(x) + gamma deg(i) h(x), sum x_i <= B y x_i <= c_i.
+        Es independiente del voraz y escala a instancias donde la enumeración no cabe:
+        O(N * B * c), con c = max(c_i) <= B.
+        :return: (asignación óptima, utilidad óptima)
+        """
+        if h is None:
+            h = h_sinergia
+        NEG = -float("inf")
+        best = [0.0] + [NEG] * total_budget      # best[b] = mejor valor gastando exactamente b
+        elecciones: List[List[int]] = []         # elecciones[k][b] = x del nodo k en el óptimo
+        for node in nodes:
+            i = node.node_id
+            tope = min(total_budget, caps.get(i, total_budget)) if caps else total_budget
+            peso = gamma * graph.degree(i)
+            w = [node.utility_func.evaluate(x) + peso * h(x) for x in range(tope + 1)]
+            nuevo = [NEG] * (total_budget + 1)
+            eleccion = [0] * (total_budget + 1)
+            for b in range(total_budget + 1):
+                if best[b] == NEG:
+                    continue
+                for x in range(min(tope, total_budget - b) + 1):
+                    valor = best[b] + w[x]
+                    if valor > nuevo[b + x] + 1e-12:
+                        nuevo[b + x], eleccion[b + x] = valor, x
+            best = nuevo
+            elecciones.append(eleccion)
+        b_opt = max(range(total_budget + 1), key=lambda b: (best[b], -b))
+        alloc: Dict[int, int] = {}
+        b = b_opt
+        for node, eleccion in zip(reversed(nodes), reversed(elecciones)):
+            alloc[node.node_id] = eleccion[b]
+            b -= eleccion[b]
+        return {node.node_id: alloc[node.node_id] for node in nodes}, best[b_opt]
 
     # -----------------------------------------------------------------
     # 2. CASO COMPETITIVO (Interferencia y Congestión de Canal)
@@ -238,7 +300,8 @@ class NetworkEffectsModeler:
         graph: NetworkGraph,
         total_budget: int,
         gamma: float = 0.5,
-        record_trace: bool = False
+        record_trace: bool = False,
+        caps: Optional[Dict[int, int]] = None
     ) -> NetworkEffectResult:
         """
         Voraz por impacto marginal neto (el "voraz" del caso de competencia):
@@ -256,6 +319,7 @@ class NetworkEffectsModeler:
 
         Parada: el modelo exige sum x_i <= B; si ningún nodo tiene Delta_neto > 0,
         asignar otra unidad empeoraría (o no mejoraría) el sistema y el algoritmo se detiene.
+        Topes opcionales: un nodo con x_i = c_i deja de ser candidato.
 
         Complejidad: O(B * (N + |E|)).
         """
@@ -280,6 +344,8 @@ class NetworkEffectsModeler:
 
             for node in nodes:
                 i = node.node_id
+                if caps is not None and allocations[i] >= caps.get(i, total_budget):
+                    continue  # el nodo llegó a su tope
                 own = node.utility_func.marginal_gain(allocations[i]) * factor(neighbor_sum[i])
                 penalty = sum(
                     current_u[j] * (factor(neighbor_sum[j] + 1) - factor(neighbor_sum[j]))
@@ -322,7 +388,8 @@ class NetworkEffectsModeler:
         nodes: List[FederatedNode],
         graph: NetworkGraph,
         total_budget: int,
-        gamma: float = 0.5
+        gamma: float = 0.5,
+        caps: Optional[Dict[int, int]] = None
     ) -> Tuple[Dict[int, int], float, List[ConcentrationTrace]]:
         """
         Mejor asignación que pone todo el gasto en un solo nodo: x = t * e_i, con 1 <= t <= B.
@@ -333,6 +400,7 @@ class NetworkEffectsModeler:
         Para cada i, la suma de vecinos cuesta O(deg(i)) y recorrer t = 1..B cuesta O(B):
         en total O(N * B + |E|), que está dentro de O(B * (N + |E|)).
         Desempate: menor id del nodo y, para un mismo nodo, menor t.
+        Topes opcionales: para el nodo i, t llega solo hasta min(B, c_i); si c_i = 0 se omite.
         """
         allocations: Dict[int, int] = {node.node_id: 0 for node in nodes}
         if total_budget <= 0 or not nodes:
@@ -346,9 +414,12 @@ class NetworkEffectsModeler:
 
         for node in sorted(nodes, key=lambda n: n.node_id):
             i = node.node_id
+            limite = min(total_budget, caps.get(i, total_budget)) if caps is not None else total_budget
+            if limite <= 0:
+                continue
             neighbors_u0 = sum(u0[j] for j in graph.neighbors(i) if j in by_id)
             node_best_value, node_best_t = -float("inf"), 0
-            for t in range(1, total_budget + 1):
+            for t in range(1, limite + 1):
                 value = (base + node.utility_func.evaluate(t) - u0[i]
                          + (cls._congestion_factor(t, gamma, total_budget) - 1.0) * neighbors_u0)
                 if value > node_best_value:
@@ -357,6 +428,8 @@ class NetworkEffectsModeler:
             if node_best_value > best_value:
                 best_value, best_id, best_t = node_best_value, i, node_best_t
 
+        if best_id is None:  # todos los nodos tienen tope 0
+            return allocations, base, traces
         allocations[best_id] = best_t
         return allocations, best_value, traces
 
@@ -367,7 +440,8 @@ class NetworkEffectsModeler:
         graph: NetworkGraph,
         total_budget: int,
         gamma: float = 0.5,
-        record_trace: bool = False
+        record_trace: bool = False,
+        caps: Optional[Dict[int, int]] = None
     ) -> NetworkEffectResult:
         """
         Heurística propuesta para el caso de competencia: devuelve la mejor entre
@@ -383,8 +457,10 @@ class NetworkEffectsModeler:
         Si empatan, se conserva la solución del voraz.
         Complejidad: O(B * (N + |E|)) + O(N * B + |E|) = O(B * (N + |E|)).
         """
-        greedy = cls.solve_competitive_greedy(nodes, graph, total_budget, gamma, record_trace=record_trace)
-        conc_alloc, _, conc_traces = cls.best_single_node_concentration(nodes, graph, total_budget, gamma)
+        greedy = cls.solve_competitive_greedy(nodes, graph, total_budget, gamma, record_trace=record_trace,
+                                              caps=caps)
+        conc_alloc, _, conc_traces = cls.best_single_node_concentration(nodes, graph, total_budget, gamma,
+                                                                        caps=caps)
         conc_util = cls.evaluate_competitive_utility(nodes, graph, conc_alloc, total_budget, gamma)
 
         if total_budget > 0 and conc_util > greedy.total_system_utility + 1e-12:
@@ -412,10 +488,12 @@ class NetworkEffectsModeler:
         nodes: List[FederatedNode],
         graph: NetworkGraph,
         total_budget: int,
-        gamma: float = 0.5
+        gamma: float = 0.5,
+        caps: Optional[Dict[int, int]] = None
     ) -> Tuple[Dict[int, int], float, int]:
         """
-        Óptimo exacto por enumeración de todas las asignaciones enteras con sum x_i <= B.
+        Óptimo exacto por enumeración de todas las asignaciones enteras con sum x_i <= B
+        (y x_i <= c_i si se dan topes).
         Hay C(B + N, N) asignaciones; solo se usa como referencia en instancias pequeñas.
         Desempate: la primera asignación en orden lexicográfico de (x_1, ..., x_N).
         :return: (asignación óptima, utilidad óptima, número de asignaciones evaluadas)
@@ -424,7 +502,8 @@ class NetworkEffectsModeler:
         best_alloc: Dict[int, int] = {i: 0 for i in ids}
         best_util = -float("inf")
         evaluated = 0
-        for p in itertools.product(range(total_budget + 1), repeat=len(ids)):
+        limites = [min(total_budget, caps.get(i, total_budget)) if caps else total_budget for i in ids]
+        for p in itertools.product(*(range(c + 1) for c in limites)):
             if sum(p) <= total_budget:
                 cand = dict(zip(ids, p))
                 util = cls.evaluate_competitive_utility(nodes, graph, cand, total_budget, gamma)

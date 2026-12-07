@@ -11,6 +11,9 @@ Este informe cubre las tres variantes que la guía de la segunda entrega asigna 
 | Control V2 | `python scripts/run_variante.py data/casos/variantes/v2_control.json` | `results/v2_control/` |
 | Control V3 aditivo | `python scripts/run_variante.py data/casos/variantes/v3_aditivo_control.json` | `results/v3_aditivo_control/` |
 | Control V3 competencia (guía) | `python scripts/run_variante.py data/casos/variantes/v3_competencia_control.json` | `results/v3_competencia_control/` |
+| Datos de prueba de la profesora, V1 | `python scripts/run_variante.py data/casos/docente/g2/variante_1.json` | `results/docente_variante_1/` |
+| Datos de prueba de la profesora, V2 | `python scripts/run_variante.py data/casos/docente/g2/variante_2.json` | `results/docente_variante_2/` |
+| Datos de prueba de la profesora, V3 | `python scripts/run_variante.py data/casos/docente/g2/variante_3.json` | `results/docente_variante_3_aditivo/` y `results/docente_variante_3_competencia/` |
 | Validaciones y mediciones | `python scripts/run_all.py` | consola (copia en `results/run_all_salida.txt`) y `results/figures/` |
 
 Cada carpeta de control tiene `salida.json` (resultado, tiempos, comprobaciones) y `traza.txt` (traza paso a paso). Los tiempos de los controles son la mediana de 7 repeticiones sin traza (`--repeticiones 7`). Todas las instancias usan semilla fija. Los tiempos dependen de la máquina; lo que se contrasta con la teoría es su crecimiento, no su valor absoluto.
@@ -231,7 +234,20 @@ Ajuste $t \approx c\,B(N + |E|)$: $c = 1.336 \times 10^{-6}$ s, $R^2 = 1.0000$ (
 
 ---
 
-## 4. Consistencia y Decisiones del Equipo
+## 4. Datos de Prueba de la Profesora (G2)
+
+Los tres archivos de prueba de la segunda entrega están en `data/casos/docente/g2/` sin cambios y se ejecutan con el mismo `run_variante.py`. Para leerlos solo se agregó la capa de entrada (fallas fijadas por ronda, $h$ por tabla y tope por nodo en la V3; Manual Técnico, §10.6). Los algoritmos son los mismos de las secciones 1–3. Los archivos no traen el resultado esperado, así que cada valor se contrasta con un óptimo exacto o con un cálculo independiente hecho fuera del proyecto.
+
+| Caso | Resultado del código | Referencia |
+|---|---|---|
+| V1 ($N = 10$, $W = 12$) | Voraz por densidad N01, N08, N05, N02 con $f = 12$ (gana sobre el mejor nodo individual) | Óptimo $2^N$: 12 |
+| V2 ($T = 3$, $k = 4$, $B = 15$, fallas fijadas) | Uniforme $B_t = (5, 5, 5)$: $U = 406$, gasta 15. Concentrada $B_t = (7, 5, 2)$: $U = 360$, gasta 14 | Cálculo independiente: mismos valores. La uniforme rinde más, como predice §2.3 |
+| V3 aditivo ($B = 8$, $\gamma = 1$, topes 3) | Voraz sobre $w_i$: $U = 118$ | Programación dinámica: 118 (la enumeración tendría $4^{10}$ candidatas y se omite) |
+| V3 competencia ($B = 2$, $\gamma = 1$, topes 3) | Voraz por impacto neto $\{N10: 2\}$ con 16; heurística $\{N09: 2\}$ con 18 (gana la concentración) | Óptimo exhaustivo (66 asignaciones): $\{N09: 2\}$ con 18. El voraz miope de la Parte 1 da 11.5 |
+
+Dos observaciones. En la V2 concentrada, $\lfloor 15 \cdot 3/6 \rfloor = 7$, $\lfloor 15 \cdot 2/6 \rfloor = 5$ y $\lfloor 15 \cdot 1/6 \rfloor = 2$ suman 14: queda 1 unidad sin programar (decisión 1 de §5), que se reporta como `no_programado_por_redondeo`. En la primera ronda ninguna política gasta todo su $B_t$, porque los nodos elegidos llegan a sus topes, y lo sobrante pasa a la ronda 2 por el arrastre. En competencia se repite lo que muestra el control de la guía: el voraz por ganancia no llega al óptimo y la concentración en un nodo sí.
+
+## 5. Consistencia y Decisiones del Equipo
 
 - **Misma versión.** El informe, los manuales, el código y las evidencias (`results/`) corresponden al mismo commit. Los controles se regeneran con los comandos de la tabla inicial y `run_all.py` con `python scripts/run_all.py`.
 - **Solución base.** La primera entrega no cambió: `python scripts/run_caso.py data/casos/entrada_G2.json` sigue dando $A = [0, 3, 5, 8, 6]$, $f(A) = 28$ y $U = 124.741211$ con las 9 comprobaciones cumplidas.
@@ -242,7 +258,7 @@ Ajuste $t \approx c\,B(N + |E|)$: $c = 1.336 \times 10^{-6}$ s, $R^2 = 1.0000$ (
   4. Desempates: V1, el primer nodo en el orden de entrada; V3 competencia, el menor id (voraz) y el menor id y luego el menor $t$ (concentración). Ninguno se eligió para forzar los números del control: con cualquier desempate el voraz da $(2,0)$, porque en el control no hay empates.
 - **Casos construidos por el equipo.** La guía fija valores solo para el control de competencia de la V3. Los controles de la V1, la V2 y el caso aditivo de la V3 los construyó el equipo; sus valores esperados se calcularon a mano (V1) o se comprueban contra un óptimo exhaustivo (V1, V3 aditivo) o con invariantes (V2).
 
-## 5. Referencias
+## 6. Referencias
 
 1. Khuller, S., Moss, A., & Naor, J. (1999). The budgeted maximum coverage problem. *Information Processing Letters*, 70(1), 39–45.
 2. Nemhauser, G. L., Wolsey, L. A., & Fisher, M. L. (1978). An analysis of approximations for maximizing submodular set functions—I. *Mathematical Programming*, 14(1), 265–294.

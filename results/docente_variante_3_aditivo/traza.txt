@@ -1,0 +1,32 @@
+==============================================================================
+ TRAZA DEL CASO DE CONTROL 'docente_variante_3_aditivo' (v3_aditivo)
+==============================================================================
+ Archivo: data/casos/docente/g2/variante_3.json
+ Fecha:   2026-12-06T23:59:58
+ Tamaño de la entrada: N = 10, |E| = 14, B = 8, gamma = 1.0
+ Descripción: Datos de prueba de la profesora (G2, variante 3, aditivo).
+------------------------------------------------------------------------------
+Utilidad efectiva w_i(x) = u_i(x) + gamma * deg(i) * h(x), gamma = 1.0, h(x) dada por tabla [0.0, 3.0, 5.0, 6.0]
+grados: deg(N01) = 2, deg(N02) = 3, deg(N03) = 3, deg(N04) = 3, deg(N05) = 4, deg(N06) = 3, deg(N07) = 3, deg(N08) = 3, deg(N09) = 3, deg(N10) = 1
+topes x_i <= N01: 3, N02: 3, N03: 3, N04: 3, N05: 3, N06: 3, N07: 3, N08: 3, N09: 3, N10: 3
+Unidad 1: ganancias de w_i disponibles {N01: 12.0000, N02: 14.0000, N03: 16.0000, N04: 13.0000, N05: 20.0000, N06: 12.0000, N07: 15.0000, N08: 14.0000, N09: 13.0000, N10: 12.0000} -> nodo N05 (+20.0000); x = {N05: 1}
+Unidad 2: ganancias de w_i disponibles {N01: 12.0000, N02: 14.0000, N03: 16.0000, N04: 13.0000, N05: 13.0000, N06: 12.0000, N07: 15.0000, N08: 14.0000, N09: 13.0000, N10: 12.0000} -> nodo N03 (+16.0000); x = {N03: 1, N05: 1}
+Unidad 3: ganancias de w_i disponibles {N01: 12.0000, N02: 14.0000, N03: 10.0000, N04: 13.0000, N05: 13.0000, N06: 12.0000, N07: 15.0000, N08: 14.0000, N09: 13.0000, N10: 12.0000} -> nodo N07 (+15.0000); x = {N03: 1, N05: 1, N07: 1}
+Unidad 4: ganancias de w_i disponibles {N01: 12.0000, N02: 14.0000, N03: 10.0000, N04: 13.0000, N05: 13.0000, N06: 12.0000, N07: 9.0000, N08: 14.0000, N09: 13.0000, N10: 12.0000} -> nodo N02 (+14.0000); x = {N02: 1, N03: 1, N05: 1, N07: 1}
+Unidad 5: ganancias de w_i disponibles {N01: 12.0000, N02: 9.0000, N03: 10.0000, N04: 13.0000, N05: 13.0000, N06: 12.0000, N07: 9.0000, N08: 14.0000, N09: 13.0000, N10: 12.0000} -> nodo N08 (+14.0000); x = {N02: 1, N03: 1, N05: 1, N07: 1, N08: 1}
+Unidad 6: ganancias de w_i disponibles {N01: 12.0000, N02: 9.0000, N03: 10.0000, N04: 13.0000, N05: 13.0000, N06: 12.0000, N07: 9.0000, N08: 8.0000, N09: 13.0000, N10: 12.0000} -> nodo N04 (+13.0000); x = {N02: 1, N03: 1, N04: 1, N05: 1, N07: 1, N08: 1}
+Unidad 7: ganancias de w_i disponibles {N01: 12.0000, N02: 9.0000, N03: 10.0000, N04: 9.0000, N05: 13.0000, N06: 12.0000, N07: 9.0000, N08: 8.0000, N09: 13.0000, N10: 12.0000} -> nodo N05 (+13.0000); x = {N02: 1, N03: 1, N04: 1, N05: 2, N07: 1, N08: 1}
+Unidad 8: ganancias de w_i disponibles {N01: 12.0000, N02: 9.0000, N03: 10.0000, N04: 9.0000, N05: 6.0000, N06: 12.0000, N07: 9.0000, N08: 8.0000, N09: 13.0000, N10: 12.0000} -> nodo N09 (+13.0000); x = {N02: 1, N03: 1, N04: 1, N05: 2, N07: 1, N08: 1, N09: 1}
+Voraz: x = {N02: 1, N03: 1, N04: 1, N05: 2, N07: 1, N08: 1, N09: 1}, U = 118.000000
+Óptimo por programación dinámica: x = {N02: 1, N03: 1, N04: 1, N05: 2, N07: 1, N08: 1, N09: 1}, U = 118.000000
+Óptimo exhaustivo omitido: 1048576 candidatas > 100000
+------------------------------------------------------------------------------
+ Tiempos (mediana, ms): repeticiones = 7, mediana_ms = 0.041000
+------------------------------------------------------------------------------
+ Comprobaciones:
+   [CUMPLE] V3A_presupuesto: sum x_i = min(B, sum de topes) (observado 8, esperado 8)
+   [CUMPLE] V3A_topes: x_i <= presupuesto_total_nodo de cada nodo (observado True, esperado True)
+   [CUMPLE] V3A_dominio: x_i enteros >= 0 (observado True, esperado True)
+   [CUMPLE] V3A_optimo_pd: U(voraz) = U(óptimo por programación dinámica sobre w_i) (observado 118.0, esperado 118.0)
+ Resultado global: TODAS LAS COMPROBACIONES SE CUMPLEN
+==============================================================================

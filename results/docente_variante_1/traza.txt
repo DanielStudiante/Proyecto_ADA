@@ -1,0 +1,73 @@
+==============================================================================
+ TRAZA DEL CASO DE CONTROL 'docente_variante_1' (v1)
+==============================================================================
+ Archivo: data/casos/docente/g2/variante_1.json
+ Fecha:   2026-12-06T23:59:58
+ Tamaño de la entrada: N = 10, m = 12, L = 12.0
+ Descripción: Datos de prueba de la profesora (G2, variante 1).
+------------------------------------------------------------------------------
+Paso 1: f antes = 0, presupuesto restante = 12
+    nodo N01: ganancia   3, costo      2, densidad 1.5000  <== elegido
+    nodo N02: ganancia   3, costo      3, densidad 1.0000
+    nodo N03: ganancia   3, costo      4, densidad 0.7500
+    nodo N04: ganancia   1, costo      1, densidad 1.0000
+    nodo N05: ganancia   4, costo      5, densidad 0.8000
+    nodo N06: ganancia   2, costo      3, densidad 0.6667
+    nodo N07: ganancia   3, costo      6, densidad 0.5000
+    nodo N08: ganancia   3, costo      2, densidad 1.5000
+    nodo N09: ganancia   2, costo      4, densidad 0.5000
+    nodo N10: ganancia   4, costo      5, densidad 0.8000
+    f después = 3
+Paso 2: f antes = 3, presupuesto restante = 10
+    nodo N02: ganancia   2, costo      3, densidad 0.6667
+    nodo N03: ganancia   3, costo      4, densidad 0.7500
+    nodo N04: ganancia   0, costo      1, densidad 0.0000
+    nodo N05: ganancia   4, costo      5, densidad 0.8000
+    nodo N06: ganancia   1, costo      3, densidad 0.3333
+    nodo N07: ganancia   3, costo      6, densidad 0.5000
+    nodo N08: ganancia   3, costo      2, densidad 1.5000  <== elegido
+    nodo N09: ganancia   2, costo      4, densidad 0.5000
+    nodo N10: ganancia   3, costo      5, densidad 0.6000
+    f después = 6
+Paso 3: f antes = 6, presupuesto restante = 8
+    nodo N02: ganancia   2, costo      3, densidad 0.6667
+    nodo N03: ganancia   2, costo      4, densidad 0.5000
+    nodo N04: ganancia   0, costo      1, densidad 0.0000
+    nodo N05: ganancia   4, costo      5, densidad 0.8000  <== elegido
+    nodo N06: ganancia   1, costo      3, densidad 0.3333
+    nodo N07: ganancia   2, costo      6, densidad 0.3333
+    nodo N09: ganancia   1, costo      4, densidad 0.2500
+    nodo N10: ganancia   2, costo      5, densidad 0.4000
+    f después = 10
+Paso 4: f antes = 10, presupuesto restante = 3
+    nodo N02: ganancia   2, costo      3, densidad 0.6667  <== elegido
+    nodo N04: ganancia   0, costo      1, densidad 0.0000
+    nodo N06: ganancia   0, costo      3, densidad 0.0000
+    f después = 12
+Paso 5: f antes = 12, presupuesto restante = 0
+    ningún candidato que quepa tiene ganancia > 0: el voraz se detiene
+
+Voraz por densidad: ['N01', 'N08', 'N05', 'N02'], f = 12, costo = 12
+Mejor nodo individual (f({i}) de cada nodo con c_i <= L):
+    nodo N01: f = 3
+    nodo N02: f = 3
+    nodo N03: f = 3
+    nodo N04: f = 1
+    nodo N05: f = 4  <== mejor
+    nodo N06: f = 2
+    nodo N07: f = 3
+    nodo N08: f = 3
+    nodo N09: f = 2
+    nodo N10: f = 4
+Decisión: density_greedy (f = 12); óptimo exacto 2^N = 12 con ['N01', 'N02', 'N05', 'N08']
+------------------------------------------------------------------------------
+ Tiempos (mediana, ms): repeticiones = 7, mediana_ms = 0.007300
+------------------------------------------------------------------------------
+ Comprobaciones:
+   [CUMPLE] V1_factible: costo total de la selección <= L (observado 12.0, esperado <= 12.0)
+   [CUMPLE] V1_sin_repetidos: la selección no repite nodos (observado 4, esperado 4)
+   [CUMPLE] V1_utilidad: f(A) recalculada desde la entrada = f(A) reportada (observado 12, esperado 12)
+   [CUMPLE] V1_mejor_de_dos: f(A) = max(f(voraz por densidad), f(mejor nodo individual)) (observado 12, esperado 12)
+   [CUMPLE] V1_cota: f(A) >= 1/2 (1 - 1/e) * OPT (Khuller, Moss y Naor 1999) (observado 1.0, esperado >= 0.316060)
+ Resultado global: TODAS LAS COMPROBACIONES SE CUMPLEN
+==============================================================================

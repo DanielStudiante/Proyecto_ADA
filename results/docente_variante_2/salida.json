@@ -1,0 +1,435 @@
+{
+  "caso": "docente_variante_2",
+  "variante": "v2",
+  "descripcion": "Datos de prueba de la profesora (G2, variante 2).",
+  "archivo": "data/casos/docente/g2/variante_2.json",
+  "fecha": "2026-12-06T23:59:58",
+  "tamano_entrada": {
+    "N": 10,
+    "m": 51,
+    "k": 4,
+    "T": 3,
+    "B": 15,
+    "fallas": "fijadas por ronda"
+  },
+  "parametros": {
+    "T": 3,
+    "k": 4,
+    "B": 15,
+    "q": null,
+    "semilla": null,
+    "politicas": [
+      "uniform",
+      "front_loaded"
+    ]
+  },
+  "resultado": {
+    "politicas": {
+      "uniform": {
+        "B_t_programado": [
+          5,
+          5,
+          5
+        ],
+        "utilidad_total": 406.0,
+        "utilidad_por_ronda": [
+          60.0,
+          157.0,
+          189.0
+        ],
+        "gastado_total": 15,
+        "no_gastado_al_final": 0,
+        "no_programado_por_redondeo": 0,
+        "participaciones": 12,
+        "consumo_por_nodo": {
+          "N01": 1,
+          "N02": 1,
+          "N03": 1,
+          "N04": 1,
+          "N05": 3,
+          "N06": 3,
+          "N07": 1,
+          "N08": 1,
+          "N09": 0,
+          "N10": 3
+        },
+        "rondas": [
+          {
+            "ronda": 1,
+            "B_t": 5,
+            "arrastre_entra": 0,
+            "disponible": 5,
+            "fallan": [
+              "N09",
+              "N10"
+            ],
+            "nodos_disponibles": [
+              "N01",
+              "N02",
+              "N03",
+              "N04",
+              "N05",
+              "N06",
+              "N07",
+              "N08"
+            ],
+            "seleccion": [
+              "N01",
+              "N02",
+              "N03",
+              "N04"
+            ],
+            "f_A": 30.0,
+            "asignacion": {
+              "N01": 1,
+              "N02": 1,
+              "N03": 1,
+              "N04": 1
+            },
+            "U_reparto": 30.0,
+            "gastado": 4,
+            "arrastre_sale": 1
+          },
+          {
+            "ronda": 2,
+            "B_t": 5,
+            "arrastre_entra": 1,
+            "disponible": 6,
+            "fallan": [
+              "N01",
+              "N02",
+              "N03",
+              "N04",
+              "N10"
+            ],
+            "nodos_disponibles": [
+              "N05",
+              "N06",
+              "N07",
+              "N08",
+              "N09"
+            ],
+            "seleccion": [
+              "N05",
+              "N06",
+              "N07",
+              "N08"
+            ],
+            "f_A": 14.0,
+            "asignacion": {
+              "N05": 2,
+              "N06": 2,
+              "N07": 1,
+              "N08": 1
+            },
+            "U_reparto": 143.0,
+            "gastado": 6,
+            "arrastre_sale": 0
+          },
+          {
+            "ronda": 3,
+            "B_t": 5,
+            "arrastre_entra": 0,
+            "disponible": 5,
+            "fallan": [
+              "N01",
+              "N02",
+              "N03",
+              "N04"
+            ],
+            "nodos_disponibles": [
+              "N05",
+              "N06",
+              "N07",
+              "N08",
+              "N09",
+              "N10"
+            ],
+            "seleccion": [
+              "N10",
+              "N05",
+              "N06",
+              "N07"
+            ],
+            "f_A": 18.0,
+            "asignacion": {
+              "N05": 1,
+              "N06": 1,
+              "N07": 0,
+              "N10": 3
+            },
+            "U_reparto": 171.0,
+            "gastado": 5,
+            "arrastre_sale": 0
+          }
+        ]
+      },
+      "front_loaded": {
+        "B_t_programado": [
+          7,
+          5,
+          2
+        ],
+        "utilidad_total": 360.0,
+        "utilidad_por_ronda": [
+          60.0,
+          192.0,
+          108.0
+        ],
+        "gastado_total": 14,
+        "no_gastado_al_final": 0,
+        "no_programado_por_redondeo": 1,
+        "participaciones": 12,
+        "consumo_por_nodo": {
+          "N01": 1,
+          "N02": 1,
+          "N03": 1,
+          "N04": 1,
+          "N05": 2,
+          "N06": 2,
+          "N07": 2,
+          "N08": 2,
+          "N09": 0,
+          "N10": 2
+        },
+        "rondas": [
+          {
+            "ronda": 1,
+            "B_t": 7,
+            "arrastre_entra": 0,
+            "disponible": 7,
+            "fallan": [
+              "N09",
+              "N10"
+            ],
+            "nodos_disponibles": [
+              "N01",
+              "N02",
+              "N03",
+              "N04",
+              "N05",
+              "N06",
+              "N07",
+              "N08"
+            ],
+            "seleccion": [
+              "N01",
+              "N02",
+              "N03",
+              "N04"
+            ],
+            "f_A": 30.0,
+            "asignacion": {
+              "N01": 1,
+              "N02": 1,
+              "N03": 1,
+              "N04": 1
+            },
+            "U_reparto": 30.0,
+            "gastado": 4,
+            "arrastre_sale": 3
+          },
+          {
+            "ronda": 2,
+            "B_t": 5,
+            "arrastre_entra": 3,
+            "disponible": 8,
+            "fallan": [
+              "N01",
+              "N02",
+              "N03",
+              "N04",
+              "N10"
+            ],
+            "nodos_disponibles": [
+              "N05",
+              "N06",
+              "N07",
+              "N08",
+              "N09"
+            ],
+            "seleccion": [
+              "N05",
+              "N06",
+              "N07",
+              "N08"
+            ],
+            "f_A": 14.0,
+            "asignacion": {
+              "N05": 2,
+              "N06": 2,
+              "N07": 2,
+              "N08": 2
+            },
+            "U_reparto": 178.0,
+            "gastado": 8,
+            "arrastre_sale": 0
+          },
+          {
+            "ronda": 3,
+            "B_t": 2,
+            "arrastre_entra": 0,
+            "disponible": 2,
+            "fallan": [
+              "N01",
+              "N02",
+              "N03",
+              "N04"
+            ],
+            "nodos_disponibles": [
+              "N05",
+              "N06",
+              "N07",
+              "N08",
+              "N09",
+              "N10"
+            ],
+            "seleccion": [
+              "N10",
+              "N05",
+              "N06",
+              "N07"
+            ],
+            "f_A": 18.0,
+            "asignacion": {
+              "N05": 0,
+              "N06": 0,
+              "N07": 0,
+              "N10": 2
+            },
+            "U_reparto": 90.0,
+            "gastado": 2,
+            "arrastre_sale": 0
+          }
+        ]
+      }
+    }
+  },
+  "tiempos_ms": {
+    "repeticiones": 7,
+    "uniform": {
+      "mediana_ms": 0.05940004484727979,
+      "mediciones_ms": [
+        0.07390003884211183,
+        0.061899947468191385,
+        0.05940004484727979,
+        0.058699981309473515,
+        0.057399971410632133,
+        0.06900000153109431,
+        0.05840003723278642
+      ]
+    },
+    "front_loaded": {
+      "mediana_ms": 0.05759997293353081,
+      "mediciones_ms": [
+        0.05929998587816954,
+        0.05849997978657484,
+        0.05800003418698907,
+        0.05759997293353081,
+        0.05560001591220498,
+        0.056999968364834785,
+        0.05670002428814769
+      ]
+    }
+  },
+  "comprobaciones": [
+    {
+      "nombre": "V2_uniform_cupo",
+      "descripcion": "en cada ronda |A_t| <= k",
+      "observado": true,
+      "esperado": true,
+      "cumple": true
+    },
+    {
+      "nombre": "V2_uniform_disponibles",
+      "descripcion": "solo se eligen nodos que no fallaron",
+      "observado": true,
+      "esperado": true,
+      "cumple": true
+    },
+    {
+      "nombre": "V2_uniform_gasto",
+      "descripcion": "en cada ronda sum x = gastado <= B_t + arrastre",
+      "observado": true,
+      "esperado": true,
+      "cumple": true
+    },
+    {
+      "nombre": "V2_uniform_arrastre",
+      "descripcion": "lo no gastado de la ronda t entra a la ronda t+1",
+      "observado": true,
+      "esperado": true,
+      "cumple": true
+    },
+    {
+      "nombre": "V2_uniform_topes",
+      "descripcion": "ningún nodo gasta más que su presupuesto de ruido B_i",
+      "observado": true,
+      "esperado": true,
+      "cumple": true
+    },
+    {
+      "nombre": "V2_uniform_cuadre",
+      "descripcion": "gastado + no gastado + no programado = B",
+      "observado": 15,
+      "esperado": 15,
+      "cumple": true
+    },
+    {
+      "nombre": "V2_front_loaded_cupo",
+      "descripcion": "en cada ronda |A_t| <= k",
+      "observado": true,
+      "esperado": true,
+      "cumple": true
+    },
+    {
+      "nombre": "V2_front_loaded_disponibles",
+      "descripcion": "solo se eligen nodos que no fallaron",
+      "observado": true,
+      "esperado": true,
+      "cumple": true
+    },
+    {
+      "nombre": "V2_front_loaded_gasto",
+      "descripcion": "en cada ronda sum x = gastado <= B_t + arrastre",
+      "observado": true,
+      "esperado": true,
+      "cumple": true
+    },
+    {
+      "nombre": "V2_front_loaded_arrastre",
+      "descripcion": "lo no gastado de la ronda t entra a la ronda t+1",
+      "observado": true,
+      "esperado": true,
+      "cumple": true
+    },
+    {
+      "nombre": "V2_front_loaded_topes",
+      "descripcion": "ningún nodo gasta más que su presupuesto de ruido B_i",
+      "observado": true,
+      "esperado": true,
+      "cumple": true
+    },
+    {
+      "nombre": "V2_front_loaded_cuadre",
+      "descripcion": "gastado + no gastado + no programado = B",
+      "observado": 15,
+      "esperado": 15,
+      "cumple": true
+    }
+  ],
+  "todas_cumplen": true,
+  "formato": "docente",
+  "nodos": [
+    "N01",
+    "N02",
+    "N03",
+    "N04",
+    "N05",
+    "N06",
+    "N07",
+    "N08",
+    "N09",
+    "N10"
+  ]
+}

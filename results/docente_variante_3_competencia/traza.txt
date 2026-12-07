@@ -1,0 +1,39 @@
+==============================================================================
+ TRAZA DEL CASO DE CONTROL 'docente_variante_3_competencia' (v3_competencia)
+==============================================================================
+ Archivo: data/casos/docente/g2/variante_3.json
+ Fecha:   2026-12-06T23:59:58
+ Tamaño de la entrada: N = 10, |E| = 14, B = 2, gamma = 1.0
+ Descripción: Datos de prueba de la profesora (G2, variante 3, competencia).
+------------------------------------------------------------------------------
+Factor de congestión F(s) = max(0, 1 - gamma * s / B), gamma = 1.0, B = 2
+Aristas: N01-N02, N02-N03, N03-N04, N04-N05, N05-N06, N06-N07, N07-N08, N08-N09, N09-N10, N01-N03, N02-N05, N04-N06, N05-N08, N07-N09
+topes x_i <= N01: 3, N02: 3, N03: 3, N04: 3, N05: 3, N06: 3, N07: 3, N08: 3, N09: 3, N10: 3
+1) Voraz por impacto neto:
+    Unidad 1: Delta_neto {N01: 3.0000, N02: 3.0000, N03: 3.0000, N04: 3.0000, N05: 3.0000, N06: 3.0000, N07: 3.0000, N08: 3.0000, N09: 11.0000, N10: 12.0000} -> nodo N10; x = {N10: 1}
+    Unidad 2: Delta_neto {N01: 3.0000, N02: 3.0000, N03: 3.0000, N04: 3.0000, N05: 3.0000, N06: 3.0000, N07: 3.0000, N08: 3.0000, N09: -0.5000, N10: 4.0000} -> nodo N10; x = {N10: 2}
+    Resultado: x = {N10: 2}, U = 16.000000
+2) Mejor concentración en un solo nodo (x = t * e_i):
+    nodo N01: mejor t = 2, U = 5.000000
+    nodo N02: mejor t = 2, U = 5.000000
+    nodo N03: mejor t = 2, U = 5.000000
+    nodo N04: mejor t = 2, U = 5.000000
+    nodo N05: mejor t = 2, U = 5.000000
+    nodo N06: mejor t = 2, U = 5.000000
+    nodo N07: mejor t = 2, U = 5.000000
+    nodo N08: mejor t = 2, U = 5.000000
+    nodo N09: mejor t = 2, U = 18.000000
+    nodo N10: mejor t = 2, U = 16.000000
+3) Heurística propuesta = mejor de (1) y (2): mejor_nodo_unico, x = {N09: 2}, U = 18.000000
+Óptimo exhaustivo (66 asignaciones con sum x <= B): x = {N09: 2}, U = 18.000000
+Referencia, voraz miope de la Parte 1 (ignora la interferencia): x = {N09: 1, N10: 1}, U = 11.500000
+------------------------------------------------------------------------------
+ Tiempos (mediana, ms): repeticiones = 7, heuristica_mediana_ms = 0.093200, voraz_mediana_ms = 0.053700
+------------------------------------------------------------------------------
+ Comprobaciones:
+   [CUMPLE] V3C_presupuesto: sum x_i <= B (observado 2, esperado <= 2)
+   [CUMPLE] V3C_topes: x_i <= presupuesto_total_nodo de cada nodo (observado True, esperado True)
+   [CUMPLE] V3C_utilidad: U recalculada desde la entrada = U reportada (observado 18.0, esperado 18.0)
+   [CUMPLE] V3C_no_peor_que_voraz: U(heurística) >= U(voraz) (observado 18.0, esperado >= 16.0)
+ Resultado global: TODAS LAS COMPROBACIONES SE CUMPLEN
+==============================================================================
