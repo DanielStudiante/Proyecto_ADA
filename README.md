@@ -132,6 +132,23 @@ python scripts/run_variante.py data/casos/docente/g2/variante_3.json --repeticio
 ```
 El archivo de la variante 3 trae dos casos (aditivo y competencia) y escribe `results/docente_variante_3_aditivo/` y `results/docente_variante_3_competencia/`. La interpretación de cada campo está en el [Manual Técnico](docs/MANUAL_TECNICO.md), §10.6.
 
+### Sustentación (datos de 50 nodos)
+Los datos de la sustentación están en `data/casos/sustentacion/g2/`, sin cambios. Cada comando muestra en la terminal el subconjunto o la asignación y el valor de cada solución:
+```bash
+python scripts/run_variante.py data/casos/sustentacion/g2/variante_1.json --salida results/sustentacion/variante_1
+python scripts/run_variante.py data/casos/sustentacion/g2/variante_2.json --salida results/sustentacion/variante_2
+python scripts/run_variante.py data/casos/variantes/v3_competencia_control.json
+python scripts/run_variante.py data/casos/sustentacion/g2/variante_3.json --salida results/sustentacion/variante_3
+```
+1. Costos de participación: las dos soluciones (voraz por utilidad/costo y mejor nodo individual) y cuál se devuelve. Con $N = 50$ el óptimo exacto ($2^{50}$ subconjuntos) se omite.
+2. Rondas con fallas: una corrida con gasto uniforme y otra con gasto concentrado al inicio, con las mismas fallas fijadas.
+3. Grafo de competencia: el control de la guía da voraz $(2, 0)$ con 7 y heurística $(0, 2)$ con 9; el archivo de 50 nodos ejecuta el aditivo y la competencia.
+
+Las pruebas de aceptación de estos requisitos (39 comprobaciones, con valores recalculados desde los JSON) se ejecutan con:
+```bash
+python scripts/pruebas_aceptacion.py
+```
+
 ### Ejecutar Suite Completa de Experimentos Sintéticos (Validación, Benchmarks y Gráficas)
 Para ejecutar la verificación de optimalidad, la prueba de la cota $(1 - 1/e)$, los benchmarks de tiempo de la Parte 1 y la Parte 2 en 6 tamaños, las 3 variantes con sus validaciones y su medición contra $T(n)$ en al menos 5 tamaños, y generar las gráficas (tarda alrededor de 20 s):
 ```bash

@@ -105,6 +105,11 @@ def x_traza(caso: CasoVariante, asignacion: dict, ids) -> str:
 LIMITE_ENUMERACION = 100_000   # asignaciones candidatas máximas para el óptimo exhaustivo
 
 
+def texto_cantidad(n: int) -> str:
+    """Enteros enormes en notación científica para que la salida sea legible."""
+    return f"{float(n):.1e}" if n > 10 ** 9 else str(n)
+
+
 def candidatas_enumeracion(ids, B: int, topes) -> int:
     """Número de vectores x con 0 <= x_i <= min(B, tope_i) que recorre la enumeración."""
     return math.prod(min(B, topes.get(i, B)) + 1 if topes else B + 1 for i in ids)
@@ -117,7 +122,10 @@ def ejecutar_v1(caso: CasoVariante, rep: int):
     L = caso.parametros["L"]
     nodos = caso.nodos
     res = KhullerBudgetedSelector.select(nodos, L, record_trace=True)
-    opt_ids, opt_val, factibles = KhullerBudgetedSelector.brute_force_optimum(nodos, L)
+    # El óptimo exacto recorre 2^N subconjuntos: solo se calcula en instancias pequeñas.
+    enumera = 2 ** len(nodos) <= LIMITE_ENUMERACION
+    if enumera:
+        opt_ids, opt_val, factibles = KhullerBudgetedSelector.brute_force_optimum(nodos, L)
     t_med, t_lista = medir_ms(lambda: KhullerBudgetedSelector.select(nodos, L), rep)
 
     by_id = {n.node_id: n for n in nodos}
@@ -125,7 +133,7 @@ def ejecutar_v1(caso: CasoVariante, rep: int):
     mascara = 0
     for i in res.selected_node_ids:
         mascara |= by_id[i].coverage_mask
-    razon = res.total_utility / opt_val if opt_val > 0 else 1.0
+    razon = (res.total_utility / opt_val if opt_val > 0 else 1.0) if enumera else None
     m = max((max(n.coverage_elements) for n in nodos if n.coverage_elements), default=-1) + 1
 
     checks = []
@@ -137,8 +145,9 @@ def ejecutar_v1(caso: CasoVariante, rep: int):
     check(checks, "V1_mejor_de_dos", "f(A) = max(f(voraz por densidad), f(mejor nodo individual))",
           res.total_utility, max(res.density_utility, res.singleton_utility),
           res.total_utility == max(res.density_utility, res.singleton_utility))
-    check(checks, "V1_cota", "f(A) >= 1/2 (1 - 1/e) * OPT (Khuller, Moss y Naor 1999)", round(razon, 6),
-          f">= {COTA_KHULLER:.6f}", razon >= COTA_KHULLER - TOL)
+    if enumera:
+        check(checks, "V1_cota", "f(A) >= 1/2 (1 - 1/e) * OPT (Khuller, Moss y Naor 1999)", round(razon, 6),
+              f">= {COTA_KHULLER:.6f}", razon >= COTA_KHULLER - TOL)
     esp = caso.esperado
     if "seleccion" in esp:
         check(checks, "CTRL_seleccion", "subconjunto del caso de control", sorted(res.selected_node_ids),
@@ -149,7 +158,7 @@ def ejecutar_v1(caso: CasoVariante, rep: int):
     if "estrategia" in esp:
         check(checks, "CTRL_estrategia", "estrategia ganadora del caso de control", res.chosen_strategy,
               esp["estrategia"], res.chosen_strategy == esp["estrategia"])
-    if "optimo" in esp:
+    if "optimo" in esp and enumera:
         check(checks, "CTRL_optimo", "óptimo exacto del caso de control", opt_val, esp["optimo"],
               opt_val == esp["optimo"])
 
@@ -163,7 +172,8 @@ def ejecutar_v1(caso: CasoVariante, rep: int):
                            "costo": res.density_cost},
         "mejor_nodo_individual": {"id": nombre(caso, res.singleton_node_id) if res.singleton_node_id is not None
                                   else None, "utilidad": res.singleton_utility},
-        "optimo_exacto": {"seleccion": nombres(caso, opt_ids), "utilidad": opt_val, "subconjuntos_factibles": factibles},
+        "optimo_exacto": ({"seleccion": nombres(caso, opt_ids), "utilidad": opt_val, "subconjuntos_factibles": factibles}
+                          if enumera else {"omitido": f"2^{n} subconjuntos > {LIMITE_ENUMERACION}"}),
         "razon_vs_optimo": razon,
         "cota_garantizada": COTA_KHULLER,
         "evaluaciones": res.evaluations_count,
@@ -186,8 +196,12 @@ def ejecutar_v1(caso: CasoVariante, rep: int):
     for i, v in sorted(res.singleton_values.items()):
         marca = "  <== mejor" if i == res.singleton_node_id else ""
         traza.append(f"    nodo {nombre(caso, i):>3}: f = {v}{marca}")
-    traza.append(f"Decisión: {res.chosen_strategy} (f = {res.total_utility}); óptimo exacto 2^N = {opt_val} "
-                 f"con {nombres(caso, opt_ids)}")
+    if enumera:
+        traza.append(f"Decisión: {res.chosen_strategy} (f = {res.total_utility}); óptimo exacto 2^N = {opt_val} "
+                     f"con {nombres(caso, opt_ids)}")
+    else:
+        traza.append(f"Decisión: {res.chosen_strategy} (f = {res.total_utility}); óptimo exacto omitido "
+                     f"(2^{n} subconjuntos > {LIMITE_ENUMERACION})")
     tam = {"N": n, "m": m, "L": L}
     return resultado, {"mediana_ms": t_med, "mediciones_ms": t_lista}, traza, checks, tam
 
@@ -327,7 +341,7 @@ def ejecutar_v3_aditivo(caso: CasoVariante, rep: int):
         resultado["optimo_exhaustivo"] = {"asignacion": asignacion_salida(caso, opt_alloc, ids), "utilidad": opt_util,
                                           "asignaciones_evaluadas": evaluadas}
     else:
-        resultado["optimo_exhaustivo"] = {"omitido": f"{candidatas} candidatas > {LIMITE_ENUMERACION}; "
+        resultado["optimo_exhaustivo"] = {"omitido": f"{texto_cantidad(candidatas)} candidatas > {LIMITE_ENUMERACION}; "
                                                      "se usa la programación dinámica como referencia exacta"}
     if topes:
         resultado["topes"] = por_nodo(caso, topes)
@@ -347,7 +361,7 @@ def ejecutar_v3_aditivo(caso: CasoVariante, rep: int):
         traza.append(f"Óptimo exhaustivo ({evaluadas} asignaciones con sum x = {objetivo}): x = "
                      f"{x_traza(caso, opt_alloc, ids)}, U = {opt_util:.6f}")
     else:
-        traza.append(f"Óptimo exhaustivo omitido: {candidatas} candidatas > {LIMITE_ENUMERACION}")
+        traza.append(f"Óptimo exhaustivo omitido: {texto_cantidad(candidatas)} candidatas > {LIMITE_ENUMERACION}")
     tam = {"N": len(nodos), "|E|": grafo.total_edges, "B": B, "gamma": gamma}
     return resultado, {"mediana_ms": t_med, "mediciones_ms": t_lista}, traza, checks, tam
 
@@ -406,7 +420,7 @@ def ejecutar_v3_competencia(caso: CasoVariante, rep: int):
                                  "utilidad": res.total_system_utility, "estrategia": res.chosen_strategy},
         "optimo_exhaustivo": ({"asignacion": asignacion_salida(caso, opt_alloc, ids), "utilidad": opt_util,
                                "asignaciones_evaluadas": evaluadas} if enumera else
-                              {"omitido": f"{candidatas} candidatas > {LIMITE_ENUMERACION}"}),
+                              {"omitido": f"{texto_cantidad(candidatas)} candidatas > {LIMITE_ENUMERACION}"}),
         "voraz_miope_parte1": {"asignacion": asignacion_salida(caso, miope, ids), "utilidad": miope_util},
     }
     if topes:
@@ -433,7 +447,7 @@ def ejecutar_v3_competencia(caso: CasoVariante, rep: int):
         traza.append(f"Óptimo exhaustivo ({evaluadas} asignaciones con sum x <= B): "
                      f"x = {x_traza(caso, opt_alloc, ids)}, U = {opt_util:.6f}")
     else:
-        traza.append(f"Óptimo exhaustivo omitido: {candidatas} candidatas > {LIMITE_ENUMERACION}")
+        traza.append(f"Óptimo exhaustivo omitido: {texto_cantidad(candidatas)} candidatas > {LIMITE_ENUMERACION}")
     traza.append(f"Referencia, voraz miope de la Parte 1 (ignora la interferencia): "
                  f"x = {x_traza(caso, miope, ids)}, U = {miope_util:.6f}")
     tam = {"N": len(nodos), "|E|": grafo.total_edges, "B": B, "gamma": gamma}
@@ -448,6 +462,75 @@ EJECUTORES = {
     "v3_aditivo": ejecutar_v3_aditivo,
     "v3_competencia": ejecutar_v3_competencia,
 }
+
+
+ESTRATEGIAS = {
+    "density_greedy": "voraz por utilidad/costo",
+    "best_singleton": "mejor nodo individual",
+    "voraz_impacto_neto": "voraz por impacto neto",
+    "mejor_nodo_unico": "mejor concentración en un solo nodo",
+}
+POLITICAS_TXT = {"uniform": "Gasto uniforme, B_t = floor(B/T)",
+                 "front_loaded": "Gasto concentrado al inicio, B_t proporcional a T - t + 1"}
+
+
+def texto_asignacion(asignacion) -> str:
+    """(2, 0) para el formato del equipo; {N09: 2, ...} (solo x > 0) para el formato docente."""
+    if isinstance(asignacion, dict):
+        return "{" + ", ".join(f"{i}: {x}" for i, x in asignacion.items() if x) + "}"
+    return "(" + ", ".join(str(x) for x in asignacion) + ")"
+
+
+def texto_lista(lista) -> str:
+    return "[" + ", ".join(str(i) for i in lista) + "]"
+
+
+def resumen_consola(caso: CasoVariante, r: dict) -> list:
+    """Líneas que se muestran en la terminal: subconjunto o asignación y valor de cada solución."""
+    v = caso.variante
+    if v == "v1":
+        vd, mn = r["voraz_densidad"], r["mejor_nodo_individual"]
+        lineas = [f"Solución 1, voraz por utilidad/costo: A = {texto_lista(vd['seleccion_en_orden'])}, "
+                  f"f = {vd['utilidad']}, costo = {vd['costo']:g}",
+                  f"Solución 2, mejor nodo individual:   A = [{mn['id']}], f = {mn['utilidad']}",
+                  f"Se devuelve: {ESTRATEGIAS[r['estrategia']]} -> A = {texto_lista(r['seleccion'])}, f = {r['utilidad']}, "
+                  f"costo = {r['costo']:g} <= L = {caso.parametros['L']:g}"]
+        op = r["optimo_exacto"]
+        lineas.append(f"Óptimo exacto: f = {op['utilidad']} con {texto_lista(op['seleccion'])}" if "utilidad" in op
+                      else f"Óptimo exacto: omitido ({op['omitido']})")
+        return lineas
+    if v == "v2":
+        p = caso.parametros
+        fallas = ("fallas fijadas por ronda en el archivo" if caso.fallas_fijas is not None
+                  else f"q = {p['q']}, semilla = {p['semilla']}")
+        lineas = [f"Ambas políticas usan las mismas fallas ({fallas})."]
+        for pol, d in r["politicas"].items():
+            lineas.append(f"{POLITICAS_TXT.get(pol, pol)}: B_t = {d['B_t_programado']}")
+            for rd in d["rondas"]:
+                lineas.append(f"   Ronda {rd['ronda']}: A_t = {texto_lista(rd['seleccion'])}, f(A_t) = {rd['f_A']:g}; "
+                              f"x = {texto_asignacion(rd['asignacion'])}, gastado = {rd['gastado']}, "
+                              f"U_t = {rd['U_reparto']:g}; ronda = {rd['f_A'] + rd['U_reparto']:g}")
+            lineas.append(f"   Utilidad total = sum(f(A_t) + U_t) = {d['utilidad_total']:g}; gastado = {d['gastado_total']}, "
+                          f"no gastado = {d['no_gastado_al_final']}, no programado = {d['no_programado_por_redondeo']}")
+        return lineas
+    if v == "v3_aditivo":
+        lineas = [f"Voraz de la Parte 1 sobre w_i: x = {texto_asignacion(r['asignacion'])}, U = {r['utilidad']:g}",
+                  f"Óptimo (programación dinámica): x = "
+                  f"{texto_asignacion(r['optimo_programacion_dinamica']['asignacion'])}, "
+                  f"U = {r['optimo_programacion_dinamica']['utilidad']:g}"]
+        return lineas
+    # v3_competencia
+    h = r["heuristica_propuesta"]
+    lineas = [f"Voraz por impacto neto: x = {texto_asignacion(r['voraz_impacto_neto']['asignacion'])}, "
+              f"U = {r['voraz_impacto_neto']['utilidad']:g}",
+              f"Mejor concentración en un nodo: x = {texto_asignacion(r['mejor_nodo_unico']['asignacion'])}, "
+              f"U = {r['mejor_nodo_unico']['utilidad']:g}",
+              f"Heurística entregada (mejor de las dos -> {ESTRATEGIAS[h['estrategia']]}): "
+              f"x = {texto_asignacion(h['asignacion'])}, U = {h['utilidad']:g}"]
+    op = r["optimo_exhaustivo"]
+    lineas.append(f"Óptimo exhaustivo: x = {texto_asignacion(op['asignacion'])}, U = {op['utilidad']:g}"
+                  if "utilidad" in op else f"Óptimo exhaustivo: omitido ({op['omitido']})")
+    return lineas
 
 
 def escribir_traza(salida: dict, lineas_traza: list, ruta: str) -> None:
@@ -537,9 +620,8 @@ def ejecutar_caso(caso: CasoVariante, args, varios: bool) -> bool:
     escribir_traza(salida, lineas_traza, ruta_traza)
 
     print(f"Caso '{caso.nombre}' ({caso.variante}): " + ", ".join(f"{k} = {v}" for k, v in tam.items()))
-    for linea in lineas_traza[-4:]:
-        if linea:
-            print("  " + linea.strip())
+    for linea in resumen_consola(caso, resultado):
+        print("  " + linea)
     fallas = [c["nombre"] for c in checks if not c["cumple"]]
     print(f"  Comprobaciones: {len(checks) - len(fallas)}/{len(checks)} cumplen"
           + (f" (fallan: {', '.join(fallas)})" if fallas else ""))

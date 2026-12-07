@@ -1,0 +1,495 @@
+==============================================================================
+ TRAZA DEL CASO DE CONTROL 'docente_variante_1' (v1)
+==============================================================================
+ Archivo: data/casos/sustentacion/g2/variante_1.json
+ Fecha:   2026-12-07T10:35:31
+ Tamaño de la entrada: N = 50, m = 60, L = 50.0
+ Descripción: Datos de prueba de la profesora (G2, variante 1).
+------------------------------------------------------------------------------
+Paso 1: f antes = 0, presupuesto restante = 50
+    nodo N01: ganancia   6, costo      5, densidad 1.2000
+    nodo N02: ganancia   6, costo      5, densidad 1.2000
+    nodo N03: ganancia   8, costo      4, densidad 2.0000  <== elegido
+    nodo N04: ganancia   4, costo      7, densidad 0.5714
+    nodo N05: ganancia   8, costo      6, densidad 1.3333
+    nodo N06: ganancia   8, costo      6, densidad 1.3333
+    nodo N07: ganancia   6, costo      6, densidad 1.0000
+    nodo N08: ganancia   8, costo     12, densidad 0.6667
+    nodo N09: ganancia   4, costo      8, densidad 0.5000
+    nodo N10: ganancia   9, costo     11, densidad 0.8182
+    nodo N11: ganancia   6, costo      5, densidad 1.2000
+    nodo N12: ganancia   6, costo      5, densidad 1.2000
+    nodo N13: ganancia   8, costo      4, densidad 2.0000
+    nodo N14: ganancia   4, costo      7, densidad 0.5714
+    nodo N15: ganancia   8, costo      6, densidad 1.3333
+    nodo N16: ganancia   5, costo     11, densidad 0.4545
+    nodo N17: ganancia   8, costo     10, densidad 0.8000
+    nodo N18: ganancia   6, costo      9, densidad 0.6667
+    nodo N19: ganancia   8, costo      6, densidad 1.3333
+    nodo N20: ganancia   8, costo      9, densidad 0.8889
+    nodo N21: ganancia   6, costo      5, densidad 1.2000
+    nodo N22: ganancia   6, costo      5, densidad 1.2000
+    nodo N23: ganancia   8, costo      4, densidad 2.0000
+    nodo N24: ganancia   4, costo      7, densidad 0.5714
+    nodo N25: ganancia   8, costo      6, densidad 1.3333
+    nodo N26: ganancia   7, costo      7, densidad 1.0000
+    nodo N27: ganancia   5, costo     11, densidad 0.4545
+    nodo N28: ganancia   6, costo     11, densidad 0.5455
+    nodo N29: ganancia   5, costo     11, densidad 0.4545
+    nodo N30: ganancia   8, costo     12, densidad 0.6667
+    nodo N31: ganancia   6, costo      5, densidad 1.2000
+    nodo N32: ganancia   6, costo      5, densidad 1.2000
+    nodo N33: ganancia   8, costo      4, densidad 2.0000
+    nodo N34: ganancia   4, costo      7, densidad 0.5714
+    nodo N35: ganancia   8, costo      6, densidad 1.3333
+    nodo N36: ganancia   8, costo      7, densidad 1.1429
+    nodo N37: ganancia   7, costo      9, densidad 0.7778
+    nodo N38: ganancia   6, costo      7, densidad 0.8571
+    nodo N39: ganancia   8, costo      7, densidad 1.1429
+    nodo N40: ganancia   5, costo     12, densidad 0.4167
+    nodo N41: ganancia   6, costo      5, densidad 1.2000
+    nodo N42: ganancia   6, costo      5, densidad 1.2000
+    nodo N43: ganancia   8, costo      4, densidad 2.0000
+    nodo N44: ganancia   4, costo      7, densidad 0.5714
+    nodo N45: ganancia   8, costo      6, densidad 1.3333
+    nodo N46: ganancia   7, costo     12, densidad 0.5833
+    nodo N47: ganancia   4, costo      6, densidad 0.6667
+    nodo N48: ganancia   5, costo     12, densidad 0.4167
+    nodo N49: ganancia   5, costo      8, densidad 0.6250
+    nodo N50: ganancia   9, costo      6, densidad 1.5000
+    f después = 8
+Paso 2: f antes = 8, presupuesto restante = 46
+    nodo N01: ganancia   2, costo      5, densidad 0.4000
+    nodo N02: ganancia   2, costo      5, densidad 0.4000
+    nodo N04: ganancia   4, costo      7, densidad 0.5714
+    nodo N05: ganancia   1, costo      6, densidad 0.1667
+    nodo N06: ganancia   3, costo      6, densidad 0.5000
+    nodo N07: ganancia   3, costo      6, densidad 0.5000
+    nodo N08: ganancia   3, costo     12, densidad 0.2500
+    nodo N09: ganancia   2, costo      8, densidad 0.2500
+    nodo N10: ganancia   4, costo     11, densidad 0.3636
+    nodo N11: ganancia   6, costo      5, densidad 1.2000
+    nodo N12: ganancia   6, costo      5, densidad 1.2000
+    nodo N13: ganancia   8, costo      4, densidad 2.0000  <== elegido
+    nodo N14: ganancia   4, costo      7, densidad 0.5714
+    nodo N15: ganancia   8, costo      6, densidad 1.3333
+    nodo N16: ganancia   5, costo     11, densidad 0.4545
+    nodo N17: ganancia   8, costo     10, densidad 0.8000
+    nodo N18: ganancia   6, costo      9, densidad 0.6667
+    nodo N19: ganancia   8, costo      6, densidad 1.3333
+    nodo N20: ganancia   7, costo      9, densidad 0.7778
+    nodo N21: ganancia   6, costo      5, densidad 1.2000
+    nodo N22: ganancia   6, costo      5, densidad 1.2000
+    nodo N23: ganancia   8, costo      4, densidad 2.0000
+    nodo N24: ganancia   4, costo      7, densidad 0.5714
+    nodo N25: ganancia   8, costo      6, densidad 1.3333
+    nodo N26: ganancia   6, costo      7, densidad 0.8571
+    nodo N27: ganancia   5, costo     11, densidad 0.4545
+    nodo N28: ganancia   5, costo     11, densidad 0.4545
+    nodo N29: ganancia   4, costo     11, densidad 0.3636
+    nodo N30: ganancia   8, costo     12, densidad 0.6667
+    nodo N31: ganancia   6, costo      5, densidad 1.2000
+    nodo N32: ganancia   6, costo      5, densidad 1.2000
+    nodo N33: ganancia   8, costo      4, densidad 2.0000
+    nodo N34: ganancia   4, costo      7, densidad 0.5714
+    nodo N35: ganancia   8, costo      6, densidad 1.3333
+    nodo N36: ganancia   7, costo      7, densidad 1.0000
+    nodo N37: ganancia   7, costo      9, densidad 0.7778
+    nodo N38: ganancia   6, costo      7, densidad 0.8571
+    nodo N39: ganancia   8, costo      7, densidad 1.1429
+    nodo N40: ganancia   5, costo     12, densidad 0.4167
+    nodo N41: ganancia   6, costo      5, densidad 1.2000
+    nodo N42: ganancia   6, costo      5, densidad 1.2000
+    nodo N43: ganancia   8, costo      4, densidad 2.0000
+    nodo N44: ganancia   4, costo      7, densidad 0.5714
+    nodo N45: ganancia   8, costo      6, densidad 1.3333
+    nodo N46: ganancia   7, costo     12, densidad 0.5833
+    nodo N47: ganancia   3, costo      6, densidad 0.5000
+    nodo N48: ganancia   4, costo     12, densidad 0.3333
+    nodo N49: ganancia   4, costo      8, densidad 0.5000
+    nodo N50: ganancia   9, costo      6, densidad 1.5000
+    f después = 16
+Paso 3: f antes = 16, presupuesto restante = 42
+    nodo N01: ganancia   2, costo      5, densidad 0.4000
+    nodo N02: ganancia   2, costo      5, densidad 0.4000
+    nodo N04: ganancia   4, costo      7, densidad 0.5714
+    nodo N05: ganancia   1, costo      6, densidad 0.1667
+    nodo N06: ganancia   2, costo      6, densidad 0.3333
+    nodo N07: ganancia   2, costo      6, densidad 0.3333
+    nodo N08: ganancia   3, costo     12, densidad 0.2500
+    nodo N09: ganancia   2, costo      8, densidad 0.2500
+    nodo N10: ganancia   4, costo     11, densidad 0.3636
+    nodo N11: ganancia   2, costo      5, densidad 0.4000
+    nodo N12: ganancia   2, costo      5, densidad 0.4000
+    nodo N14: ganancia   4, costo      7, densidad 0.5714
+    nodo N15: ganancia   1, costo      6, densidad 0.1667
+    nodo N16: ganancia   1, costo     11, densidad 0.0909
+    nodo N17: ganancia   5, costo     10, densidad 0.5000
+    nodo N18: ganancia   3, costo      9, densidad 0.3333
+    nodo N19: ganancia   4, costo      6, densidad 0.6667
+    nodo N20: ganancia   3, costo      9, densidad 0.3333
+    nodo N21: ganancia   6, costo      5, densidad 1.2000
+    nodo N22: ganancia   6, costo      5, densidad 1.2000
+    nodo N23: ganancia   8, costo      4, densidad 2.0000  <== elegido
+    nodo N24: ganancia   4, costo      7, densidad 0.5714
+    nodo N25: ganancia   8, costo      6, densidad 1.3333
+    nodo N26: ganancia   6, costo      7, densidad 0.8571
+    nodo N27: ganancia   3, costo     11, densidad 0.2727
+    nodo N28: ganancia   5, costo     11, densidad 0.4545
+    nodo N29: ganancia   3, costo     11, densidad 0.2727
+    nodo N30: ganancia   8, costo     12, densidad 0.6667
+    nodo N31: ganancia   6, costo      5, densidad 1.2000
+    nodo N32: ganancia   6, costo      5, densidad 1.2000
+    nodo N33: ganancia   8, costo      4, densidad 2.0000
+    nodo N34: ganancia   4, costo      7, densidad 0.5714
+    nodo N35: ganancia   8, costo      6, densidad 1.3333
+    nodo N36: ganancia   6, costo      7, densidad 0.8571
+    nodo N37: ganancia   7, costo      9, densidad 0.7778
+    nodo N38: ganancia   6, costo      7, densidad 0.8571
+    nodo N39: ganancia   8, costo      7, densidad 1.1429
+    nodo N40: ganancia   5, costo     12, densidad 0.4167
+    nodo N41: ganancia   6, costo      5, densidad 1.2000
+    nodo N42: ganancia   6, costo      5, densidad 1.2000
+    nodo N43: ganancia   8, costo      4, densidad 2.0000
+    nodo N44: ganancia   4, costo      7, densidad 0.5714
+    nodo N45: ganancia   8, costo      6, densidad 1.3333
+    nodo N46: ganancia   6, costo     12, densidad 0.5000
+    nodo N47: ganancia   3, costo      6, densidad 0.5000
+    nodo N48: ganancia   4, costo     12, densidad 0.3333
+    nodo N49: ganancia   4, costo      8, densidad 0.5000
+    nodo N50: ganancia   9, costo      6, densidad 1.5000
+    f después = 24
+Paso 4: f antes = 24, presupuesto restante = 38
+    nodo N01: ganancia   2, costo      5, densidad 0.4000
+    nodo N02: ganancia   2, costo      5, densidad 0.4000
+    nodo N04: ganancia   4, costo      7, densidad 0.5714
+    nodo N05: ganancia   1, costo      6, densidad 0.1667
+    nodo N06: ganancia   2, costo      6, densidad 0.3333
+    nodo N07: ganancia   2, costo      6, densidad 0.3333
+    nodo N08: ganancia   2, costo     12, densidad 0.1667
+    nodo N09: ganancia   2, costo      8, densidad 0.2500
+    nodo N10: ganancia   4, costo     11, densidad 0.3636
+    nodo N11: ganancia   2, costo      5, densidad 0.4000
+    nodo N12: ganancia   2, costo      5, densidad 0.4000
+    nodo N14: ganancia   4, costo      7, densidad 0.5714
+    nodo N15: ganancia   1, costo      6, densidad 0.1667
+    nodo N16: ganancia   1, costo     11, densidad 0.0909
+    nodo N17: ganancia   4, costo     10, densidad 0.4000
+    nodo N18: ganancia   2, costo      9, densidad 0.2222
+    nodo N19: ganancia   4, costo      6, densidad 0.6667
+    nodo N20: ganancia   3, costo      9, densidad 0.3333
+    nodo N21: ganancia   2, costo      5, densidad 0.4000
+    nodo N22: ganancia   2, costo      5, densidad 0.4000
+    nodo N24: ganancia   4, costo      7, densidad 0.5714
+    nodo N25: ganancia   1, costo      6, densidad 0.1667
+    nodo N26: ganancia   2, costo      7, densidad 0.2857
+    nodo N27: ganancia   0, costo     11, densidad 0.0000
+    nodo N28: ganancia   3, costo     11, densidad 0.2727
+    nodo N29: ganancia   1, costo     11, densidad 0.0909
+    nodo N30: ganancia   4, costo     12, densidad 0.3333
+    nodo N31: ganancia   6, costo      5, densidad 1.2000
+    nodo N32: ganancia   6, costo      5, densidad 1.2000
+    nodo N33: ganancia   8, costo      4, densidad 2.0000  <== elegido
+    nodo N34: ganancia   4, costo      7, densidad 0.5714
+    nodo N35: ganancia   8, costo      6, densidad 1.3333
+    nodo N36: ganancia   6, costo      7, densidad 0.8571
+    nodo N37: ganancia   7, costo      9, densidad 0.7778
+    nodo N38: ganancia   6, costo      7, densidad 0.8571
+    nodo N39: ganancia   8, costo      7, densidad 1.1429
+    nodo N40: ganancia   5, costo     12, densidad 0.4167
+    nodo N41: ganancia   6, costo      5, densidad 1.2000
+    nodo N42: ganancia   6, costo      5, densidad 1.2000
+    nodo N43: ganancia   8, costo      4, densidad 2.0000
+    nodo N44: ganancia   4, costo      7, densidad 0.5714
+    nodo N45: ganancia   8, costo      6, densidad 1.3333
+    nodo N46: ganancia   6, costo     12, densidad 0.5000
+    nodo N47: ganancia   3, costo      6, densidad 0.5000
+    nodo N48: ganancia   3, costo     12, densidad 0.2500
+    nodo N49: ganancia   3, costo      8, densidad 0.3750
+    nodo N50: ganancia   9, costo      6, densidad 1.5000
+    f después = 32
+Paso 5: f antes = 32, presupuesto restante = 34
+    nodo N01: ganancia   2, costo      5, densidad 0.4000
+    nodo N02: ganancia   2, costo      5, densidad 0.4000
+    nodo N04: ganancia   4, costo      7, densidad 0.5714
+    nodo N05: ganancia   1, costo      6, densidad 0.1667
+    nodo N06: ganancia   1, costo      6, densidad 0.1667
+    nodo N07: ganancia   2, costo      6, densidad 0.3333
+    nodo N08: ganancia   2, costo     12, densidad 0.1667
+    nodo N09: ganancia   1, costo      8, densidad 0.1250
+    nodo N10: ganancia   3, costo     11, densidad 0.2727
+    nodo N11: ganancia   2, costo      5, densidad 0.4000
+    nodo N12: ganancia   2, costo      5, densidad 0.4000
+    nodo N14: ganancia   4, costo      7, densidad 0.5714
+    nodo N15: ganancia   1, costo      6, densidad 0.1667
+    nodo N16: ganancia   1, costo     11, densidad 0.0909
+    nodo N17: ganancia   4, costo     10, densidad 0.4000
+    nodo N18: ganancia   2, costo      9, densidad 0.2222
+    nodo N19: ganancia   3, costo      6, densidad 0.5000
+    nodo N20: ganancia   2, costo      9, densidad 0.2222
+    nodo N21: ganancia   2, costo      5, densidad 0.4000
+    nodo N22: ganancia   2, costo      5, densidad 0.4000
+    nodo N24: ganancia   4, costo      7, densidad 0.5714
+    nodo N25: ganancia   1, costo      6, densidad 0.1667
+    nodo N26: ganancia   2, costo      7, densidad 0.2857
+    nodo N27: ganancia   0, costo     11, densidad 0.0000
+    nodo N28: ganancia   3, costo     11, densidad 0.2727
+    nodo N29: ganancia   1, costo     11, densidad 0.0909
+    nodo N30: ganancia   3, costo     12, densidad 0.2500
+    nodo N31: ganancia   2, costo      5, densidad 0.4000
+    nodo N32: ganancia   2, costo      5, densidad 0.4000
+    nodo N34: ganancia   4, costo      7, densidad 0.5714
+    nodo N35: ganancia   1, costo      6, densidad 0.1667
+    nodo N36: ganancia   0, costo      7, densidad 0.0000
+    nodo N37: ganancia   3, costo      9, densidad 0.3333
+    nodo N38: ganancia   3, costo      7, densidad 0.4286
+    nodo N39: ganancia   3, costo      7, densidad 0.4286
+    nodo N40: ganancia   2, costo     12, densidad 0.1667
+    nodo N41: ganancia   6, costo      5, densidad 1.2000
+    nodo N42: ganancia   6, costo      5, densidad 1.2000
+    nodo N43: ganancia   8, costo      4, densidad 2.0000  <== elegido
+    nodo N44: ganancia   4, costo      7, densidad 0.5714
+    nodo N45: ganancia   8, costo      6, densidad 1.3333
+    nodo N46: ganancia   5, costo     12, densidad 0.4167
+    nodo N47: ganancia   3, costo      6, densidad 0.5000
+    nodo N48: ganancia   3, costo     12, densidad 0.2500
+    nodo N49: ganancia   3, costo      8, densidad 0.3750
+    nodo N50: ganancia   9, costo      6, densidad 1.5000
+    f después = 40
+Paso 6: f antes = 40, presupuesto restante = 30
+    nodo N01: ganancia   2, costo      5, densidad 0.4000
+    nodo N02: ganancia   2, costo      5, densidad 0.4000
+    nodo N04: ganancia   4, costo      7, densidad 0.5714  <== elegido
+    nodo N05: ganancia   1, costo      6, densidad 0.1667
+    nodo N06: ganancia   1, costo      6, densidad 0.1667
+    nodo N07: ganancia   2, costo      6, densidad 0.3333
+    nodo N08: ganancia   2, costo     12, densidad 0.1667
+    nodo N09: ganancia   1, costo      8, densidad 0.1250
+    nodo N10: ganancia   2, costo     11, densidad 0.1818
+    nodo N11: ganancia   2, costo      5, densidad 0.4000
+    nodo N12: ganancia   2, costo      5, densidad 0.4000
+    nodo N14: ganancia   4, costo      7, densidad 0.5714
+    nodo N15: ganancia   1, costo      6, densidad 0.1667
+    nodo N16: ganancia   1, costo     11, densidad 0.0909
+    nodo N17: ganancia   3, costo     10, densidad 0.3000
+    nodo N18: ganancia   1, costo      9, densidad 0.1111
+    nodo N19: ganancia   3, costo      6, densidad 0.5000
+    nodo N20: ganancia   2, costo      9, densidad 0.2222
+    nodo N21: ganancia   2, costo      5, densidad 0.4000
+    nodo N22: ganancia   2, costo      5, densidad 0.4000
+    nodo N24: ganancia   4, costo      7, densidad 0.5714
+    nodo N25: ganancia   1, costo      6, densidad 0.1667
+    nodo N26: ganancia   2, costo      7, densidad 0.2857
+    nodo N27: ganancia   0, costo     11, densidad 0.0000
+    nodo N28: ganancia   3, costo     11, densidad 0.2727
+    nodo N29: ganancia   1, costo     11, densidad 0.0909
+    nodo N30: ganancia   3, costo     12, densidad 0.2500
+    nodo N31: ganancia   2, costo      5, densidad 0.4000
+    nodo N32: ganancia   2, costo      5, densidad 0.4000
+    nodo N34: ganancia   4, costo      7, densidad 0.5714
+    nodo N35: ganancia   1, costo      6, densidad 0.1667
+    nodo N36: ganancia   0, costo      7, densidad 0.0000
+    nodo N37: ganancia   3, costo      9, densidad 0.3333
+    nodo N38: ganancia   1, costo      7, densidad 0.1429
+    nodo N39: ganancia   3, costo      7, densidad 0.4286
+    nodo N40: ganancia   2, costo     12, densidad 0.1667
+    nodo N41: ganancia   2, costo      5, densidad 0.4000
+    nodo N42: ganancia   2, costo      5, densidad 0.4000
+    nodo N44: ganancia   4, costo      7, densidad 0.5714
+    nodo N45: ganancia   1, costo      6, densidad 0.1667
+    nodo N46: ganancia   2, costo     12, densidad 0.1667
+    nodo N47: ganancia   2, costo      6, densidad 0.3333
+    nodo N48: ganancia   0, costo     12, densidad 0.0000
+    nodo N49: ganancia   1, costo      8, densidad 0.1250
+    nodo N50: ganancia   3, costo      6, densidad 0.5000
+    f después = 44
+Paso 7: f antes = 44, presupuesto restante = 23
+    nodo N01: ganancia   0, costo      5, densidad 0.0000
+    nodo N02: ganancia   0, costo      5, densidad 0.0000
+    nodo N05: ganancia   0, costo      6, densidad 0.0000
+    nodo N06: ganancia   0, costo      6, densidad 0.0000
+    nodo N07: ganancia   0, costo      6, densidad 0.0000
+    nodo N08: ganancia   0, costo     12, densidad 0.0000
+    nodo N09: ganancia   0, costo      8, densidad 0.0000
+    nodo N10: ganancia   0, costo     11, densidad 0.0000
+    nodo N11: ganancia   2, costo      5, densidad 0.4000
+    nodo N12: ganancia   2, costo      5, densidad 0.4000
+    nodo N14: ganancia   4, costo      7, densidad 0.5714  <== elegido
+    nodo N15: ganancia   1, costo      6, densidad 0.1667
+    nodo N16: ganancia   1, costo     11, densidad 0.0909
+    nodo N17: ganancia   3, costo     10, densidad 0.3000
+    nodo N18: ganancia   1, costo      9, densidad 0.1111
+    nodo N19: ganancia   3, costo      6, densidad 0.5000
+    nodo N20: ganancia   2, costo      9, densidad 0.2222
+    nodo N21: ganancia   2, costo      5, densidad 0.4000
+    nodo N22: ganancia   2, costo      5, densidad 0.4000
+    nodo N24: ganancia   4, costo      7, densidad 0.5714
+    nodo N25: ganancia   1, costo      6, densidad 0.1667
+    nodo N26: ganancia   2, costo      7, densidad 0.2857
+    nodo N27: ganancia   0, costo     11, densidad 0.0000
+    nodo N28: ganancia   3, costo     11, densidad 0.2727
+    nodo N29: ganancia   1, costo     11, densidad 0.0909
+    nodo N30: ganancia   3, costo     12, densidad 0.2500
+    nodo N31: ganancia   2, costo      5, densidad 0.4000
+    nodo N32: ganancia   2, costo      5, densidad 0.4000
+    nodo N34: ganancia   4, costo      7, densidad 0.5714
+    nodo N35: ganancia   1, costo      6, densidad 0.1667
+    nodo N36: ganancia   0, costo      7, densidad 0.0000
+    nodo N37: ganancia   3, costo      9, densidad 0.3333
+    nodo N38: ganancia   1, costo      7, densidad 0.1429
+    nodo N39: ganancia   3, costo      7, densidad 0.4286
+    nodo N40: ganancia   2, costo     12, densidad 0.1667
+    nodo N41: ganancia   2, costo      5, densidad 0.4000
+    nodo N42: ganancia   2, costo      5, densidad 0.4000
+    nodo N44: ganancia   4, costo      7, densidad 0.5714
+    nodo N45: ganancia   1, costo      6, densidad 0.1667
+    nodo N46: ganancia   2, costo     12, densidad 0.1667
+    nodo N47: ganancia   2, costo      6, densidad 0.3333
+    nodo N48: ganancia   0, costo     12, densidad 0.0000
+    nodo N49: ganancia   1, costo      8, densidad 0.1250
+    nodo N50: ganancia   3, costo      6, densidad 0.5000
+    f después = 48
+Paso 8: f antes = 48, presupuesto restante = 16
+    nodo N01: ganancia   0, costo      5, densidad 0.0000
+    nodo N02: ganancia   0, costo      5, densidad 0.0000
+    nodo N05: ganancia   0, costo      6, densidad 0.0000
+    nodo N06: ganancia   0, costo      6, densidad 0.0000
+    nodo N07: ganancia   0, costo      6, densidad 0.0000
+    nodo N08: ganancia   0, costo     12, densidad 0.0000
+    nodo N09: ganancia   0, costo      8, densidad 0.0000
+    nodo N10: ganancia   0, costo     11, densidad 0.0000
+    nodo N11: ganancia   0, costo      5, densidad 0.0000
+    nodo N12: ganancia   0, costo      5, densidad 0.0000
+    nodo N15: ganancia   0, costo      6, densidad 0.0000
+    nodo N16: ganancia   0, costo     11, densidad 0.0000
+    nodo N17: ganancia   0, costo     10, densidad 0.0000
+    nodo N18: ganancia   0, costo      9, densidad 0.0000
+    nodo N19: ganancia   1, costo      6, densidad 0.1667
+    nodo N20: ganancia   0, costo      9, densidad 0.0000
+    nodo N21: ganancia   2, costo      5, densidad 0.4000
+    nodo N22: ganancia   2, costo      5, densidad 0.4000
+    nodo N24: ganancia   4, costo      7, densidad 0.5714  <== elegido
+    nodo N25: ganancia   1, costo      6, densidad 0.1667
+    nodo N26: ganancia   2, costo      7, densidad 0.2857
+    nodo N27: ganancia   0, costo     11, densidad 0.0000
+    nodo N28: ganancia   3, costo     11, densidad 0.2727
+    nodo N29: ganancia   1, costo     11, densidad 0.0909
+    nodo N30: ganancia   3, costo     12, densidad 0.2500
+    nodo N31: ganancia   2, costo      5, densidad 0.4000
+    nodo N32: ganancia   2, costo      5, densidad 0.4000
+    nodo N34: ganancia   4, costo      7, densidad 0.5714
+    nodo N35: ganancia   1, costo      6, densidad 0.1667
+    nodo N36: ganancia   0, costo      7, densidad 0.0000
+    nodo N37: ganancia   2, costo      9, densidad 0.2222
+    nodo N38: ganancia   1, costo      7, densidad 0.1429
+    nodo N39: ganancia   3, costo      7, densidad 0.4286
+    nodo N40: ganancia   1, costo     12, densidad 0.0833
+    nodo N41: ganancia   2, costo      5, densidad 0.4000
+    nodo N42: ganancia   2, costo      5, densidad 0.4000
+    nodo N44: ganancia   4, costo      7, densidad 0.5714
+    nodo N45: ganancia   1, costo      6, densidad 0.1667
+    nodo N46: ganancia   2, costo     12, densidad 0.1667
+    nodo N47: ganancia   2, costo      6, densidad 0.3333
+    nodo N48: ganancia   0, costo     12, densidad 0.0000
+    nodo N49: ganancia   1, costo      8, densidad 0.1250
+    nodo N50: ganancia   3, costo      6, densidad 0.5000
+    f después = 52
+Paso 9: f antes = 52, presupuesto restante = 9
+    nodo N01: ganancia   0, costo      5, densidad 0.0000
+    nodo N02: ganancia   0, costo      5, densidad 0.0000
+    nodo N05: ganancia   0, costo      6, densidad 0.0000
+    nodo N06: ganancia   0, costo      6, densidad 0.0000
+    nodo N07: ganancia   0, costo      6, densidad 0.0000
+    nodo N09: ganancia   0, costo      8, densidad 0.0000
+    nodo N11: ganancia   0, costo      5, densidad 0.0000
+    nodo N12: ganancia   0, costo      5, densidad 0.0000
+    nodo N15: ganancia   0, costo      6, densidad 0.0000
+    nodo N18: ganancia   0, costo      9, densidad 0.0000
+    nodo N19: ganancia   0, costo      6, densidad 0.0000
+    nodo N20: ganancia   0, costo      9, densidad 0.0000
+    nodo N21: ganancia   0, costo      5, densidad 0.0000
+    nodo N22: ganancia   0, costo      5, densidad 0.0000
+    nodo N25: ganancia   0, costo      6, densidad 0.0000
+    nodo N26: ganancia   0, costo      7, densidad 0.0000
+    nodo N31: ganancia   2, costo      5, densidad 0.4000
+    nodo N32: ganancia   2, costo      5, densidad 0.4000
+    nodo N34: ganancia   4, costo      7, densidad 0.5714  <== elegido
+    nodo N35: ganancia   1, costo      6, densidad 0.1667
+    nodo N36: ganancia   0, costo      7, densidad 0.0000
+    nodo N37: ganancia   2, costo      9, densidad 0.2222
+    nodo N38: ganancia   1, costo      7, densidad 0.1429
+    nodo N39: ganancia   3, costo      7, densidad 0.4286
+    nodo N41: ganancia   2, costo      5, densidad 0.4000
+    nodo N42: ganancia   2, costo      5, densidad 0.4000
+    nodo N44: ganancia   4, costo      7, densidad 0.5714
+    nodo N45: ganancia   1, costo      6, densidad 0.1667
+    nodo N47: ganancia   2, costo      6, densidad 0.3333
+    nodo N49: ganancia   1, costo      8, densidad 0.1250
+    nodo N50: ganancia   3, costo      6, densidad 0.5000
+    f después = 56
+Paso 10: f antes = 56, presupuesto restante = 2
+    ningún candidato que quepa tiene ganancia > 0: el voraz se detiene
+
+Voraz por densidad: ['N03', 'N13', 'N23', 'N33', 'N43', 'N04', 'N14', 'N24', 'N34'], f = 56, costo = 48
+Mejor nodo individual (f({i}) de cada nodo con c_i <= L):
+    nodo N01: f = 6
+    nodo N02: f = 6
+    nodo N03: f = 8
+    nodo N04: f = 4
+    nodo N05: f = 8
+    nodo N06: f = 8
+    nodo N07: f = 6
+    nodo N08: f = 8
+    nodo N09: f = 4
+    nodo N10: f = 9  <== mejor
+    nodo N11: f = 6
+    nodo N12: f = 6
+    nodo N13: f = 8
+    nodo N14: f = 4
+    nodo N15: f = 8
+    nodo N16: f = 5
+    nodo N17: f = 8
+    nodo N18: f = 6
+    nodo N19: f = 8
+    nodo N20: f = 8
+    nodo N21: f = 6
+    nodo N22: f = 6
+    nodo N23: f = 8
+    nodo N24: f = 4
+    nodo N25: f = 8
+    nodo N26: f = 7
+    nodo N27: f = 5
+    nodo N28: f = 6
+    nodo N29: f = 5
+    nodo N30: f = 8
+    nodo N31: f = 6
+    nodo N32: f = 6
+    nodo N33: f = 8
+    nodo N34: f = 4
+    nodo N35: f = 8
+    nodo N36: f = 8
+    nodo N37: f = 7
+    nodo N38: f = 6
+    nodo N39: f = 8
+    nodo N40: f = 5
+    nodo N41: f = 6
+    nodo N42: f = 6
+    nodo N43: f = 8
+    nodo N44: f = 4
+    nodo N45: f = 8
+    nodo N46: f = 7
+    nodo N47: f = 4
+    nodo N48: f = 5
+    nodo N49: f = 5
+    nodo N50: f = 9
+Decisión: density_greedy (f = 56); óptimo exacto omitido (2^50 subconjuntos > 100000)
+------------------------------------------------------------------------------
+ Tiempos (mediana, ms): repeticiones = 5, mediana_ms = 0.055700
+------------------------------------------------------------------------------
+ Comprobaciones:
+   [CUMPLE] V1_factible: costo total de la selección <= L (observado 48.0, esperado <= 50.0)
+   [CUMPLE] V1_sin_repetidos: la selección no repite nodos (observado 9, esperado 9)
+   [CUMPLE] V1_utilidad: f(A) recalculada desde la entrada = f(A) reportada (observado 56, esperado 56)
+   [CUMPLE] V1_mejor_de_dos: f(A) = max(f(voraz por densidad), f(mejor nodo individual)) (observado 56, esperado 56)
+ Resultado global: TODAS LAS COMPROBACIONES SE CUMPLEN
+==============================================================================

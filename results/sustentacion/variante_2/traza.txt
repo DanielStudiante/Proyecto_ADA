@@ -1,0 +1,82 @@
+==============================================================================
+ TRAZA DEL CASO DE CONTROL 'docente_variante_2' (v2)
+==============================================================================
+ Archivo: data/casos/sustentacion/g2/variante_2.json
+ Fecha:   2026-12-07T10:35:31
+ Tamaño de la entrada: N = 50, m = 207, k = 12, T = 6, B = 127, fallas = fijadas por ronda
+ Descripción: Datos de prueba de la profesora (G2, variante 2).
+------------------------------------------------------------------------------
+--- Política uniform: B_t = [21, 21, 21, 21, 21, 21] ---
+Ronda 1: B_t = 21, arrastre entra = 0, disponible = 21
+    fallan ['N44', 'N45', 'N46', 'N47', 'N48', 'N49', 'N50']; disponibles ['N01', 'N02', 'N03', 'N04', 'N05', 'N06', 'N07', 'N08', 'N09', 'N10', 'N11', 'N12', 'N13', 'N14', 'N15', 'N16', 'N17', 'N18', 'N19', 'N20', 'N21', 'N22', 'N23', 'N24', 'N25', 'N26', 'N27', 'N28', 'N29', 'N30', 'N31', 'N32', 'N33', 'N34', 'N35', 'N36', 'N37', 'N38', 'N39', 'N40', 'N41', 'N42', 'N43']
+    A_t = ['N01', 'N02', 'N03', 'N04', 'N05', 'N06', 'N07', 'N08', 'N09', 'N10', 'N11', 'N12'], f(A_t) = 122; x = {'N01': 1, 'N02': 1, 'N03': 1, 'N04': 1, 'N05': 1, 'N06': 1, 'N07': 1, 'N08': 1, 'N09': 1, 'N10': 1, 'N11': 1, 'N12': 1}, U = 216.000000
+    gastado = 12, arrastre sale = 9
+Ronda 2: B_t = 21, arrastre entra = 9, disponible = 30
+    fallan ['N01', 'N02', 'N03', 'N04', 'N05', 'N06', 'N07', 'N08', 'N09', 'N10', 'N11', 'N12', 'N15', 'N16', 'N20', 'N28', 'N42', 'N46']; disponibles ['N13', 'N14', 'N17', 'N18', 'N19', 'N21', 'N22', 'N23', 'N24', 'N25', 'N26', 'N27', 'N29', 'N30', 'N31', 'N32', 'N33', 'N34', 'N35', 'N36', 'N37', 'N38', 'N39', 'N40', 'N41', 'N43', 'N44', 'N45', 'N47', 'N48', 'N49', 'N50']
+    A_t = ['N17', 'N36', 'N13', 'N32', 'N39', 'N40', 'N22', 'N33', 'N48', 'N25', 'N35', 'N38'], f(A_t) = 76; x = {'N13': 3, 'N17': 1, 'N22': 3, 'N25': 3, 'N32': 2, 'N33': 2, 'N35': 1, 'N36': 3, 'N38': 4, 'N39': 2, 'N40': 5, 'N48': 1}, U = 763.000000
+    gastado = 30, arrastre sale = 0
+Ronda 3: B_t = 21, arrastre entra = 0, disponible = 21
+    fallan ['N01', 'N02', 'N03', 'N04', 'N05', 'N06', 'N07', 'N08', 'N09', 'N10', 'N11', 'N12', 'N13', 'N14', 'N15', 'N16', 'N17', 'N18', 'N19', 'N20', 'N21', 'N22', 'N23', 'N24', 'N40']; disponibles ['N25', 'N26', 'N27', 'N28', 'N29', 'N30', 'N31', 'N32', 'N33', 'N34', 'N35', 'N36', 'N37', 'N38', 'N39', 'N41', 'N42', 'N43', 'N44', 'N45', 'N46', 'N47', 'N48', 'N49', 'N50']
+    A_t = ['N32', 'N35', 'N36', 'N33', 'N49', 'N28', 'N39', 'N30', 'N34', 'N38', 'N47', 'N31'], f(A_t) = 75; x = {'N28': 1, 'N30': 3, 'N31': 2, 'N32': 2, 'N33': 0, 'N34': 3, 'N35': 0, 'N36': 1, 'N38': 2, 'N39': 2, 'N47': 3, 'N49': 2}, U = 627.000000
+    gastado = 21, arrastre sale = 0
+Ronda 4: B_t = 21, arrastre entra = 0, disponible = 21
+    fallan ['N01', 'N02', 'N03', 'N04', 'N05', 'N06', 'N07', 'N08', 'N09', 'N10', 'N11', 'N12', 'N26', 'N27', 'N28', 'N29', 'N30', 'N31', 'N32', 'N33', 'N36']; disponibles ['N13', 'N14', 'N15', 'N16', 'N17', 'N18', 'N19', 'N20', 'N21', 'N22', 'N23', 'N24', 'N25', 'N34', 'N35', 'N37', 'N38', 'N39', 'N40', 'N41', 'N42', 'N43', 'N44', 'N45', 'N46', 'N47', 'N48', 'N49', 'N50']
+    A_t = ['N17', 'N44', 'N48', 'N13', 'N39', 'N40', 'N22', 'N18', 'N25', 'N35', 'N38', 'N45'], f(A_t) = 75; x = {'N13': 2, 'N17': 1, 'N18': 1, 'N22': 1, 'N25': 3, 'N35': 0, 'N38': 3, 'N39': 2, 'N40': 3, 'N44': 2, 'N45': 3, 'N48': 0}, U = 604.000000
+    gastado = 21, arrastre sale = 0
+Ronda 5: B_t = 21, arrastre entra = 0, disponible = 21
+    fallan ['N01', 'N02', 'N03', 'N04', 'N05', 'N06', 'N07', 'N08', 'N09', 'N10', 'N11', 'N12', 'N13', 'N16', 'N20', 'N22', 'N24', 'N32', 'N34', 'N35', 'N36', 'N37', 'N38', 'N39', 'N40', 'N41', 'N42', 'N43']; disponibles ['N14', 'N15', 'N17', 'N18', 'N19', 'N21', 'N23', 'N25', 'N26', 'N27', 'N28', 'N29', 'N30', 'N31', 'N33', 'N44', 'N45', 'N46', 'N47', 'N48', 'N49', 'N50']
+    A_t = ['N17', 'N44', 'N48', 'N33', 'N49', 'N28', 'N30', 'N21', 'N26', 'N31', 'N18', 'N19'], f(A_t) = 69; x = {'N17': 1, 'N18': 1, 'N19': 3, 'N21': 1, 'N26': 3, 'N28': 1, 'N30': 4, 'N31': 1, 'N33': 1, 'N44': 2, 'N48': 0, 'N49': 3}, U = 588.000000
+    gastado = 21, arrastre sale = 0
+Ronda 6: B_t = 21, arrastre entra = 0, disponible = 21
+    fallan ['N01', 'N02', 'N03', 'N04', 'N05', 'N06', 'N07', 'N08', 'N09', 'N10', 'N11', 'N12', 'N17', 'N18', 'N21', 'N22', 'N25', 'N30', 'N31', 'N32', 'N36', 'N38', 'N39', 'N40', 'N44', 'N45', 'N46', 'N47']; disponibles ['N13', 'N14', 'N15', 'N16', 'N19', 'N20', 'N23', 'N24', 'N26', 'N27', 'N28', 'N29', 'N33', 'N34', 'N35', 'N37', 'N41', 'N42', 'N43', 'N48', 'N49', 'N50']
+    A_t = ['N33', 'N35', 'N48', 'N49', 'N16', 'N14', 'N50', 'N24', 'N13', 'N23', 'N27', 'N28'], f(A_t) = 71; x = {'N13': 2, 'N14': 2, 'N16': 5, 'N23': 2, 'N24': 2, 'N27': 1, 'N28': 1, 'N33': 1, 'N35': 0, 'N48': 0, 'N49': 2, 'N50': 3}, U = 626.000000
+    gastado = 21, arrastre sale = 0
+Utilidad total uniform: 3912.000000; gastado 126, no gastado 0, no programado 1
+
+--- Política front_loaded: B_t = [36, 30, 24, 18, 12, 6] ---
+Ronda 1: B_t = 36, arrastre entra = 0, disponible = 36
+    fallan ['N44', 'N45', 'N46', 'N47', 'N48', 'N49', 'N50']; disponibles ['N01', 'N02', 'N03', 'N04', 'N05', 'N06', 'N07', 'N08', 'N09', 'N10', 'N11', 'N12', 'N13', 'N14', 'N15', 'N16', 'N17', 'N18', 'N19', 'N20', 'N21', 'N22', 'N23', 'N24', 'N25', 'N26', 'N27', 'N28', 'N29', 'N30', 'N31', 'N32', 'N33', 'N34', 'N35', 'N36', 'N37', 'N38', 'N39', 'N40', 'N41', 'N42', 'N43']
+    A_t = ['N01', 'N02', 'N03', 'N04', 'N05', 'N06', 'N07', 'N08', 'N09', 'N10', 'N11', 'N12'], f(A_t) = 122; x = {'N01': 1, 'N02': 1, 'N03': 1, 'N04': 1, 'N05': 1, 'N06': 1, 'N07': 1, 'N08': 1, 'N09': 1, 'N10': 1, 'N11': 1, 'N12': 1}, U = 216.000000
+    gastado = 12, arrastre sale = 24
+Ronda 2: B_t = 30, arrastre entra = 24, disponible = 54
+    fallan ['N01', 'N02', 'N03', 'N04', 'N05', 'N06', 'N07', 'N08', 'N09', 'N10', 'N11', 'N12', 'N15', 'N16', 'N20', 'N28', 'N42', 'N46']; disponibles ['N13', 'N14', 'N17', 'N18', 'N19', 'N21', 'N22', 'N23', 'N24', 'N25', 'N26', 'N27', 'N29', 'N30', 'N31', 'N32', 'N33', 'N34', 'N35', 'N36', 'N37', 'N38', 'N39', 'N40', 'N41', 'N43', 'N44', 'N45', 'N47', 'N48', 'N49', 'N50']
+    A_t = ['N17', 'N36', 'N13', 'N32', 'N39', 'N40', 'N22', 'N33', 'N48', 'N25', 'N35', 'N38'], f(A_t) = 76; x = {'N13': 6, 'N17': 2, 'N22': 3, 'N25': 6, 'N32': 3, 'N33': 5, 'N35': 3, 'N36': 3, 'N38': 8, 'N39': 4, 'N40': 7, 'N48': 4}, U = 1028.000000
+    gastado = 54, arrastre sale = 0
+Ronda 3: B_t = 24, arrastre entra = 0, disponible = 24
+    fallan ['N01', 'N02', 'N03', 'N04', 'N05', 'N06', 'N07', 'N08', 'N09', 'N10', 'N11', 'N12', 'N13', 'N14', 'N15', 'N16', 'N17', 'N18', 'N19', 'N20', 'N21', 'N22', 'N23', 'N24', 'N40']; disponibles ['N25', 'N26', 'N27', 'N28', 'N29', 'N30', 'N31', 'N32', 'N33', 'N34', 'N35', 'N36', 'N37', 'N38', 'N39', 'N41', 'N42', 'N43', 'N44', 'N45', 'N46', 'N47', 'N48', 'N49', 'N50']
+    A_t = ['N32', 'N35', 'N36', 'N33', 'N49', 'N28', 'N39', 'N30', 'N34', 'N38', 'N47', 'N31'], f(A_t) = 75; x = {'N28': 1, 'N30': 4, 'N31': 2, 'N32': 1, 'N33': 1, 'N34': 4, 'N35': 0, 'N36': 1, 'N38': 1, 'N39': 2, 'N47': 4, 'N49': 3}, U = 683.000000
+    gastado = 24, arrastre sale = 0
+Ronda 4: B_t = 18, arrastre entra = 0, disponible = 18
+    fallan ['N01', 'N02', 'N03', 'N04', 'N05', 'N06', 'N07', 'N08', 'N09', 'N10', 'N11', 'N12', 'N26', 'N27', 'N28', 'N29', 'N30', 'N31', 'N32', 'N33', 'N36', 'N38', 'N39']; disponibles ['N13', 'N14', 'N15', 'N16', 'N17', 'N18', 'N19', 'N20', 'N21', 'N22', 'N23', 'N24', 'N25', 'N34', 'N35', 'N37', 'N40', 'N41', 'N42', 'N43', 'N44', 'N45', 'N46', 'N47', 'N48', 'N49', 'N50']
+    A_t = ['N17', 'N44', 'N48', 'N13', 'N45', 'N16', 'N25', 'N46', 'N18', 'N35', 'N14', 'N50'], f(A_t) = 73; x = {'N13': 1, 'N14': 2, 'N16': 5, 'N17': 0, 'N18': 1, 'N25': 2, 'N35': 0, 'N44': 2, 'N45': 3, 'N46': 0, 'N48': 0, 'N50': 2}, U = 545.000000
+    gastado = 18, arrastre sale = 0
+Ronda 5: B_t = 12, arrastre entra = 0, disponible = 12
+    fallan ['N01', 'N02', 'N03', 'N04', 'N05', 'N06', 'N07', 'N08', 'N09', 'N10', 'N11', 'N12', 'N13', 'N16', 'N20', 'N24', 'N25', 'N32', 'N34', 'N35', 'N36', 'N37', 'N38', 'N39', 'N40', 'N41', 'N42', 'N43']; disponibles ['N14', 'N15', 'N17', 'N18', 'N19', 'N21', 'N22', 'N23', 'N26', 'N27', 'N28', 'N29', 'N30', 'N31', 'N33', 'N44', 'N45', 'N46', 'N47', 'N48', 'N49', 'N50']
+    A_t = ['N17', 'N44', 'N48', 'N33', 'N49', 'N22', 'N28', 'N18', 'N31', 'N21', 'N26', 'N19'], f(A_t) = 71; x = {'N17': 0, 'N18': 1, 'N19': 1, 'N21': 1, 'N22': 1, 'N26': 2, 'N28': 1, 'N31': 1, 'N33': 0, 'N44': 2, 'N48': 0, 'N49': 2}, U = 371.000000
+    gastado = 12, arrastre sale = 0
+Ronda 6: B_t = 6, arrastre entra = 0, disponible = 6
+    fallan ['N01', 'N02', 'N03', 'N04', 'N05', 'N06', 'N07', 'N08', 'N09', 'N10', 'N11', 'N12', 'N13', 'N17', 'N18', 'N21', 'N22', 'N25', 'N30', 'N31', 'N32', 'N36', 'N38', 'N39', 'N44', 'N45', 'N46', 'N47']; disponibles ['N14', 'N15', 'N16', 'N19', 'N20', 'N23', 'N24', 'N26', 'N27', 'N28', 'N29', 'N33', 'N34', 'N35', 'N37', 'N40', 'N41', 'N42', 'N43', 'N48', 'N49', 'N50']
+    A_t = ['N33', 'N35', 'N48', 'N49', 'N16', 'N14', 'N50', 'N24', 'N40', 'N27', 'N19', 'N23'], f(A_t) = 70; x = {'N14': 1, 'N16': 1, 'N19': 0, 'N23': 1, 'N24': 1, 'N27': 0, 'N33': 0, 'N35': 0, 'N40': 0, 'N48': 0, 'N49': 1, 'N50': 1}, U = 206.000000
+    gastado = 6, arrastre sale = 0
+Utilidad total front_loaded: 3536.000000; gastado 126, no gastado 0, no programado 1
+
+------------------------------------------------------------------------------
+ Tiempos (mediana, ms): repeticiones = 5
+   uniform: mediana = 0.4041 ms
+   front_loaded: mediana = 0.4060 ms
+------------------------------------------------------------------------------
+ Comprobaciones:
+   [CUMPLE] V2_uniform_cupo: en cada ronda |A_t| <= k (observado True, esperado True)
+   [CUMPLE] V2_uniform_disponibles: solo se eligen nodos que no fallaron (observado True, esperado True)
+   [CUMPLE] V2_uniform_gasto: en cada ronda sum x = gastado <= B_t + arrastre (observado True, esperado True)
+   [CUMPLE] V2_uniform_arrastre: lo no gastado de la ronda t entra a la ronda t+1 (observado True, esperado True)
+   [CUMPLE] V2_uniform_topes: ningún nodo gasta más que su presupuesto de ruido B_i (observado True, esperado True)
+   [CUMPLE] V2_uniform_cuadre: gastado + no gastado + no programado = B (observado 127, esperado 127)
+   [CUMPLE] V2_front_loaded_cupo: en cada ronda |A_t| <= k (observado True, esperado True)
+   [CUMPLE] V2_front_loaded_disponibles: solo se eligen nodos que no fallaron (observado True, esperado True)
+   [CUMPLE] V2_front_loaded_gasto: en cada ronda sum x = gastado <= B_t + arrastre (observado True, esperado True)
+   [CUMPLE] V2_front_loaded_arrastre: lo no gastado de la ronda t entra a la ronda t+1 (observado True, esperado True)
+   [CUMPLE] V2_front_loaded_topes: ningún nodo gasta más que su presupuesto de ruido B_i (observado True, esperado True)
+   [CUMPLE] V2_front_loaded_cuadre: gastado + no gastado + no programado = B (observado 127, esperado 127)
+ Resultado global: TODAS LAS COMPROBACIONES SE CUMPLEN
+==============================================================================
